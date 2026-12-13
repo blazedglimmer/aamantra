@@ -1,11 +1,11 @@
 # UX and design direction
 
-> Aamantra by Quenori · Planning documents · Approved plan, Revision 2.1 (13 Dec 2026) · Implementation not started
-> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Open decisions are marked "Proposed: pending product owner"
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; D39–D52 still RECOMMENDED) · Implementation not started
+> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 **Status:**
-- **Direction:** no creative direction has been chosen. Three are prototyped against a conventional control, and the study at gate G2 (W6) decides on evidence (D26).
-- **Pending:** which directions to prototype and the designer budget are PO decision #5, "Proposed: pending product owner".
+- **Direction:** no creative direction has been chosen. Three are prototyped against a conventional control, and the study at Gate 2 (W6) decides on evidence (D26).
+- **Pending:** which directions to prototype and the designer budget are PO decision #5, **PENDING PRODUCT OWNER DECISION**.
 
 ## 1. What makes it "Aamantra" in any direction
 
@@ -122,7 +122,7 @@
 | **Role** | **The control:** shows whether novelty beats familiarity, especially with elders |
 
 ## 3. Comparison
-Scores are 1–5 (higher is better). They are a starting judgement, replaced by prototype data at G2.
+Scores are 1–5 (higher is better). They are a starting judgement, replaced by prototype data at Gate 2.
 
 | Criterion | A Akshar | B Kutumb | C Utsav Line | D Mudra | E Chitthi | F Akhbaar | G Control |
 |---|---|---|---|---|---|---|---|
@@ -143,6 +143,25 @@ Scores are 1–5 (higher is better). They are a starting judgement, replaced by 
 - **They combine well.** A hybrid is chosen only on evidence, and the decision is recorded.
 - **Nothing is discarded:** Kutumb and Chitthi become section treatments, and Akhbaar a later theme.
 - **Not finalised:** no direction is chosen before §5.
+
+### 4.1 The two MVP design experiences (2.2, D42; RECOMMENDED; final choice at Gate 2, PENDING PRODUCT OWNER DECISION #20)
+- **Roles in the study:**
+  - **Akshar (A)** is the candidate *typography-led* experience: the names lead.
+  - **Utsav Line (C)** is the candidate *itinerary-led* experience: time and place lead.
+  - **Mudra (D)** is prototyped twice: as a standalone direction, and as a **shared identity element** (the seal on the PDF, QR centre, OG and favicon) that either experience can carry.
+  - **G** is the control.
+- **What "two designs" means:** two **experiences**, not two colour themes. They must differ meaningfully in what leads (names vs time and place), in page structure (panels vs route line) and in navigation.
+- **Selection at Gate 2:**
+  - the MVP gets the two highest-scoring directions that differ meaningfully;
+  - if one direction dominates, Design 2 is a **contrasting variant** of it, agreed at Gate 2, that still leads with the other element;
+  - a hybrid is chosen only on evidence.
+- **Shared by both designs** (built once):
+  - the IDoc, section registry and data mapping;
+  - the per-script type system and fonts;
+  - the print engine and the text-fit rules;
+  - share, QR and OG handling;
+  - the Mudra seal, if adopted.
+- **Specific to each design:** layout, hero, navigation pattern, motion, ornament, palettes, and print composition.
 
 ## 5. Prototype protocol and decision rule
 
@@ -165,30 +184,56 @@ Scores are 1–5 (higher is better). They are a starting judgement, replaced by 
   - Timed task: find the date and venue of a given event; also switch language and explain who is inviting.
   - 7-point ratings: beauty, clarity, "feels like us", "would send to the family group".
   - Rank the printed A5 samples, then compare the favourite with 2 anonymised competitor-style samples (tests H4).
+- **Evaluation criteria (2.2; weights RECOMMENDED, adjustable by the product owner before the study starts, never after):**
+
+| Criterion | Weight | Evidence |
+|---|---|---|
+| Visual distinction | 15 | Competitor comparison (H4); designer panel |
+| Cultural relevance | 15 | "Feels like us"; elder ratings; cultural review |
+| Indic readability | 15 | Marathi native review; Hindi/Gujarati stress test; 200% text size |
+| Mobile usability | 15 | Timed date-and-venue task; low-end Android test (S6) |
+| Print quality | 15 | Print-shop ranking of the A5 samples; grayscale print |
+| Personalisation | 10 | How strongly the family's own data shapes the result, judged against the fixtures |
+| Rendering complexity (lower is better) | 10 | Engineer estimate; PoC renderer behaviour; JS size |
+| Design build and maintenance time (lower is better) | 5 | Designer and engineer estimate for web + print + image |
+| **Total** | **100** | Each criterion scored 1–5, then weighted |
+
 - **Decision rule:**
-  - The lead direction has the highest "would send" and "feels like us" scores, task time no worse than the control, and elder clarity ≥ 6/7.
+  - **Hard thresholds** for any direction to ship: task time no worse than the control, and elder clarity ≥ 6/7.
+  - Among those that pass, the weighted score ranks the directions. The MVP takes the top two that differ meaningfully (§4.1).
   - If two directions are within noise, choose the better print ranking and the lower build effort.
-  - The decision is recorded as an ADR.
+  - The decision is recorded as an ADR at Gate 2.
 - **Output:** Aamantra Design Language v0.1, plus specifications for the 2 MVP designs.
 - **Duration:** 2–3 weeks, overlapping with foundations.
 
 ## 6. Builder experience
 - **Names first:** the first screens ask for the celebration type, tradition and languages, then the principals' names. The creator then **sees their own names in every design** before entering anything else.
-  - The draft lives only in the browser until sign-in (D9).
-  - Sign-in (email OTP) is needed to save to the server, upload photos or publish.
+  - The draft lives only in the browser until sign-in (D9). A visible notice says **"Saved on this device only"** (2.2, D44).
+  - Sign-in (email OTP) is asked for at the first photo upload, export, publish or "Save to my account".
+  - After sign-in, the draft is imported once as a new celebration and the notice changes to "Saved to your account". If the browser's storage was cleared, or the creator is on another device, the builder explains that a draft started before sign-in stays on the device where it was started ([PRODUCT-REQUIREMENTS §5](PRODUCT-REQUIREMENTS.md)).
 - **Order:** type → tradition & languages → names → **design (live preview)** → events & venues → families → photos → words → review → publish.
 - **Checklist navigation:** steps can be visited in any order; optional fields can be skipped; progress is visible.
 - **Autosave** per section, with a revision check (D8):
   - a conflict shows "reload latest";
   - unsaved edits are kept locally, so a closed tab or a flaky network loses nothing.
 - **Tradition packs** supply labels, honorifics, kin terms and wording in English and Marathi. Free-text overrides are always possible; the pack never blocks the family's own wording.
+- **Bilingual fields (2.2, D45):**
+  - for a bilingual celebration each field shows one input per language (tabs on a phone, side by side on larger screens);
+  - required fields are marked in each language;
+  - nothing is translated or transliterated automatically.
+  - Rules: [PRODUCT-REQUIREMENTS §3](PRODUCT-REQUIREMENTS.md).
 - **Switching designs** never loses data. Sections can be shown, hidden and reordered within the design's rules.
 - **The review step** flags:
   - text that doesn't fit (with the field to shorten);
   - missing essentials (a date or venue);
   - any language with incomplete content.
-- **Publish** asks for the attestation, then opens the share panel: WhatsApp message per language, copy link, downloads, QR.
-- **The family review link** is signed and read-only, so elders can check the invitation before it is shared.
+- **Downloads before publishing (2.2, D39):** "Download PDF" and "Download image" work from the draft at any time after sign-in. Draft PDFs have no QR code, and the download panel says so.
+- **Publish** asks for the attestation. During the closed beta (2.2, D52):
+  - the confirmation says the invitation will be reviewed, usually within 24 hours (wording PENDING PRODUCT OWNER DECISION #18);
+  - the dashboard then shows **"Awaiting approval"**, with draft downloads still available;
+  - on approval an email arrives and the share panel opens: WhatsApp message per language, copy link, downloads with QR;
+  - if the invitation is rejected, the creator sees the reason in plain words and a "Edit and resubmit" action.
+- **The family review link** is signed and read-only, so elders can check the invitation before it is shared. It expires after 30 days and the owner can renew it.
 - **Target:** median creation time ≤ 15 minutes on a phone (H1).
 
 ## 7. Guest experience
@@ -198,18 +243,25 @@ Scores are 1–5 (higher is better). They are a starting judgement, replaced by 
 - **Over time:** a countdown before the celebration; a day-of view if the chosen direction includes it; a keepsake presentation after the last event + 90 days. Content is never removed.
 - **Motion:** ≤ 1.5 s, skippable, respects `prefers-reduced-motion`, and never hides the date or venue (D19). CSS/SVG only, no WebGL.
 - **Footer:** a "Report" link and a link to the privacy notice. No ads, upsells or third-party trackers ([INFRASTRUCTURE-AND-COST-MODEL §11](INFRASTRUCTURE-AND-COST-MODEL.md)).
+- **Works without JavaScript (2.2):** the page is complete as static HTML; the islands only enhance it ([SYSTEM-ARCHITECTURE §6](SYSTEM-ARCHITECTURE.md)).
+- **States a guest may see (2.2):**
+  - "This invitation isn't available yet": awaiting first approval, no names shown;
+  - "This invitation has been removed": takedown;
+  - "This invitation is no longer available": unpublished or deleted.
+
+  Each is short, in the celebration's primary language and English, and carries no personal details.
 
 ## 8. Print experience
 - **Designed twice.** Every design has a print composition designed together with its web composition. The PDF is never a screenshot of the web page.
 - **Formats:** A5 and A4, with a 6 mm safe zone, text ≥ 9 pt and hairlines ≥ 0.25 pt. Spot-colour-friendly palettes survive grayscale home printing.
 - **QR codes** link back to the live invitation. They encode the permanent share URL (PO decision #1).
-- **Tested** at two local presses and on a home printer at G1 and again in W16.
+- **Tested** at two local presses and on a home printer at Gate 1 and again in W16.
 
 ## 9. Accessibility and performance
 - **Real text:** all text is live text in the right `lang`. The only exception is a hero lockup shaped as SVG, which carries an `aria-label`.
 - **Layout and contrast:** layouts survive 200% text size; colour contrast targets WCAG AA; touch targets are thumb-sized.
 - **Screen readers:** Devanagari with TalkBack (Marathi) and VoiceOver is checked in WP10.
-- **Proposed budgets ⚠️** (fixed at G2 from spike S6):
+- **Proposed budgets ⚠️** (fixed at Gate 2 from spike S6):
   - guest-page LCP p75 ≤ 2.0 s;
   - fonts ≤ 200 KB per page (more triggers font subsetting, D29);
   - client JavaScript limited to the small islands (language toggle, countdown/keepsake state, share, view beacon).
