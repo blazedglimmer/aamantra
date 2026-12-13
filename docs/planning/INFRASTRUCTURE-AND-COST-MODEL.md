@@ -1,0 +1,203 @@
+# Infrastructure and cost model
+
+> Aamantra by Quenori · Planning documents · Approved plan, Revision 2.1 (13 Dec 2026) · Implementation not started
+> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Open decisions are marked "Proposed: pending product owner"
+
+**Every cost figure in this document is an estimate ⚠️ built from the assumptions in §2, not a quote or a guaranteed price.**
+- **Prices:** vendor list prices (§1) were checked in December 2026 and must be rechecked quarterly.
+- **Components:** which components exist at each stage, and the triggers that add new ones, are in [SYSTEM-ARCHITECTURE §3](SYSTEM-ARCHITECTURE.md).
+
+## 0. How to read this document
+
+- **Prices:** vendor list prices checked in December 2026 (§1). They change, so recheck them quarterly.
+- **Everything else is an estimate:** usage (§2) and every derived figure (§3–10) are estimates ⚠️, **not quotes or guarantees**.
+- **Kinds of cost**, kept separate:
+  - fixed or capacity costs, paid per month regardless of volume (§3);
+  - variable costs, which scale with celebrations and views (§4–5);
+  - business costs, excluded entirely (§13).
+- **Conservative choices:**
+  - USD, before tax.
+  - Vercel's $20 monthly usage credit is ignored.
+  - Volumes are even across the year; seasonal peaks are in §9.
+
+## 1. Verified list prices
+
+| Vendor | Item | Price |
+|---|---|---|
+| Vercel Pro | Seat | $20/month per deploying member (includes a $20 usage credit) |
+| Vercel (bom1) | Fast Data Transfer / CDN requests | $0.20/GB / $2.20 per 1M |
+| Vercel (bom1) | Function Active CPU / provisioned memory | $0.14/h / $0.0116 per GB-h |
+| Vercel | Function invocations | ≈ $0.60 per 1M ⚠️ (not rechecked) |
+| Vercel | Flat Rate CDN | Pro includes 1M requests + 1 TB; $20 → 10M requests/50 TB; $100 → 50M; $300 → 150M; larger tiers 🔍. **Excludes delivery where media is the majority of bandwidth** |
+| Vercel | Spend Management | Pauses production deployments by default at the budget; can be set to alerts only |
+| Vercel Blob | Storage / simple ops / advanced ops / transfer | $0.023/GB-mo / $0.40 per 1M / $5 per 1M / from $0.05/GB (bom1 $0.067) |
+| Neon | Compute Launch / Scale; storage | $0.106 / $0.222 per CU-h; $0.35/GB-mo; no Mumbai region |
+| Resend | Email | Free 3K/mo (100/day); Pro $20 (50K) / $35 (100K); Scale $90–650 |
+| Cloudflare R2 | Storage / egress / Class A / Class B | $0.0185/GB-mo (from 1 Jan 2027) / free / $4.50 per 1M / $0.36 per 1M |
+| Cloudflare Browser Run | Browser time | $5/mo Workers Paid incl. 10 h, then $0.09/h; 30 req/s; 120 concurrent |
+| Cloudflare Stream | Video | $5 per 1K min stored; $1 per 1K min delivered |
+| Sentry / PostHog | Errors / analytics | Developer free; Team ≈ $26/mo ⚠️ / free tier ≈ 1M events ⚠️ |
+
+## 2. Usage assumptions ⚠️
+
+| ID | Assumption |
+|---|---|
+| A1 | Volumes: 1K / 10K / 100K / 1M **published** celebrations per year; monthly = ÷ 12 |
+| A2 | 15 photos per celebration (limit 30): master ≈ 2.0 MB, three variants ≈ 0.35 MB |
+| A3 | Exports ≈ 10 MB stored (≈ 1.5 locales × 4 kinds + OG); ≈ 9 renders per celebration, including re-renders after republishing |
+| A4 | Stored per celebration: ≈ 45 MB until keepsake; ≈ 14 MB after compaction (P3) |
+| A5 | 500 guest views per celebration over its life, ≈ 90% within 4 months (high on purpose) |
+| A6 | Per view: 0.25–0.30 MB app assets (≈ 10 requests) + 0.60–0.70 MB images (≈ 10–12 requests). Image requests are counted as CDN requests, which is conservative (🔍 whether Blob deliveries bill as CDN requests) |
+| A7 | Builder per celebration: 500–1,500 CDN requests, 10–20 MB transfer, ≈ 300 function calls (≈ 50 ms CPU, 0.3 s at 1 GB) |
+| A8 | `finalizeUpload` per photo: ≈ 1.5 s CPU, ≈ 2 s at 1 GB |
+| A9 | Render: ≈ 5 s CPU, ≈ 8 s wall time at **3 GB** (matches [INVITATION-RENDERING-ENGINE §4/7](INVITATION-RENDERING-ENGINE.md)) |
+| A10 | ≈ 6 emails per celebration per year (OTP sign-ins, publish confirmation, review-link notices) |
+| A11 | Abandoned drafts (60% publish rate) add ≈ 10–20% to creation costs only (≈ $0.001–0.002 per published celebration); within rounding |
+| A12 | Vercel bom1 rates; Neon Singapore; no seasonality in monthly averages |
+
+## 3. Fixed and capacity costs (monthly, estimates)
+
+| Item | 1K/yr (incl. beta) | 10K/yr | 100K/yr | 1M/yr |
+|---|---|---|---|---|
+| Vercel Pro seats | $20 | $20 | $20–40 | $40–100 |
+| Neon | $5–20 (Launch, scale to zero) | $20–50 | $120–220 (Scale) | $360–720 |
+| Resend | $0 | $20 | $35–90 | $250–650 |
+| Sentry | $0 | $0–26 | $26–80 | $80–200 |
+| PostHog | $0 | $0 | $0–60 | $100–450 |
+| India-region log retention (drain + bucket; drain pricing 🔍) | $1–10 | $2–10 | $10–30 | $50–150 |
+| Cloudflare Workers Paid (if Browser Run is chosen) | $0–5 | $0–5 | $5 | $5 |
+| Upstash (only when its trigger fires) | — | — | $0–10 | $10–50 |
+| Other small services (uptime monitor and similar) | $0–25 | $0–25 | $0–50 | $0–100 |
+| **Total** | **≈ $26–80** | **≈ $62–156** | **≈ $216–585** | **≈ $0.9–2.4K** |
+
+## 4. Variable cost per published celebration
+These figures exclude the capacity costs in §3, so nothing is counted twice.
+
+| Item | Launch stack (Vercel + Blob, on-demand) | R2 path (images on R2; Vercel Flat Rate 🔍) |
+|---|---|---|
+| Upload processing (15 photos) | $0.001 | $0.001 |
+| Storage operations | $0.0004 | $0.0003 |
+| Renders (≈ 9 × $0.27 per 1K) | $0.0025 | $0.0025 |
+| Builder compute | $0.001 | $0.001 |
+| Builder CDN traffic | $0.003–0.007 | $0.001–0.006 |
+| **Creation subtotal** | **≈ $0.008–0.012** | **≈ $0.006–0.011** |
+| Storage, first 12 months (45 MB) | $0.012 | $0.010 |
+| Guest views (500) | $0.066–0.076 | $0.010–0.020 |
+| **First-year variable** | **≈ $0.09–0.10** | **≈ $0.03–0.04** |
+
+## 5. Delivery cost per 1,000 guest views
+
+| Path | Per 1K views | Basis |
+|---|---|---|
+| Launch stack, on-demand | **≈ $0.13–0.15** | 0.25–0.30 MB × $0.20/GB + 0.60–0.70 MB × $0.067/GB + 20–22 requests × $2.20/M |
+| R2 + Flat Rate (eligible 🔍) | **≈ $0.02–0.04** | ≈ 10 Vercel requests per view at the tier rate (≈ $2/M at full use, up to 2× with tier headroom); image egress from R2 is free |
+| R2 + on-demand Vercel | ≈ $0.07–0.08 | 10 × $2.20/M + 0.25–0.30 MB × $0.20/GB |
+
+- **Why the launch stack is costed on-demand:** media is ≈ 65–70% of its bytes, and Flat Rate excludes media-majority delivery.
+- **Why R2 changes that:** moving images to R2 leaves only app traffic on Vercel, which should qualify (confirm with Vercel in S7).
+- **Tiers are steps,** so scenario totals (§10) use the tier a volume falls into, not a per-request rate.
+- **R2 trigger** ([SYSTEM-ARCHITECTURE §3](SYSTEM-ARCHITECTURE.md)): Vercel CDN + Blob costs above $250/mo for 2 consecutive months. At the assumptions above, that is **≈ 30–40K celebrations/yr**.
+
+## 6. Storage and the retention effect
+
+| Stored volume | 100K/yr | 1M/yr |
+|---|---|---|
+| Year-1 basis, used in §10 (R × 45 MB) | 4.5 TB: Blob ≈ $104, R2 ≈ $83 | 45 TB: R2 ≈ $833 |
+| Steady state (years 4+) **with** compaction (R × ≈ 55–61 MB) | 5.5–6.1 TB: R2 ≈ $102–113 | 55–61 TB: R2 ≈ $1.0–1.1K |
+| Steady state **without** compaction (R × ≈ 140–160 MB) | 14–16 TB: R2 ≈ $260–300 | 140–160 TB: R2 ≈ $2.6–3.0K |
+
+- **Basis:** ≥ 3 years online after the last event, plus a renewal tail assuming 30% renew each year ⚠️.
+- **Retention effect** (steady state above the year-1 totals in §10):
+  - **≈ 2–10% with keepsake compaction**;
+  - **≈ 10–70% without it**.
+- **So compaction keeps its trigger** (D36: storage > $150/mo, reached at ≈ 40–50K celebrations/yr at steady state).
+
+## 7. Rendering
+
+- Option A, a Vercel Function at 3 GB, costs ≈ $0.27 per 1K renders.
+- That is ≈ $0.2 / $2 / $20 / $200 a month at 1K / 10K / 100K / 1M celebrations a year ([INVITATION-RENDERING-ENGINE §7](INVITATION-RENDERING-ENGINE.md)).
+- Caching each export by version, kind and locale keeps renders near ≈ 9 per celebration.
+- Rendering never dominates the bill. The host is chosen for fidelity ([INVITATION-RENDERING-ENGINE §6](INVITATION-RENDERING-ENGINE.md)).
+
+## 8. Video (why it is deferred)
+
+- **Example on Cloudflare Stream:** a 2-minute clip × 500 views = 1,000 minutes delivered ≈ $1.00, plus ≈ $0.01/month storage.
+- That is ≈ $1.1 per celebration in the first year, ≈ 10–35× the entire first-year variable cost.
+- If demand appears, link out to YouTube/Vimeo.
+
+## 9. Peaks (p99 bursts in peak season ⚠️)
+
+| Metric | 100K/yr | 1M/yr | Note |
+|---|---|---|---|
+| Concurrent upload finalizations | ≈ 4 | ≈ 35 (hourly average ≈ 13) | Functions scale; Neon pooled connections |
+| Concurrent renders | ≈ 8 | ≈ 75 | Browser Run limit is 120 concurrent / 30 req/s |
+| Guest views per second | ≈ 15–30 | ≈ 150–300 | Static CDN; no origin load |
+| View-beacon writes per second | ≈ 15–30 | ≈ 150–300 | Above 50/s → Upstash buffer (D13 trigger; ≈ 170–330K celebrations/yr) |
+
+**Peak assumptions:** peak month = 2.5× the average; peak day = 1.5× its month's average; peak hour = 10–15% of the day; burst factor ≈ 2.5×.
+
+## 10. Scenarios (monthly, USD; estimates ⚠️)
+
+| Line | 1K/yr | 10K/yr | 100K/yr on R2 | 100K/yr left on launch stack | 1M/yr on R2 |
+|---|---|---|---|---|---|
+| Fixed and capacity (§3) | 26–80 | 62–156 | 216–585 | 216–585 | 895–2,425 |
+| Creation (processing, storage ops, renders, builder compute) | 0.4 | 4 | 40 | 41 | 400 |
+| Delivery (guest views + builder traffic) | 6–7 | 57–69 | 101–305 (Flat Rate tier $100 or $300 + R2 reads) | 570–690 (on-demand) | 930–1,135 if Flat Rate extends past 150M requests 🔍; 3,270–4,075 on-demand |
+| Storage (year-1 basis) | 1 | 10 | 83 | 104 | 833 |
+| **Total** | **≈ $35–90** | **≈ $135–240** | **≈ $440–1,010** | **≈ $930–1,420** | **≈ $3.1–4.8K** (on-demand ≈ $5.4–7.7K) |
+| **Per published celebration** (total × 12 ÷ volume) | ≈ $0.40–1.05 | ≈ $0.16–0.29 | ≈ $0.05–0.12 | ≈ $0.11–0.17 | ≈ $0.04–0.06 (on-demand ≈ $0.065–0.09) |
+
+- **Launch stack:** the 1K and 10K columns run on it.
+- **Retention:** add the §6 retention effect for years 4+.
+- **At 1M/yr, the CDN contract needs renegotiating.** Above the largest published tier, the guest-page CDN choice must be revisited (Vercel Enterprise, or caching guest HTML at Cloudflare).
+
+## 11. Availability, archive and deletion policy (proposed; ⚖️ pending Indian counsel review)
+**Status:**
+- The parameters (3-year minimum, free annual renewal, 30-day restore, 12-month shutdown notice, 180-day takedown preservation) are PO decision #4, "Proposed: pending product owner".
+- All wording is ⚖️ pending Indian counsel review.
+- How the policy is enforced in data: [DATABASE-DESIGN §7](DATABASE-DESIGN.md).
+
+| Element | Commitment |
+|---|---|
+| **Minimum guaranteed availability** | A published invitation stays online for **at least 3 years after its last event date** (or after first publish if no event has a date). The only exceptions are owner deletion and the legal/abuse rules below. A pricing or plan change never shortens this |
+| **Presentation over time** | "Live" until 90 days after the last event, then "Keepsake": the same content, past-tense framing, no countdown. Nothing is removed from the guest page and nothing is added to it |
+| **Optional annual renewal** | After the minimum period, the owner extends availability by one year at a time, **free**, with one click from an email or by signing in. Free renewal is guaranteed for invitations published under this policy version. Reminders go out at 60, 30 and 7 days before the date. A reminder counts only if delivered: if none of the three is delivered, the date moves one year later, once. If the owner doesn't renew, the invitation goes offline on the date; renewing within 30 days restores it; after that it is deleted. Every reminder links to the archive download |
+| **Archive and export rights** | While the account exists, the owner can download an archive at any time (ZIP: PDFs, PNGs, photos at the highest resolution we store, content as JSON), as well as individual PDFs and PNGs. A static-HTML copy is not promised (it may come later) |
+| **Owner-requested deletion** | Offline immediately; restorable for 30 days; then permanently deleted, including files. Copies in database backups age out within the backup window ⚖️. The link is never reused |
+| **Account deletion** | Every celebration the user owns is deleted as above (restore by signing in within 30 days); then the account is erased. Records we must keep (consent records, audit entries, takedown evidence) keep pseudonymous IDs for their legal periods ⚖️ |
+| **Legal and abuse takedowns** | Content that breaks the law or the content rules can be taken offline at any time, without notice, after a report, an order or our own review. The owner is told the reason where lawful and can appeal through the grievance officer. Content is preserved with restricted access for 180 days, or longer if an order requires, then deleted if the takedown stands ⚖️ |
+| **Service shutdown** | At least 12 months' notice, with archive downloads available throughout (PO decision #4 ⚖️) |
+| **Internal optimisations** | We may compact stored files (for example, removing print masters after the keepsake transition while keeping final downloads). The guest page and downloads never visibly degrade |
+
+**Fairness charter (6 points, for the public page):**
+1. A price or plan change never makes an already-published invitation worse: no locking, deleting, watermarking, disabling or shortening its minimum period.
+2. Nothing is ever added to guest pages: no ads, no upsell banners, no third-party trackers. Any credit line is decided before the first publish (PO decision #8) and never changed for published invitations.
+3. At least 3 years online after your last event, then free annual renewal.
+4. Nothing is removed without notice and an archive offer, except when you delete it or it is taken down under the law or our content rules.
+5. Guests never need an account, and guest data is never sold or used for advertising.
+6. Your content is yours: download it any time.
+
+## 12. Guardrails
+
+- **Spend:**
+  - Vercel Spend Management set to **alerts only** (auto-pause off), plus a webhook to email/Slack at 50, 80 and 100% of the budget (PO decision #13).
+  - Each vendor's own usage alerts.
+- **Limits** (`limits.ts`, stamped with `policyVersion`):
+  - 30 photos, 15 MB per upload;
+  - ≤ 3 slug renames;
+  - export renders ≤ 30/hour per celebration;
+  - active celebrations per account in beta.
+- **Rate limits** (Vercel firewall): OTP send/verify per IP and per email; render and export routes; the report endpoint.
+- **Reviews:**
+  - Monthly: cost per published celebration, plus a check of every [SYSTEM-ARCHITECTURE §3](SYSTEM-ARCHITECTURE.md) trigger.
+  - Quarterly: recheck vendor prices.
+
+## 13. Excluded costs (business and operating)
+
+- **People:** founder/engineer time, designer, native reviewers, Indian counsel, chartered accountant.
+- **Research and testing:** participant incentives, print samples and test devices, the external pen test.
+- **Running the business:** support, marketing, payment-gateway fees (when payments launch), domains, company overheads.
+- **Taxes:** 18% GST on imported services (reverse charge or OIDAR, ⚖️ CA).
+- **FX:** ₹85–90 per $ ⚠️; check at budgeting time.
+- **Contingency:** recommended +20% on infrastructure estimates.
+
