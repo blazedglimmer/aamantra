@@ -385,6 +385,6 @@ Key:
    - **To contact shops I need:** the city; whether to use one of your accounts, or you send the quote request (checklist §5) yourself; and the remaining amount of the ₹60,000.
    - **I have no way to print or measure.** A person must collect and measure the prints, using the log.
 3. **P3 resolution:** a separate decision after the physical evidence. Nothing changes until then.
-4. **Push.** The local commits on `main` (audited separately) are not pushed.
+4. **Push.** `origin/main` is at `9f249f2`: the first four revision-3 commits were pushed at 19:03:43 IST on 14 Dec 2026. This was **not** done by Claude: no push command appears in the session, and the push came 7 minutes after the commits. The follow-up commits after `9f249f2` are **local only** and await your approval to push. The remote holds one branch, `main`.
 5. **Cloud tests** (hosts A/B): still not authorised.
 6. **Reviewers and devices** (N1, N2, M4 sign-off, V4, P2, X2): bookings are yours.
