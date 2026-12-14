@@ -1,10 +1,10 @@
 # Architecture decision records
 
-> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted; D53 accepted 14 Dec 2026 from Gate 1 PoC evidence; other D39–D52 still RECOMMENDED) · Implementation not started
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted; D53 accepted 14 Dec 2026 from Gate 1 PoC evidence; D54 single-branch delivery decided by the PO 14 Dec 2026, design pending Gate 3 validation; other D39–D52 still RECOMMENDED) · Implementation not started
 > ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 ## 1. How to read this document
-- **§2, the decision register,** lists every architecture decision (D1–D53; D24 was merged into D20). For each it gives:
+- **§2, the decision register,** lists every architecture decision (D1–D54; D24 was merged into D20). For each it gives:
   - its status;
   - the reason and its priority;
   - the gate that validates it;
@@ -94,6 +94,7 @@
 | D51 | RECOMMENDED; PENDING TECHNICAL VALIDATION (S3: max-size token option, delete-to-404 latency) | (2.2) **Two-store quarantine:** `media-private` (private Blob, verified GA on 13 Dec 2026) holds raw uploads, masters and all variants; `media-public` holds only web variants of approved versions, copied on approval. Private media is served through our own authenticated route ([MEDIA-AND-EXPORT-ARCHITECTURE §3](MEDIA-AND-EXPORT-ARCHITECTURE.md)) | Unvalidated or unapproved files are never public | P0 | S3 (extended) → Gate 3 | S3/R2 private bucket if Blob fails the spike |
 | D52 | RECOMMENDED; checklist and SLA wording PENDING PRODUCT OWNER DECISION (#18); reviewer procedure PENDING SPECIALIST VALIDATION ⚖️ | (2.2) **Controlled publication in the closed beta:** every publish and republish needs admin approval before it is public (`PUBLICATION_REQUIRES_APPROVAL`). The previously approved version stays live during a republish review ([SECURITY-AND-PRIVACY §5.1](SECURITY-AND-PRIVACY.md)) | Text and photos can both harm; review is practical at beta volume | P0 | Approval queue live → Gate 5 | Approval after the beta: DEFERRED to the Launch review |
 | D53 | **ACCEPTED 14 Dec 2026** (PO, from Gate 1 PoC evidence); host-A re-run PENDING TECHNICAL VALIDATION (cloud) | (Gate 1) **Composition renderer:** server-safe compositions are rendered to HTML by Aamantra's own framework-independent element builder (`h()`), with explicit escaping, a URL allowlist and refusal of `on*`, `style`, `<script>` and `<style>`. Used for the guest page, print composition, host-A renderer route and builder preview. No `react-dom/server` in Route Handlers; no hidden imports or bundler workarounds; React is a test oracle only (ADR-024) | Next.js 16.5.1 refuses `react-dom/server` in a Route Handler (M1); a `page.tsx` fails M2 (inline RSC scripts) | P0 | S2 M1–M4 → Gate 1 (local pass; host A pending) | React's renderer, if a future Next.js supports it in Route Handlers (trigger) |
+| D54 | **ACCEPTED 14 Dec 2026** (PO): one Git branch, `main`, and an isolated staging environment. Mechanism (build-once vs rebuild, protected promotion workflow) PENDING TECHNICAL VALIDATION | (Gate 1) **Single-branch delivery:** every commit on `main` passes CI and deploys to an isolated staging environment (own Vercel project, Neon project, Blob stores and secrets; synthetic data only). Production deploys only by promoting a verified `main` SHA after explicit PO approval. No feature, development, staging, release or hotfix branches; no per-PR previews | PO policy: one branch. Keeps production under explicit control while every change is tested on a production-like environment | P1 | Gate 3 (CI, staging deploy and a promotion dry-run that stops before production) | Per-PR preview environments (superseded); revisit only if the PO changes the branch policy |
 
 ## 3. Architecture decision records
 
@@ -430,3 +431,32 @@
   - Output is smaller than React's (no image-preload `<link>` elements are inserted), so M4 parity is measured on the builder's output, never inherited from React results.
   - Renderer is about 3–4× faster than React per composition (local measurement, indicative).
 - **Revisit when:** a stable Next.js release supports `react-dom/server` in Route Handlers, or the builder needs features beyond static markup.
+
+### ADR-025 Single-branch delivery: staging from `main`, approved promotion (new at Gate 1, 14 Dec 2026)
+- **Status:** ACCEPTED 14 Dec 2026 (PO policy). The mechanism details are PENDING TECHNICAL VALIDATION at Gate 3. **Register:** D54. Supersedes the per-PR preview environments in SYSTEM-ARCHITECTURE §7 (Revision 2.2).
+- **Context:**
+  - The PO set a single-branch policy: all work happens on `main`.
+  - The 2.2 design gave each pull request a Neon branch and a Vercel preview, which assumes feature branches.
+  - Production must stay separately controlled and needs explicit approval.
+- **Decision:**
+  - **Branches.** One Git branch, `main`. No feature, development, staging, release or hotfix branches, and pull requests are not part of the flow. Unfinished work is not wired up, or sits behind a server-side flag.
+  - **Staging.** CI runs on every push to `main`, and a green commit deploys automatically to **staging**.
+    - Staging is fully isolated from production: separate Vercel project, Neon project (never a branch of the production database), Blob stores, email sender (sandbox), renderer token and secrets.
+    - It is access-protected, noindex, and holds synthetic data only.
+  - **Testing.** Staging is tested by the end-to-end journey, the CSP check, rendering goldens and smoke tests. The result is recorded against the commit SHA.
+  - **Production.** Production never deploys from a push. Git deployments are off for the production project.
+    - The PO approves a release by naming a verified SHA.
+    - A manually started, approver-gated workflow migrates (expand steps only), deploys **that SHA** and runs the production smoke checks.
+  - **Rollback and hotfixes.** Rollback redeploys the previous approved SHA. Hotfixes follow the same path.
+  - **Tags.** A Git tag may label a released commit; tags are not branches.
+- **Consequences:**
+  - **One staging environment** shows one commit at a time. Parallel previews of unfinished work are no longer available; local runs cover that.
+  - **`main` must always be releasable.** CI blocks deployment, not the commit, so a red commit is fixed forward on `main`.
+  - **Recurring cost.** A second Vercel project and a second Neon project add small recurring costs. These are not yet estimated (INFRASTRUCTURE §3).
+  - **Two builds.** Rebuilding per project means staging and production builds are equivalent, not identical. The build-once option is decided at Gate 3.
+  - **Database branches still allowed.** CI may still use short-lived Neon **database** branches inside the staging project, for migration and constraint tests (DATABASE-DESIGN §6).
+- **Validate at Gate 3:**
+  - Git deployments can be switched off per project, and an approver-gated workflow is available (🔍);
+  - a promotion dry-run that stops before production;
+  - staging secrets are unreadable from production, and the reverse.
+- **Revisit when:** the PO changes the branch policy.

@@ -70,6 +70,8 @@
 | Other small services (uptime monitor and similar) | $0–25 | $0–25 | $0–50 | $0–100 |
 | **Total** | **≈ $26–80** | **≈ $62–156** | **≈ $216–585** | **≈ $0.9–2.4K** |
 
+**Not yet included: the staging environment** (D54, ADR-025). It needs a second Vercel project, a second Neon project and separate Blob stores, holding synthetic data only. Its cost is **not yet estimated ⚠️**. It will be added before Gate 3, when the staging deployment is validated. Nothing is provisioned now.
+
 ## 4. Variable cost per published celebration
 These figures exclude the capacity costs in §3, so nothing is counted twice.
 

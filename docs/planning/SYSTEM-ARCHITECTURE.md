@@ -313,10 +313,52 @@ This section is the **canonical source** for the guest-page architecture and its
   - READY → removed → deleted once nothing references it. After compaction, READY with no master.
 - **ExportArtifact:** PENDING → RENDERING → READY or FAILED (≤ 3 retries). A READY artifact past `expiresAt` is deleted and re-rendered on request.
 
-**Environments:**
-- **Local:** a Neon branch or local Postgres; a tunnel for the Blob upload callback.
-- **Preview:** each PR gets a Neon branch, a Vercel preview and fixtures F1–F6.
-- **Production:** Neon main and Vercel production. Secrets are separate per environment.
+**Branching (PO decision 14 Dec 2026):** there is one Git branch, `main`. There are no feature, development, staging, release or hotfix branches, and pull requests are not part of the flow.
+- Every change is a commit on `main`. It is reviewed and checked locally before it is pushed.
+- Unfinished work is kept out of users' reach by not wiring it up, or by a server-side flag. It is never kept on a branch.
+- "Neon branch" in this document means a **database** branch (a copy-on-write database) inside a Neon project. It is not a Git branch.
+
+**Environments** (each with its own secrets, never shared):
+- **Local:** local Postgres or a Neon database branch in the staging project; a tunnel for the Blob upload callback.
+- **Staging (replaces per-PR previews):** deployed only from commits on `main`, and **isolated from production**:
+  - its own Vercel project, with its own environment variables and domain. Access is protected and every response is noindex;
+  - its own Neon **project**, seeded with synthetic fixtures F1–F6. It is never a branch of the production database, which would copy real data;
+  - its own Blob stores, its own email sender in sandbox or test mode, and its own renderer endpoint and token;
+  - no production credentials, and no production data.
+- **Production:** its own Vercel project, Neon project and Blob stores, with production secrets.
+  - **Pushes to `main` never deploy production.** Git-triggered deployments are switched off for the production project.
+  - A production deployment happens only through the promotion step below, after the PO's explicit approval.
+
+**Delivery from `main` (no extra branch):**
+1. **Push to `main`.** CI runs the checks below on that commit. A red build stops here.
+2. **Deploy to staging, automatically.** CI deploys the green commit to staging only.
+   - Staging migrations run first, so the expand/contract rule (DATABASE-DESIGN §6) is exercised before production.
+   - A later commit replaces the staging deployment; staging always shows one commit.
+3. **Test staging.** All tests run against the staging URL:
+   - the Playwright walking-skeleton journey and the M2 CSP header check;
+   - rendering goldens through the staging renderer;
+   - a smoke test of upload, publish and export, using synthetic data.
+   - For a release candidate, the PO or a named reviewer also accepts it manually.
+
+   The result is recorded against the commit SHA.
+4. **Approve.** The PO approves a release by naming the **verified commit SHA**.
+   - The approval and the staging test-run record are kept with the release note.
+   - An optional Git tag on that commit is allowed; a tag is not a branch.
+5. **Promote to production.** A manually started workflow takes the approved SHA as input, and refuses any SHA that is not on `main` or that lacks a green staging record. It then:
+   - runs the production migrations (expand steps only);
+   - builds and deploys exactly that commit to the production project;
+   - runs the production smoke checks.
+
+   The workflow is gated by a protected deployment environment that needs a named approver (🔍 GitHub environment protection rules, to verify at Gate 3).
+6. **Roll back** by redeploying the previous approved SHA through the same workflow, or by the host's instant rollback to the previous production deployment (🔍 to verify).
+   - Expand/contract migrations keep the previous release compatible with the schema.
+7. **Hotfixes** follow the same path: a commit on `main`, then staging, approval and promotion. No hotfix branch.
+
+**Build-once option (PENDING TECHNICAL VALIDATION, Gate 3).** Steps 2 and 5 build the same commit twice, once per project. The pinned lockfile, toolchain and Chromium make the two builds equivalent, but not provably identical. Two alternatives can promote the very artifact that was tested. Either is acceptable only if it keeps staging's secrets and data isolated from production:
+- a prebuilt deployment (`vercel build` plus `vercel deploy --prebuilt`, 🔍); or
+- one Vercel project with a custom staging environment plus promotion (🔍).
+
+Gate 3 chooses between them.
 
 **CI:**
 - typecheck, lint (including the module-boundary rule), unit tests;
@@ -325,6 +367,7 @@ This section is the **canonical source** for the guest-page architecture and its
 - a Playwright end-to-end run of the walking-skeleton journey;
 - dependency audit; a bundle-size budget for the guest page;
 - (2.2) a CSP header test, plus a zero-inline-code check on guest HTML (test M2).
+- (Gate 1) CI runs on every push to `main`. Deployments go to **staging only**; production deploys only through the approved promotion above.
 
 ## 8. Related decisions
 - **Decisions:** D1–D3, D6, D8, D9, D11–D13, D17, D33, D35, and (2.2) D39, D40, D44, D47, D51, D52 ([ARCHITECTURE-DECISION-RECORDS](ARCHITECTURE-DECISION-RECORDS.md)).
