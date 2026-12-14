@@ -210,14 +210,15 @@ This section is the **canonical source** for the guest-page architecture and its
 - **Nonces** force dynamic rendering and are incompatible with PPR. This concerns the creator and admin apps only.
 
 **Not documented, so PENDING TECHNICAL VALIDATION:**
-- importing `react-dom/server` (`renderToStaticMarkup`) inside a Route Handler or Server Action (react-server bundle layer), test M1;
+- ~~importing `react-dom/server` (`renderToStaticMarkup`) inside a Route Handler or Server Action (react-server bundle layer), test M1~~ **Resolved 14 Dec 2026:** the Gate 1 PoC showed that Next.js 16.5.1 refuses this import at build time ("You're importing a component that imports react-dom/server"). By PO decision the composition is now rendered by Aamantra's own framework-independent HTML builder (D53, ADR-024), and M1 tests that renderer;
 - whether a handler with runtime params is served without a function invocation, or invokes a function that returns a cached string, test M3;
 - the host rewrite to a Route Handler, test T9;
 - nonce CSP in the creator app's root layout with `cacheComponents` enabled, test T10.
 
 **How it works:**
 - **Rendering:**
-  - the web composition (pure server-safe React components: no hooks, no `'use client'`; motion in CSS only) is rendered to an HTML string with `renderToStaticMarkup`, inside the **web shell** template;
+  - the web composition (pure server-safe components: no hooks, no `'use client'`; motion in CSS only) is rendered to an HTML string by the **Aamantra HTML builder** (D53, ADR-024; PO decision 14 Dec 2026, replacing `renderToStaticMarkup`), inside the **web shell** template. The builder has the same call shape as `React.createElement` (`h(tag, props, ...children)`), escapes every text and attribute value, allowlists URLs, and refuses `on*` attributes, `style` attributes, `<script>` and `<style>`. Only it can produce trusted markup. No `react-dom/server`, hidden imports or bundler workarounds are used;
+  - **Trade-off (accepted 14 Dec 2026):** Aamantra owns and maintains its HTML escaping and element-generation layer instead of relying on React's. Mitigations: a security regression suite (escaping, hostile input, URL policy, forgery attempts) and React kept as a test oracle only, never in a render path;
   - a `use cache` helper with `cacheLife('max')` and `cacheTag('inv:{id}', 'slug:{slug}')` caches the **HTML string** per (version, locale set);
   - the handler returns it with the CSP and security headers.
   - Rendering happens on the first request after approval or republish, never per view.
@@ -249,7 +250,7 @@ This section is the **canonical source** for the guest-page architecture and its
   - taken down → 410 "removed" page;
   - unpublished or deleted → "no longer available" page;
   - renamed slug → 308 to the current slug.
-- **Two shells, one composition:**
+- **Two shells, one composition** (both rendered by the same HTML builder; the builder preview and the renderer route use it too):
   - the **web shell** links external CSS, JS and images;
   - the **print shell**, used by `page.setContent()` for draft and published exports, inlines the CSS, embeds fonts as data URIs and has no scripts. Images in it are fulfilled by the renderer's request interception from the private store ([INVITATION-RENDERING-ENGINE §9](INVITATION-RENDERING-ENGINE.md)).
   - Test M4 checks parity between the two.
@@ -267,7 +268,7 @@ This section is the **canonical source** for the guest-page architecture and its
 
 | # | Test | Pass criterion |
 |---|---|---|
-| M1 | Build | `next build` with `cacheComponents` on succeeds. The handler imports the compositions and `renderToStaticMarkup`. Development and production return identical HTML **after hashed asset URLs are normalised** (PO decision 14 Dec 2026) |
+| M1 | Build | `next build` with `cacheComponents` on succeeds. The handler renders the compositions with the **framework-independent composition renderer** (D53): no `react-dom/server`, no hidden imports, bundler workarounds or unsupported framework behaviour. Rendering is deterministic: development and production return identical HTML **after hashed asset URLs are normalised** (PO decision 14 Dec 2026). The renderer's escaping, URL-allowlist and hostile-input tests pass. *(Criterion text revised by PO decision 14 Dec 2026; it previously required the handler to import React's `renderToStaticMarkup`, which Next.js 16.5.1 refuses. The intent is unchanged: deterministic HTML, dev/prod equivalence, strict CSP (M2), caching (M3) and safe rendering.)* |
 | M2 | No inline code | Across **3 compositions × 4 locales**, an HTML parser finds 0 inline `<script>`, 0 `on*` attributes and 0 `<style>` elements or `style=""` attributes. The `Content-Security-Policy` header matches the policy exactly |
 | M3 | Caching | **Mandatory:** requests 2–50 for the same version and locale make **0 database queries and 0 composition renders**, measured by instrumented counters. **Recorded only, not pass/fail:** cache-hit server time p50/p95 from bom1 (target ≤ 300 ms ⚠️), and behaviour on a new function instance (PO decision 14 Dec 2026) |
 | M4 | Print parity | The same composition is rendered through the print shell and `page.setContent()`, with JS off and interception on, to produce PDF/PNG. **The method (PO decision 14 Dec 2026) has three parts, and all three must pass:**<br>**(1) Pinned environment:** the same Chromium build and host; fonts only from our hashed files, with no system fallback (checked with `document.fonts`); animations off, reduced motion, a frozen clock and JS off in both shells; viewports 390×844 at DPR 2 plus an A5 page.<br>**(2) Same-engine screenshots** of the web shell and the print shell: pixelmatch at threshold 0.1 with anti-aliased pixels excluded and changing regions masked. Pass: ≤ 0.1% of unmasked pixels differ **and** no differing cluster is larger than 64 px². Both thresholds are calibrated on day 1 against 10 identical runs ⚠️.<br>**(3) The PDF**, rasterised with pinned poppler at 300 dpi: the bounding boxes of named sections must match the print-shell layout within ±1 pt ⚠️. SSIM per region is recorded.<br>**A signed side-by-side review by the designer and a Marathi reviewer is mandatory** (typography, layout, margins and safe zone, Indic shaping); no number replaces it. Mandatory scope: 3 fixtures × Marathi and English; Hindi and Gujarati are recorded. Indic shaping must also pass [INVITATION-RENDERING-ENGINE §6](INVITATION-RENDERING-ENGINE.md) |

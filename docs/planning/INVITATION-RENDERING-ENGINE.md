@@ -61,7 +61,7 @@ The PoC also **chooses the Chromium host**. Final designs and the production pip
 
 - **Fonts** (OFL), 2–3 candidates per script. Static and variable builds are compared, because variable fonts in PDF output are a known risk.
   - Devanagari: Tiro Devanagari Marathi, Tiro Devanagari Hindi, Noto Serif / Sans Devanagari, Mukta, Hind.
-  - Gujarati: Noto Serif / Sans Gujarati, Hind Vadodara, Rasa.
+  - Gujarati: Noto Serif / Sans Gujarati, Rasa. *(Hind Vadodara was removed on 14 Dec 2026 by PO decision: it has no Gujarati digits, so Chromium filled them from an operating-system font.)*
   - Latin: one serif and one sans pairing.
 - **Corpus** (≈ 150 strings, each tagged `lang="mr" | "hi" | "gu" | "en"`; Marathi carries the most real-world strings):
   - Conjuncts: क्ष त्र ज्ञ श्र द्ध द्व द्य ह्म ह्न क्त स्त्र ष्ट्र; Gujarati ક્ષ જ્ઞ શ્ર દ્ધ દ્ર ત્ર સ્ત્ર.
@@ -108,7 +108,7 @@ The PoC also **chooses the Chromium host**. Final designs and the production pip
 |---|---|---|---|---|
 | **V. Visual shaping** | V1: raster comparison of every corpus string against the HarfBuzz reference render. V2: glyph-sequence comparison where it can be extracted, as triage. V3: the negative controls (N1, N2) must be flagged by V1/V2. V4: web rendering on the W devices, including at 200% text size | Automated + human triage | Every flagged difference triaged; zero unexplained differences; both negative controls detected; zero device defects | **Mandatory** |
 | **P. PDF structure** | P1: all fonts embedded and subset, no Type 3, no unexpected fallback (`pdffonts`), every code point covered by the intended font (fontTools cmap check, so no `.notdef`). P2: text is real text, selectable in Acrobat, Chrome, Preview and an Android viewer. P3: page boxes A5 419.53×595.28 pt and A4 595.28×841.89 pt (±0.1 pt), with an empty 6 mm safe zone (raster check). P4: page breaks are deterministic for 3 fixtures (short; long family lists; 8 events) | Automated + manual selection | All pass | **Mandatory** |
-| **X. Unicode extraction & copy/paste** | X1: `pdftotext` and pdf.js extraction compared with the NFC source, as exact-match rate and character error rate per script. X2: copy/paste into a text field from the 4 viewers | Automated + manual | Measured and reported. **The threshold is set by the PO** (decision #15). Text on the web page itself is always exact | **Quality metric**, not a gate unless the PO sets one |
+| **X. Unicode extraction & copy/paste** | X1: `pdftotext` and pdf.js extraction compared with the NFC source, as exact-match rate and character error rate per script. X2: copy/paste into a text field from the 4 viewers | Automated + manual | Measured and reported. **Decision #15 (PO, 14 Dec 2026):** for the PoC fixtures, `pdftotext` (ActualText-aware, the primary tool) must reach exact-match rate 1.000 and CER 0; pdf.js is recorded separately as viewer compatibility (it ignores `/ActualText`, which is not a defect in the PDF). Text on the web page itself is always exact | **PoC fixture target** (#15); pdf.js informational |
 | **N. Native review** | N1: Marathi, 2 reviewers, every surface including printed samples. N2: Hindi and Gujarati, 1 reviewer each, the corpus plus one composition (engine validation, L1) | Checklist: conjuncts, matras, reph, nukta, numerals, punctuation, honorific abbreviations, no line breaks inside aksharas | Zero shaping or rendering errors; style notes logged separately | **Mandatory** |
 | **R. Physical print** | A5 and A4 in Marathi and English, at 2 local presses + 1 home printer (including grayscale) | Print-shop checklist | Legible at 9–10 pt; hairlines ≥ 0.25 pt; margins survive trimming; colours acceptable; QR codes scan; photos sharp | **Mandatory** (Marathi, English) |
 | **I. Images & previews** | I1: PNG at exact dimensions, sRGB, story ≤ 1.5 MB, matching the PDF raster. I2: OG at 1200×630 JPEG ≤ 250 KB with an absolute URL and width/height tags; checked in real WhatsApp chats (Android + iOS), the Facebook Sharing Debugger, Telegram and iMessage; a new image appears after republish | Automated + manual | All pass | **Mandatory** |
@@ -128,7 +128,8 @@ These clarify how the criteria are measured. No mandatory criterion is removed, 
 - **I2, republish:** the `og:image` URL is versioned, so republishing produces a new URL, and a fresh share shows the new image. The report records each platform's cache behaviour. The Facebook Sharing Debugger needs a Facebook account.
 - **N and R timing:** print files go to the shops on day 6. Gate 1 waits for the physical print review, so prints are never skipped. If the two Marathi reviewers disagree, any shaping error flagged by either counts as a defect; style questions go to the designer, and the PO decides.
 - **M1–M4:** the measurement rules are in [SYSTEM-ARCHITECTURE §6.3](SYSTEM-ARCHITECTURE.md), including the M4 visual-parity method and its mandatory signed human review.
-- **X:** reported only. The threshold is PO decision #15, set at Gate 1 from the measured data.
+- **X:** ~~reported only; threshold set at Gate 1 from the measured data~~ **Decided 14 Dec 2026 (#15):** `pdftotext` primary, PoC fixture target exact-match 1.000 and CER 0; pdf.js recorded separately as viewer compatibility. PDF correctness and individual viewer compatibility are reported separately.
+- **P3 (PO decision 14 Dec 2026):** the ±0.1 pt tolerance above is authoritative and unchanged. P3 stays FAIL until the cause is resolved and validated. PDFs are not post-processed and no PDF-manipulation library is added. Calibration marks (a 100 mm bar and 6 mm corner marks) appear **only** in the print-shop test files, never in product designs or customer exports. Physical validation is mandatory before P3 closes.
 
 ## 7. Chromium options: operational cost
 
@@ -149,7 +150,7 @@ Assumptions per render:
 
 ## 8. Deliverables and duration
 
-- **Deliverables** (built after approval, on a branch):
+- **Deliverables** (built after approval, under `poc/rendering/` on `main`; single-branch policy, PO decision 14 Dec 2026):
   - the corpus page and three fixture compositions;
   - render scripts for A, B, C, N1 and N2;
   - automated checks for groups V, P, X, I, O and D;
@@ -207,9 +208,11 @@ The PoC has a public URL so link-preview (OG) tests can run. These rules keep th
 - **Fonts:**
   - Self-hosted and pinned; never loaded from the network at render time (local files or data URIs).
   - 2 weights per script, per-script `unicode-range`, and the right `lang` attribute on every text run.
+  - **Language rule (PO decision 14 Dec 2026):** every text container declares its language explicitly (`lang`) on every surface: web, print, OG images and email. Marathi content always carries `lang="mr"`. Without it, Chromium draws Hindi letterforms.
+  - **No operating-system font fallback (PO decision 14 Dec 2026):** every character is covered by our own fonts. Gujarati digits come from Noto Sans Gujarati in engine-level tests. A regression test checks the fonts Chromium actually uses.
   - OpenType features (including `locl`) as the PoC validated them.
 - **Text fit:** each design sets maximum lengths per field. When text overflows: shrink to the design's minimum size, then wrap, then flag the problem on the review step.
-- **Print:** exact page boxes; 6 mm safe zone; no bleed in the MVP; sRGB; text ≥ 9 pt; hairlines ≥ 0.25 pt; the QR code at its minimum size with a quiet zone.
+- **Print:** exact page boxes; 6 mm safe zone; no bleed in the MVP; sRGB; text ≥ 9 pt; hairlines ≥ 0.25 pt; the QR code at its minimum size with a quiet zone. **PoC QR test defaults (PO decision 14 Dec 2026):** error correction Q, a symbol of at least 20 mm, a 4-module quiet zone, generated with `lean-qr` 2.7.4 in the PoC only; the designer and print shops confirm them. The encoded URL is synthetic (`.example`) until decision #1.
 - **Determinism:**
   - Before capture, wait for `document.fonts.ready` and for images to decode.
   - `@media print` disables motion.

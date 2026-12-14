@@ -286,7 +286,7 @@ Vendor behaviour below was verified on 14 Dec 2026 against Vercel's "Spend Manag
 | Headroom for metering lag | $5 | Not to be spent |
 
 **Independent tracking.**
-- `poc/rendering/budget-ledger.md` on the PoC branch records every billable event: seats, each deployment session, load runs and Cloudflare runs.
+- `poc/rendering/budget-ledger.md` (on `main`; single-branch policy, 14 Dec 2026) records every billable event: seats, each deployment session, load runs and Cloudflare runs.
 - After every cloud session, I add the figures read from both dashboards, and the running combined total, to the ledger.
 - The ledger total, not either provider's control, decides when to stop.
 

@@ -1,10 +1,10 @@
 # Architecture decision records
 
-> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted, other D39–D52 still RECOMMENDED) · Implementation not started
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted; D53 accepted 14 Dec 2026 from Gate 1 PoC evidence; other D39–D52 still RECOMMENDED) · Implementation not started
 > ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 ## 1. How to read this document
-- **§2, the decision register,** lists every architecture decision (D1–D52; D24 was merged into D20). For each it gives:
+- **§2, the decision register,** lists every architecture decision (D1–D53; D24 was merged into D20). For each it gives:
   - its status;
   - the reason and its priority;
   - the gate that validates it;
@@ -43,7 +43,7 @@
 | ID | Status | Final decision | Reason | Pri | Validation → gate | Deferred / trigger |
 |---|---|---|---|---|---|---|
 | D1 | ACCEPTED | One IDoc → web, PDF A5, PDF A4, PNG story 1080×1920, PNG portrait 1080×1350, OG 1200×630 | One source, every format; the number of presets drives design effort | P0 | PoC ([INVITATION-RENDERING-ENGINE §6](INVITATION-RENDERING-ENGINE.md)); prototypes → Gate 1, Gate 2 | 5×7 card, per-event cards, square PNG, press PDF |
-| D2 | ACCEPTED | Chromium renders all Indic PDF/PNG/OG; never Satori or react-pdf | HarfBuzz shaping; the alternatives break Indic text | P0 | PoC groups V, P, N, R, I → Gate 1 | — |
+| D2 | ACCEPTED | Chromium renders all Indic PDF/PNG/OG; never Satori or react-pdf | HarfBuzz shaping in Chromium. The alternatives (Satori, react-pdf): **does not apply Marathi letterforms and misplaces some marks** (rationale wording updated by PO decision 14 Dec 2026 from PoC V3 evidence; previously "the alternatives break Indic text") | P0 | PoC groups V, P, N, R, I → Gate 1 | — |
 | D3 | ACCEPTED; host PENDING TECHNICAL VALIDATION (Gate 1) | The PoC chooses the host: Vercel Function + `@sparticuz/chromium` (preferred, no new vendor), Browser Run, or a Playwright container (control). Exports render on request with a status row and a cache; the OG image renders inside publish, with a static fallback. (2.2) The renderer takes HTML, not a URL (D47); with D52, "publish" means admin approval | Volumes are small; fewest vendors | P0 | PoC group O (p95, failures, cost) → Gate 1 | The hosts not selected |
 | D4 | ACCEPTED, refined by D51 (two stores) | Vercel Blob with direct client upload and a `finalizeUpload` step (`sharp`). No originals kept: a master ≤ 3600 px plus 3 WebP widths. Snapshots store asset IDs, never URLs | One vendor; Vercel delivery + Blob stay under $250/mo below ≈ 30–40K celebrations/yr. Flat Rate excludes media-majority traffic, so Blob is costed on-demand | P1 | Spike S3; A4 print of masters → Gate 3, Gate 1 | R2 on its own media domain (trigger), AVIF, CSAM scanning |
 | D5 | ACCEPTED | No native video; an optional YouTube/Vimeo facade is a "Could" | Largest per-view cost ([INFRASTRUCTURE-AND-COST-MODEL §8](INFRASTRUCTURE-AND-COST-MODEL.md)) | P3 | Beta demand → Launch review | Stream, video uploads |
@@ -80,7 +80,7 @@
 | D37 | ACCEPTED; retention periods PENDING SPECIALIST VALIDATION ⚖️ | (2.1, new) Deletion semantics: soft delete → purge after 30 days (files first; slugs retired as hashes). Takedowns preserved for 180 days; legal hold ⚖️ | Consistent deletion; no orphaned files; no slug reuse | P1 | Purge tests on a Neon branch → Gate 5 | — |
 | D38 | ACCEPTED; PENDING SPECIALIST VALIDATION ⚖️ | (2.1, new) India-region log retention (180 days) from the closed beta ⚖️ | Cheap; avoids a possible compliance gap | P1 | Counsel → Gate 5 | — |
 | D39 | RECOMMENDED; authorised for PoC testing only (14 Dec 2026), decided at the Gate 1 review; watermark/monetisation PENDING PRODUCT OWNER DECISION (#17) | (2.2) **Draft exports:** PDF/PNG of an unpublished draft, rendered from HTML built server-side and streamed straight to the owner. No public URL, no stored file, no QR, no watermark (recommended); rate-limited and audited. Supersedes "exports require a published version" (former PO decision #16) | Families print before or without publishing; nothing to clean up | P1 | PoC group D → Gate 1; draft-export journey → Gate 4 | Watermark or paid tier (only by #17) |
-| D40 | RECOMMENDED; authorised for PoC testing only (14 Dec 2026), provisional decision at Gate 1, final after Gate 3 and the security review; PENDING TECHNICAL VALIDATION (S2 M1–M4, T5–T10); PENDING SPECIALIST VALIDATION (security reviewer) | (2.2) **Guest-page CSP:** guest HTML is rendered by us (`renderToStaticMarkup`) and served by a cached Route Handler at `/i/[slug]`, with no inline script or style and a strict CSP (`script-src 'self'`). The creator and admin apps use nonce + `'strict-dynamic'`. `'unsafe-inline'` is one alternative, only with PO approval ([SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md)) | App Router static pages require inline scripts; nonces would make guest pages dynamic | P0 | M1–M4 → Gate 1; T5–T10 → Gate 3; security review → Gate 5 | SRI (experimental), once stable |
+| D40 | RECOMMENDED; authorised for PoC testing only (14 Dec 2026), provisional decision at Gate 1, final after Gate 3 and the security review; PENDING TECHNICAL VALIDATION (S2 M1–M4, T5–T10); PENDING SPECIALIST VALIDATION (security reviewer) | (2.2) **Guest-page CSP:** guest HTML is rendered by us (the Aamantra HTML builder, D53; `renderToStaticMarkup` until 14 Dec 2026) and served by a cached Route Handler at `/i/[slug]`, with no inline script or style and a strict CSP (`script-src 'self'`). The creator and admin apps use nonce + `'strict-dynamic'`. `'unsafe-inline'` is one alternative, only with PO approval ([SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md)) | App Router static pages require inline scripts; nonces would make guest pages dynamic | P0 | M1–M4 → Gate 1; T5–T10 → Gate 3; security review → Gate 5 | SRI (experimental), once stable |
 | D41 | RECOMMENDED; PENDING TECHNICAL VALIDATION (S3) | (2.2) **Upload policy:** JPEG/PNG/WebP only, checked by magic bytes. ≤ 15 MB, ≤ 12,000 px per side, ≤ 40 MP decoded. No SVG, GIF/animation, PDF or server-side HEIC. Always re-encoded, metadata stripped. 30 photos per celebration, plus a rate limit. REJECTED and HELD states | Decompression bombs, polyglots, metadata leaks | P0 | S3 (extended) → Gate 3 | CSAM hash matching before uploads open beyond the beta ⚖️ |
 | D42 | **ACCEPTED 14 Dec 2026** (the definition); the final pair is PENDING PRODUCT OWNER DECISION (#20, Gate 2) | (2.2) **Two MVP design experiences** differing in the lead element (names vs time/place) and page structure; Mudra prototyped also as a shared identity element; weighted criteria ([UX-AND-DESIGN-DIRECTION §4.1, §5](UX-AND-DESIGN-DIRECTION.md)) | Clarifies D10 so Gate 2 has a decidable rule | P1 | Study → Gate 2 | Design 3+ |
 | D43 | RECOMMENDED | (2.2) **Views:** page views per load; "approximate sessions" flagged in `sessionStorage` (never persistent, never sent as an ID); aggregate share/download counts; known bots filtered. True unique visitors are not measured | Honest metric without tracking guests | P2 | → Gate 5 | — |
@@ -93,6 +93,7 @@
 | D50 | RECOMMENDED | (2.2) **Restore replay:** a PITR restore replays recorded purges and deletions from the AuditLog before it goes live | Deleted data must not come back | P1 | Restore drill → Gate 5 | — |
 | D51 | RECOMMENDED; PENDING TECHNICAL VALIDATION (S3: max-size token option, delete-to-404 latency) | (2.2) **Two-store quarantine:** `media-private` (private Blob, verified GA on 13 Dec 2026) holds raw uploads, masters and all variants; `media-public` holds only web variants of approved versions, copied on approval. Private media is served through our own authenticated route ([MEDIA-AND-EXPORT-ARCHITECTURE §3](MEDIA-AND-EXPORT-ARCHITECTURE.md)) | Unvalidated or unapproved files are never public | P0 | S3 (extended) → Gate 3 | S3/R2 private bucket if Blob fails the spike |
 | D52 | RECOMMENDED; checklist and SLA wording PENDING PRODUCT OWNER DECISION (#18); reviewer procedure PENDING SPECIALIST VALIDATION ⚖️ | (2.2) **Controlled publication in the closed beta:** every publish and republish needs admin approval before it is public (`PUBLICATION_REQUIRES_APPROVAL`). The previously approved version stays live during a republish review ([SECURITY-AND-PRIVACY §5.1](SECURITY-AND-PRIVACY.md)) | Text and photos can both harm; review is practical at beta volume | P0 | Approval queue live → Gate 5 | Approval after the beta: DEFERRED to the Launch review |
+| D53 | **ACCEPTED 14 Dec 2026** (PO, from Gate 1 PoC evidence); host-A re-run PENDING TECHNICAL VALIDATION (cloud) | (Gate 1) **Composition renderer:** server-safe compositions are rendered to HTML by Aamantra's own framework-independent element builder (`h()`), with explicit escaping, a URL allowlist and refusal of `on*`, `style`, `<script>` and `<style>`. Used for the guest page, print composition, host-A renderer route and builder preview. No `react-dom/server` in Route Handlers; no hidden imports or bundler workarounds; React is a test oracle only (ADR-024) | Next.js 16.5.1 refuses `react-dom/server` in a Route Handler (M1); a `page.tsx` fails M2 (inline RSC scripts) | P0 | S2 M1–M4 → Gate 1 (local pass; host A pending) | React's renderer, if a future Next.js supports it in Route Handlers (trigger) |
 
 ## 3. Architecture decision records
 
@@ -114,6 +115,7 @@
   - Devanagari and Gujarati need full OpenType shaping (conjuncts, reph, pre-base matras, `locl`).
   - `next/og` (Satori) bundles no HarfBuzz shaping engine.
   - `@react-pdf/renderer` mis-shapes Indic text.
+  - **PoC evidence (V3, 14 Dec 2026):** both alternatives do not apply Marathi letterforms and misplace some marks. Neither passes the Marathi language to its shaper, so Marathi is drawn with Hindi letterforms; Satori also misplaces stacked marks. Chromium is correct when `lang="mr"` is set.
 - **Decision:**
   - All Indic PDF/PNG/OG output is rendered by headless Chromium from HTML/CSS compositions.
   - Satori and react-pdf are never used for Indic text. They are negative controls in the PoC.
@@ -341,7 +343,7 @@
   - So a static App Router page cannot drop `'unsafe-inline'` from `script-src`.
   - `route.ts` and `page.tsx` cannot share a segment. Route Handlers do not use layouts, `next/font`, `next/image` or the Metadata API.
 - **Decision:**
-  - **`/i/[slug]` is a Route Handler.** It returns HTML that we render with `renderToStaticMarkup` from server-safe compositions (no hooks, no `'use client'`).
+  - **`/i/[slug]` is a Route Handler.** It returns HTML that we render from server-safe compositions (no hooks, no `'use client'`) with the Aamantra HTML builder (ADR-024, PO decision 14 Dec 2026). *(Originally: with `renderToStaticMarkup`; superseded because Next.js 16.5.1 refuses `react-dom/server` in a Route Handler.)*
   - **Caching:** a `use cache` helper caches the HTML string for each version and locale, with `cacheLife('max')` and `cacheTag('inv:{id}','slug:{slug}')`.
   - **`<head>`:** the shell template writes it (title, description, `og:*`, canonical, `noindex`, `lang`/`dir`). `og:image` is the stored OG export on the public media origin.
   - **Assets:**
@@ -361,7 +363,7 @@
 - **Consequences:**
   - Guest pages execute no inline code.
   - We maintain our own `<head>` and asset pipeline, which Next.js normally provides.
-  - `renderToStaticMarkup` inside a handler is undocumented, which is test M1.
+  - `renderToStaticMarkup` inside a handler was undocumented (test M1). **14 Dec 2026:** M1 failed as specified (build error); replaced by ADR-024, with which M1–M3 pass locally (host runs pending).
   - A CSP header test runs in CI, and Playwright checks for zero violations.
 - **Revisit when:** Next.js supports static pages with hashed or SRI inline scripts in a stable release, or a must-pass test fails.
 
@@ -407,3 +409,24 @@
   - **at the Launch review**, whether approval continues after the beta (DEFERRED);
   - CSAM hash matching and counsel advice are preconditions for uploads beyond the closed beta;
   - if Vercel Blob fails S3, an S3/R2 private bucket with presigned PUT sits behind the same adapter.
+
+### ADR-024 Framework-independent composition renderer (new at Gate 1, 14 Dec 2026)
+- **Status:** ACCEPTED 14 Dec 2026 (PO decision from Gate 1 PoC evidence). M1–M4 parts 1–3 pass locally; the host-A run and the signed M4 review are pending. **Register:** D53; updates ADR-022 and D40.
+- **Context:**
+  - M1 as written required the guest Route Handler to import React's `renderToStaticMarkup`. Next.js 16.5.1 refuses that at build time.
+  - The documented alternatives fail the guest-page goals: a `page.tsx` emits 14 inline RSC scripts per page, failing M2, and the dev and prod HTML differ (M1). Nonce CSP needs dynamic rendering and still uses inline scripts. A separate rendering service adds a deployable and a network hop.
+  - Hiding the import from the bundler (`turbopackIgnore`) works, but relies on unsupported behaviour. It was never adopted.
+- **Decision:**
+  - The composition is written once, framework-independently (`createComposition({ h, Fragment })`), and bound in production to the Aamantra HTML builder. It is used for every surface: guest page, print composition, renderer route and builder preview.
+  - **Builder rules:**
+    - text and attribute values are escaped as React escapes them (`& < > " '`);
+    - URL attributes accept only same-origin paths or allowlisted origins;
+    - `on*` attributes, `style` attributes, `<script>` and `<style>` are refused;
+    - only `h()` can create trusted markup, which is tracked privately, so it cannot be forged.
+  - Strict CSP unchanged (no `'unsafe-inline'`).
+  - React stays only as a **test oracle**: the same composition bound to React must parse to the same DOM.
+- **Consequences:**
+  - **Aamantra owns and maintains its HTML escaping and element-generation layer** (the accepted trade-off). It is about 90 lines of code, guarded by a security regression suite: escaping equivalence, hostile input in every user-controlled field, the URL policy, the tag and attribute policy, and forgery attempts.
+  - Output is smaller than React's (no image-preload `<link>` elements are inserted), so M4 parity is measured on the builder's output, never inherited from React results.
+  - Renderer is about 3–4× faster than React per composition (local measurement, indicative).
+- **Revisit when:** a stable Next.js release supports `react-dom/server` in Route Handlers, or the builder needs features beyond static markup.
