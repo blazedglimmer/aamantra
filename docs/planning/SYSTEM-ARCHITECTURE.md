@@ -1,7 +1,7 @@
 # System architecture
 
-> Aamantra by Quenori · Planning documents · Approved plan, Revision 2.1 (13 Dec 2026) · Implementation not started
-> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Open decisions are marked "Proposed: pending product owner"
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted, other D39–D52 still RECOMMENDED) · Implementation not started
+> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 ## 1. Overview
 - **A lean, single-platform stack:**
@@ -15,11 +15,18 @@
 
 **Framework notes (Next.js 16.5, as installed):**
 - **Caching:** `use cache` with `cacheLife('max')` and `cacheTag`; Server Actions call `updateTag`; Cron jobs and route handlers call `revalidateTag(tag, { expire: 0 })`.
-- **Static pages:** `ensureStatic = 'navigation'` keeps guest pages static.
+- **Static pages:** `ensureStatic = 'navigation'` keeps App Router pages static. Since 2.2 the guest page is a Route Handler instead, pending validation (§6).
+- **Route Handlers (2.2, from the bundled guides):**
+  - a `route.ts` cannot share a segment with `page.tsx`;
+  - Route Handlers take no part in layouts or client navigation;
+  - under Cache Components, GET handlers prerender when they touch no uncached or runtime data, and `use cache` must sit in a helper function.
 - **Request interception:** `proxy.ts` replaces middleware.
 - **Background work:** `after()` is for best-effort work only.
-- **Private folders:** `_folder` names are private, so render routes live under `/internal/render`.
-- **CSP:** nonce-based CSP forces dynamic rendering, so static pages use a non-nonce CSP ([SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md)).
+- **Private folders:** `_folder` names are private, so the development-only render routes live under `/internal/render`.
+- **CSP:**
+  - nonce-based CSP forces dynamic rendering and is incompatible with PPR;
+  - SRI is experimental;
+  - the guest page therefore uses self-rendered static HTML without inline code, and the creator app uses nonces ([SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md)).
 - **Indic text:** `next/og` (Satori) has no HarfBuzz shaping, so it is never used for Indic text.
 
 ## 2. Shape
@@ -27,17 +34,20 @@
 ```mermaid
 flowchart LR
   C[Creator] --> APP["Next.js on Vercel<br/>builder · dashboard · admin (dynamic)"]
-  G[Guest] --> PUB["Invitation pages /i/[slug]<br/>static on Vercel CDN · cache tags"]
-  G --> BLOB[("Vercel Blob<br/>image variants · exports · OG")]
-  C -- "direct client upload (signed token)" --> BLOB
+  G[Guest] --> PUB["Invitation pages /i/[slug]<br/>cached static HTML (Route Handler) · cache tags"]
+  G --> PUBBLOB[("Blob media-public<br/>approved web variants · OG")]
+  C -- "direct client upload (signed token)" --> PRIV[("Blob media-private<br/>raw uploads · masters · variants · exports")]
+  APP --> PRIV
+  APP -- "copy on approval" --> PUBBLOB
   APP --> DB[("Neon Postgres")]
-  APP --> RND["Chromium renderer<br/>Vercel Function or Browser Run (PoC decides)"]
-  RND --> INT["/internal/render routes (token-gated)"]
+  APP -- "HTML via setContent()" --> RND["Chromium renderer<br/>Vercel Function or Browser Run (PoC decides)"]
   APP --> RES["Resend (email OTP)"]
   APP --> SEN["Sentry"]
   CRON["Vercel Cron: sweeper · purge · daily stats"] --> DB
 ```
-The launch stack is one platform for compute, storage and CDN (Vercel), one database (Neon), one email provider and one error tracker. Cloudflare joins only if the PoC selects Browser Run, or when a trigger fires.
+- **The launch stack** is one platform for compute, storage and CDN (Vercel), one database (Neon), one email provider and one error tracker. Cloudflare joins only if the PoC selects Browser Run, or when a trigger fires.
+- **Two Blob stores (2.2, D51):** a private store for everything uploaded or rendered, and a public store for approved guest media only ([MEDIA-AND-EXPORT-ARCHITECTURE §3](MEDIA-AND-EXPORT-ARCHITECTURE.md)).
+- **The renderer gets HTML, not a URL (2.2, D47):** images are fulfilled from the private store by request interception. Nothing it renders needs to be public.
 
 ## 3. Infrastructure classification and triggers
 
@@ -54,7 +64,8 @@ The launch stack is one platform for compute, storage and CDN (Vercel), one data
 | Invite-only allowlist (config) | 1 | Closed beta |
 | Resend (sender-domain DNS records required) | 1 | OTP and notifications |
 | Sentry | 1 | Errors |
-| Vercel Blob + `finalizeUpload` processing (`sharp`) | 1 | Media without a pipeline service |
+| Vercel Blob + `finalizeUpload` processing (`sharp`) | 1 | Media without a pipeline service. Since 2.2: two stores, `media-private` and `media-public` (D51) |
+| Admin approval queue (2.2, D52) | 1 | Controlled publication in the closed beta ([SECURITY-AND-PRIVACY §5](SECURITY-AND-PRIVACY.md)) |
 | Storage adapter + asset IDs (not URLs) | 1 | Portability |
 | One Chromium renderer (PoC choice) | 1 | PDF / PNG / OG |
 | Status rows, idempotent handlers, Cron sweeper and purge job | 1 | Reliability and deletion without a workflow engine |
@@ -83,32 +94,47 @@ The launch stack is one platform for compute, storage and CDN (Vercel), one data
 
 ## 4. Core flows
 
-- **Upload:**
+- **Upload** (canonical: [MEDIA-AND-EXPORT-ARCHITECTURE §3](MEDIA-AND-EXPORT-ARCHITECTURE.md)):
   1. The browser resizes the photo to ≤ 3600 px and re-encodes it as JPEG, which drops EXIF.
-  2. `upload()` sends it directly to Blob, using a token from `handleUpload` that checks auth, type and size (≤ 15 MB).
-  3. When `upload()` resolves, the client calls the `finalizeUpload` Server Action. It sniffs the bytes; `sharp` writes a master (sRGB, metadata stripped), 3 WebP widths (480/960/1600) and a blurhash; then the raw upload is deleted. Status becomes READY.
+  2. `upload()` sends it directly to the **private** store, using a token from `handleUpload`. The token is issued only after session, allowlist, ownership, count and rate checks, with a server-chosen random key.
+  3. The `finalizeUpload` Server Action validates the photo: ownership, size, signature, header dimensions, ≤ 40 MP decode. `sharp` writes a master (sRGB, metadata stripped), 3 WebP widths (480/960/1600) and a blurhash, all private. The raw upload is deleted, and the status becomes READY (or REJECTED).
   - `onUploadCompleted` is only a backstop: it marks the asset UPLOADED if the tab closes early.
-  - The Cron sweeper processes anything left UPLOADED for > 10 min. A failure sets FAILED, and the client can retry.
+  - The Cron sweeper processes anything left UPLOADED for > 10 min and deletes stale raw objects. A failure sets FAILED, and the client can retry.
   - *The callback URL must be public, so local development needs a tunnel.*
+- **Draft export** (2.2, D39; on request, owner only):
+  - assemble the IDoc from the draft;
+  - render the print shell;
+  - `setContent()` → PDF/PNG streamed straight back.
+  - No QR code; nothing stored; rate-limited and audited.
 - **Autosave:**
   - Per-section Server Actions carry `baseRevision`. A transaction validates that every reference stays inside the celebration, applies the change, and increments the revision.
   - A 409 shows "reload latest", and `localStorage` holds unsaved edits.
-- **Publish** (a Server Action, ≤ 30 s):
-  1. Validate.
-  2. Assemble the IDoc. Every referenced media asset must be READY and belong to the celebration.
-  3. Insert the version with its `mediaAssetIds`.
-  4. Render the OG image.
-  5. Swap the live pointer and the slug.
-  6. Call `updateTag('inv:'+id)`.
-  7. Return the URL.
-  - If the OG render fails, publish still succeeds with a pre-made static OG for the design and palette (never Satori-rendered Indic text); `ogStatus=PENDING`, and Cron retries.
-- **Export** (on request; published versions only):
+- **Publish → review → live** (2.2, D52; while `PUBLICATION_REQUIRES_APPROVAL` is on, as in the beta):
+  1. **Submit** (creator, Server Action):
+     - validate;
+     - assemble the IDoc (every referenced media asset must be READY and belong to the celebration);
+     - insert the version with its `mediaAssetIds`;
+     - set `pendingVersionId` and `reviewState = PENDING`;
+     - reserve the slug, audit, and email the admin.
+
+     Nothing becomes public.
+  2. **Approve** (admin, Server Action, ≤ 30 s):
+     - copy the version's web variants to `media-public`;
+     - render the OG image;
+     - swap the live pointer to the pending version and activate the slug;
+     - clear the review state;
+     - `updateTag('inv:'+id)`;
+     - audit, and email the creator the share URL.
+  3. **Reject** (admin): `reviewState = REJECTED` with a reason; nothing becomes public; audit.
+  - **OG failure:** if the OG render fails, approval still succeeds with a pre-made static OG for the design and palette (never Satori-rendered Indic text); `ogStatus=PENDING`, and Cron retries.
+  - **With the flag off** (after the beta, if the Launch review decides so), the submit and approve steps run together.
+- **Published export** (on request; approved versions only):
   - A READY cached `ExportArtifact` is returned immediately; otherwise the export renders now (≤ 15 s). Duplicate requests coalesce on the unique key.
   - Download exports expire after 90 days and re-render on request.
   - The live version's OG never expires; superseded OGs are kept for 90 days.
   - Final downloads made by keepsake compaction never expire.
 - **Takedown** (admin, audited):
-  - Status becomes TAKEN_DOWN, and `updateTag` makes the page show "unavailable".
+  - Status becomes TAKEN_DOWN, and `updateTag` makes the page show the "removed" page (410). The public media copies are deleted.
   - `legalHoldUntil` is set to now + 180 days (longer on an order) ⚖️. Content is kept, access-restricted, and the owner is notified with the reason where lawful.
   - After the hold, a takedown that still stands is purged like a deletion.
 - **Delete and purge** (owner deletion, account deletion, or an unrenewed expiry):
@@ -143,14 +169,114 @@ src/lib/         db (Prisma client), env, email, errors, limits, flags (incl. cu
 
 ## 6. Guest pages and URL shape
 
-- **Internal route:** `app/(public)/i/[slug]/page.tsx` with `ensureStatic = 'navigation'`. Putting it under `/i/` avoids collisions with `/dashboard`, `/admin`, `/review`, `/internal` and `/api`.
+This section is the **canonical source** for the guest-page architecture and its acceptance test.
+
+**Status:**
+- RECOMMENDED; **PENDING TECHNICAL VALIDATION** (spike S2, tests below). D40, ADR-022.
+- The Revision 2.1 design (`page.tsx` with `ensureStatic`, ADR-005) is one documented alternative. It is **not adopted automatically** if S2 fails; the product owner decides (approval condition 4).
+
+### 6.1 URL shape
+- **Internal route:** `/i/[slug]`. Putting it under `/i/` avoids collisions with `/dashboard`, `/admin`, `/review`, `/internal` and `/api`.
 - **Public URL:** depends on decision #1.
   - **(a)** `https://aamantra.quenori.com/i/{slug}`, or
-  - **(b)** `https://{share-domain}/{slug}`, mapped to `/i/{slug}` by a host-based rewrite in `next.config.ts`. A config-level rewrite runs no function per view; spike S2 verifies the page stays CDN-cached.
-- **QR codes and OG URLs** encode the canonical share URL, which is fixed before the beta.
-- **Data:** `use cache` + `cacheLife('max')` + `cacheTag('inv:{id}', 'slug:{slug}')`. Server Actions call `updateTag`; Cron and route handlers call `revalidateTag(tag, { expire: 0 })`.
-- **Languages:** every content language of the celebration is embedded in the page and toggled in the browser.
-- **Client islands:** language toggle, countdown/keepsake state, share and the view beacon only. No personalisation in MVP.
+  - **(b)** `https://{share-domain}/{slug}`, mapped to `/i/{slug}` by a host-based rewrite in `next.config.ts`. Test T9 verifies that the rewrite reaches the handler and stays cached.
+- **QR codes, OG tags and the canonical link** encode the canonical share URL, which is fixed before the beta.
+
+**Comparison for decision #1 (2.2; PENDING PRODUCT OWNER DECISION):**
+
+| Criterion | (a) `aamantra.quenori.com/i/{slug}` | (b) dedicated share domain `/{slug}` |
+|---|---|---|
+| Brand consistency | Shows the parent brand (Quenori) | Can carry the Aamantra name directly |
+| QR permanence | Tied to `quenori.com`, already owned long-term | Depends on renewing one more domain for decades |
+| Readability (printed, read aloud, typed) | Longer; `/i/` is unexplained | Shorter; easier on a printed card |
+| DNS ownership | Inside the existing domain | A new registration; must sit in the same registrar account |
+| Redirects | None needed | Host rewrite (test T9); the main site can link to it |
+| Renewal risk | Low | **The main risk:** a lapsed domain breaks every printed QR. Mitigated by auto-renew, a multi-year registration and registrar lock |
+
+- **Recommendation:** (b), **a short dedicated share domain owned by Quenori**, with auto-renew, a multi-year registration and registrar lock, held in the same account as `quenori.com`.
+- **Choose (a)** if no suitable short domain is available or the renewal commitment is not wanted.
+
+### 6.2 Design (2.2): static HTML from a cached Route Handler
+**Why:** a static guest page with **no inline executable code**, so the CSP needs no `'unsafe-inline'` ([SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md)). A normal App Router page always carries inline RSC/hydration scripts.
+
+**What the bundled Next.js 16.5 docs confirm** (`getting-started/route-handlers.md`, `file-conventions/route.md`, `functions/generate-static-params.md`, `guides/content-security-policy.md`):
+- `app/(public)/i/[slug]/route.ts` cannot share its segment with a `page.tsx`, so the guest URL is served by the Route Handler alone.
+- **Route Handlers take no part in layouts or client navigation.** So the root layout, `next/font`, `next/image`, the Metadata API (`generateMetadata`) and automatic `<head>` handling **do not apply**. A hand-built HTML response does not receive the behaviour of a normal page, and everything below compensates for that explicitly.
+- **Caching under Cache Components:**
+  - GET handlers prerender when they touch no uncached or runtime data, and otherwise run at request time;
+  - the `dynamic`/`revalidate` segment exports are unsupported;
+  - `use cache` must be in a helper function, not in the handler body;
+  - `generateStaticParams` with `use cache` caches data for build-time and runtime params.
+- **Nonces** force dynamic rendering and are incompatible with PPR. This concerns the creator and admin apps only.
+
+**Not documented, so PENDING TECHNICAL VALIDATION:**
+- importing `react-dom/server` (`renderToStaticMarkup`) inside a Route Handler or Server Action (react-server bundle layer), test M1;
+- whether a handler with runtime params is served without a function invocation, or invokes a function that returns a cached string, test M3;
+- the host rewrite to a Route Handler, test T9;
+- nonce CSP in the creator app's root layout with `cacheComponents` enabled, test T10.
+
+**How it works:**
+- **Rendering:**
+  - the web composition (pure server-safe React components: no hooks, no `'use client'`; motion in CSS only) is rendered to an HTML string with `renderToStaticMarkup`, inside the **web shell** template;
+  - a `use cache` helper with `cacheLife('max')` and `cacheTag('inv:{id}', 'slug:{slug}')` caches the **HTML string** per (version, locale set);
+  - the handler returns it with the CSP and security headers.
+  - Rendering happens on the first request after approval or republish, never per view.
+- **Invalidation:**
+  - Server Actions (approve, republish, unpublish, takedown, delete, slug rename) call `updateTag`;
+  - Cron and route handlers (purge, expiry) call `revalidateTag(tag, { expire: 0 })`.
+- **`<head>`, written by us:**
+  - `<title>` and `description`;
+  - `og:title`, `og:description`, `og:url`, `og:image` with `width` and `height`, `twitter:card`;
+  - `<link rel="canonical">` with the canonical share URL;
+  - `<meta name="robots" content="noindex">`, plus the `X-Robots-Tag: noindex` header (D15);
+  - `lang` and `dir` on `<html>` and on every text run.
+
+  `og:image` is an absolute URL of the stored OG export (`ExportKind.OG`, rendered by Chromium at approval) on the public media origin. The `opengraph-image.tsx` file convention is not used.
+- **SEO:** guest pages are unlisted and `noindex`; the canonical link exists so that the share-domain URL and `/i/{slug}` are treated as one page. Redirect slugs answer 308 to the canonical URL.
+- **No hydration:**
+  - the page is complete without JavaScript;
+  - the islands (language toggle, countdown/keepsake state, add-to-calendar, map link, share, view beacon) live in **one external ES module** with a content-hashed filename, served from `'self'`;
+  - the islands progressively enhance markup that already works.
+- **Assets:**
+  - design CSS is external, hashed and immutable;
+  - fonts are self-hosted WOFF2 files declared with `@font-face` in that CSS (no `next/font`);
+  - images use `srcset` with the 480/960/1600 variants from the public media store (no `next/image`);
+  - no inline `style=""`: focal points and palette values use classes or custom properties defined in the external CSS.
+- **Languages:** every content language of the celebration is in the page and toggled in the browser. No personalisation in the MVP.
+- **States:**
+  - unknown slug → 404 page (`noindex`);
+  - awaiting first approval → neutral "not available yet" page (no names, no OG);
+  - taken down → 410 "removed" page;
+  - unpublished or deleted → "no longer available" page;
+  - renamed slug → 308 to the current slug.
+- **Two shells, one composition:**
+  - the **web shell** links external CSS, JS and images;
+  - the **print shell**, used by `page.setContent()` for draft and published exports, inlines the CSS, embeds fonts as data URIs and has no scripts. Images in it are fulfilled by the renderer's request interception from the private store ([INVITATION-RENDERING-ENGINE §9](INVITATION-RENDERING-ENGINE.md)).
+  - Test M4 checks parity between the two.
+
+**If any must-pass test (M1–M4) fails:**
+- the failure is recorded; the test is never waived or silently relaxed;
+- the alternatives are documented with their residual security risks ([SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md)), including returning to `app/(public)/i/[slug]/page.tsx` with `ensureStatic = 'navigation'` (ADR-005) and `'unsafe-inline'` in `script-src`;
+- the product owner chooses; nothing is adopted automatically (approval condition 4, 13 Dec 2026);
+- the print shell for exports is unaffected.
+
+### 6.3 S2 acceptance test
+- **Gate 1:** must-pass tests M1–M4, because they decide the architecture.
+- **Gate 3:** the rest.
+- **Fixtures:** 3 compositions × 4 locales (en, mr, hi, gu).
+
+| # | Test | Pass criterion |
+|---|---|---|
+| M1 | Build | `next build` with `cacheComponents` on succeeds. The handler imports the compositions and `renderToStaticMarkup`. Development and production return identical HTML **after hashed asset URLs are normalised** (PO decision 14 Dec 2026) |
+| M2 | No inline code | Across **3 compositions × 4 locales**, an HTML parser finds 0 inline `<script>`, 0 `on*` attributes and 0 `<style>` elements or `style=""` attributes. The `Content-Security-Policy` header matches the policy exactly |
+| M3 | Caching | **Mandatory:** requests 2–50 for the same version and locale make **0 database queries and 0 composition renders**, measured by instrumented counters. **Recorded only, not pass/fail:** cache-hit server time p50/p95 from bom1 (target ≤ 300 ms ⚠️), and behaviour on a new function instance (PO decision 14 Dec 2026) |
+| M4 | Print parity | The same composition is rendered through the print shell and `page.setContent()`, with JS off and interception on, to produce PDF/PNG. **The method (PO decision 14 Dec 2026) has three parts, and all three must pass:**<br>**(1) Pinned environment:** the same Chromium build and host; fonts only from our hashed files, with no system fallback (checked with `document.fonts`); animations off, reduced motion, a frozen clock and JS off in both shells; viewports 390×844 at DPR 2 plus an A5 page.<br>**(2) Same-engine screenshots** of the web shell and the print shell: pixelmatch at threshold 0.1 with anti-aliased pixels excluded and changing regions masked. Pass: ≤ 0.1% of unmasked pixels differ **and** no differing cluster is larger than 64 px². Both thresholds are calibrated on day 1 against 10 identical runs ⚠️.<br>**(3) The PDF**, rasterised with pinned poppler at 300 dpi: the bounding boxes of named sections must match the print-shell layout within ±1 pt ⚠️. SSIM per region is recorded.<br>**A signed side-by-side review by the designer and a Marathi reviewer is mandatory** (typography, layout, margins and safe zone, Indic shaping); no number replaces it. Mandatory scope: 3 fixtures × Marathi and English; Hindi and Gujarati are recorded. Indic shaping must also pass [INVITATION-RENDERING-ENGINE §6](INVITATION-RENDERING-ENGINE.md) |
+| T5 | Invalidation | Within 60 s: republish shows new content, takedown shows 410, deletion shows the unavailable page, and a slug rename redirects. Both `updateTag` (Server Action) and `revalidateTag(tag, { expire: 0 })` (Cron route) are tested |
+| T6 | Metadata | All head tags present and absolute. WhatsApp (Android and iOS), Telegram and iMessage previews are checked by hand on real phones. `og:image` ≤ 250 KB; a new image appears after republish (PoC group I) |
+| T7 | CSP at runtime | Playwright: 0 CSP violations across the fixtures at 3 viewports. The injection test through every `LocalizedText` field executes nothing |
+| T8 | No JS, islands, performance | Content fully readable with JS disabled; every island works. Lighthouse mobile ≥ 90 and LCP ≤ 2.5 s on a throttled mid-range Android profile, plus one real low-end Android device in the WhatsApp in-app browser |
+| T9 | Share-domain rewrite | The host rewrite reaches the handler and is cached like the direct path |
+| T10 | Creator-app nonce | The root layout reads the nonce from `proxy.ts` with `cacheComponents` on; the build is clean; creator routes show 0 CSP violations |
 
 ## 7. Routes, state machines, environments and CI
 
@@ -160,11 +286,14 @@ src/lib/         db (Prisma client), env, email, errors, limits, flags (incl. cu
 - `/dashboard`.
 - `/c/[id]/edit/[step]`, `/c/[id]/publish`, `/c/[id]/downloads`.
 - `/settings`: data, archive, delete.
-- `/i/[slug]`: guest page, static.
-- `/review/[token]`: family review, dynamic, noindex.
-- `/admin/*`: requires 2FA.
-- `/internal/render/[versionId]/[surface]`: token-gated.
-- API: `/api/auth/[...all]`, `/api/blob/upload`, `/api/cron/{sweeper,purge,stats,prune}` (CRON_SECRET), `/api/beacon`, `/api/report`.
+- `/i/[slug]`: guest page. Since 2.2 a cached Route Handler (`route.ts`) returning static HTML, pending S2; alternatives need PO approval (§6).
+- `/c/[id]/export`: draft export download (2.2, owner only, streamed).
+- `/c/[id]/archive`: archive prepare and stream (2.2, owner only).
+- `/review/[token]`: family review, dynamic, noindex; tokens expire after 30 days (2.2).
+- `/admin/*`: requires 2FA. Includes `/admin/review`, the approval queue (2.2).
+- `/media/[assetId]/[variant]`: authenticated private media for previews, the review link and the admin queue (2.2). Access is checked in the handler.
+- `/internal/render/[versionId]/[surface]`: development only since 2.2; token-gated if kept.
+- API: `/api/auth/[...all]`, `/api/blob/upload`, `/api/cron/{sweeper,purge,stats,prune}` (CRON_SECRET), `/api/beacon`, `/api/report`, `/api/csp-report` (2.2, beta).
 - On the share domain (decision #1): `/{slug}` → `/i/{slug}` by host rewrite.
 
 **State machines:**
@@ -172,9 +301,15 @@ src/lib/         db (Prisma client), env, email, errors, limits, flags (incl. cu
   - DRAFT → PUBLISHED ⇄ UNPUBLISHED.
   - PUBLISHED or UNPUBLISHED → TAKEN_DOWN.
   - TAKEN_DOWN → previous state (if restored) or purge when the hold ends.
+  - **Review state (2.2), alongside the status:**
+    - NONE → PENDING (submit) → NONE (approve: the pending version becomes live and the status becomes PUBLISHED);
+    - PENDING → REJECTED (reject) → PENDING (resubmit).
+    - While PENDING or REJECTED, a previously approved live version stays live.
 - **Celebration:** active → deleted (`deletedAt`) → restored within 30 days, or purged. A legal hold blocks the purge.
 - **Slug:** ACTIVE → REDIRECT (after a rename); ACTIVE or REDIRECT → RETIRED (final; rows never deleted).
-- **MediaAsset:** UPLOADING → UPLOADED → READY or FAILED. READY → removed → deleted once nothing references it. After compaction, READY with no master.
+- **MediaAsset:**
+  - UPLOADING → UPLOADED → READY, FAILED or REJECTED (2.2). An admin may set any state to HELD (2.2; final until counsel's procedure applies ⚖️).
+  - READY → removed → deleted once nothing references it. After compaction, READY with no master.
 - **ExportArtifact:** PENDING → RENDERING → READY or FAILED (≤ 3 retries). A READY artifact past `expiresAt` is deleted and re-rendered on request.
 
 **Environments:**
@@ -187,7 +322,11 @@ src/lib/         db (Prisma client), env, email, errors, limits, flags (incl. cu
 - migrations on a fresh Neon branch, an empty `prisma migrate diff`, constraint tests;
 - typography goldens and design snapshots (pinned Chromium);
 - a Playwright end-to-end run of the walking-skeleton journey;
-- dependency audit; a bundle-size budget for the guest page.
+- dependency audit; a bundle-size budget for the guest page;
+- (2.2) a CSP header test, plus a zero-inline-code check on guest HTML (test M2).
 
 ## 8. Related decisions
-D1–D3, D6, D8, D9, D11–D13, D17, D33, D35 ([ARCHITECTURE-DECISION-RECORDS](ARCHITECTURE-DECISION-RECORDS.md)). Spikes S2, S3, S4 and S8 ([OPEN-QUESTIONS-AND-RISKS §3](OPEN-QUESTIONS-AND-RISKS.md)) validate this document at gate F.
+- **Decisions:** D1–D3, D6, D8, D9, D11–D13, D17, D33, D35, and (2.2) D39, D40, D44, D47, D51, D52 ([ARCHITECTURE-DECISION-RECORDS](ARCHITECTURE-DECISION-RECORDS.md)).
+- **Spikes** ([OPEN-QUESTIONS-AND-RISKS §3](OPEN-QUESTIONS-AND-RISKS.md)):
+  - S2 validates this document's §6 (M1–M4 at Gate 1, T5–T10 at Gate 3);
+  - S3, S4 and S8 validate the rest at Gate 3.
