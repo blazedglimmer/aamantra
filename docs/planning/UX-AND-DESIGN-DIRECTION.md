@@ -1,11 +1,15 @@
 # UX and design direction
 
-> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; D39–D52 still RECOMMENDED) · Implementation not started
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted, other D39–D52 still RECOMMENDED) · Implementation not started
 > ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 **Status:**
-- **Direction:** no creative direction has been chosen. Three are prototyped against a conventional control, and the study at Gate 2 (W6) decides on evidence (D26).
-- **Pending:** which directions to prototype and the designer budget are PO decision #5, **PENDING PRODUCT OWNER DECISION**.
+- **Direction:** no creative direction has been chosen. Three are prototyped against a conventional control, and the study at Gate 2 (19 Feb 2027; baseline W6) decides on evidence (D26).
+- **Decided 14 Dec 2026 (#5):**
+  - prototype A, C, D (standalone and as a shared element) and G;
+  - designer SOW 1 committed, SOW 2 as an option ([MVP-SCOPE-AND-ROADMAP §10.1](MVP-SCOPE-AND-ROADMAP.md)).
+- **Accepted 14 Dec 2026:** D42 (what "two designs" means, §4.1).
+- **Still open:** the final two designs are PO decision #20, decided at Gate 2. The study weights (§5) can be adjusted before the study starts, never after.
 
 ## 1. What makes it "Aamantra" in any direction
 
@@ -144,7 +148,7 @@ Scores are 1–5 (higher is better). They are a starting judgement, replaced by 
 - **Nothing is discarded:** Kutumb and Chitthi become section treatments, and Akhbaar a later theme.
 - **Not finalised:** no direction is chosen before §5.
 
-### 4.1 The two MVP design experiences (2.2, D42; RECOMMENDED; final choice at Gate 2, PENDING PRODUCT OWNER DECISION #20)
+### 4.1 The two MVP design experiences (2.2, D42; ACCEPTED 14 Dec 2026; final choice at Gate 2, PENDING PRODUCT OWNER DECISION #20)
 - **Roles in the study:**
   - **Akshar (A)** is the candidate *typography-led* experience: the names lead.
   - **Utsav Line (C)** is the candidate *itinerary-led* experience: time and place lead.

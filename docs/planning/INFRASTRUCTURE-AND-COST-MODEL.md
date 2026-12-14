@@ -249,10 +249,59 @@ Markers: ✅ verified 13 Dec 2026 against the vendor page · 📄 from this docu
 | Contingency: commercial font, print re-run | 💬 | Only on failure | One-time | Needs a new approval |
 | **Later phases (not the PoC)** | | Later | | Designer SOW 2; Marathi rounds 2–4; the Hindi/Gujarati W5 round; print round 2; counsel (#11); the security review; study participant incentives (not costed); domain (#1); paid Neon, Resend, Sentry; the monthly infrastructure budget (#13) |
 
-**Spending ceilings:**
-- **Cloud services during the PoC:** ≤ **$50** in total. Enforced by Vercel Spend Management: an alert at $30 and a pause at $50, set when the PoC starts.
-- **People, print and devices:** ≤ **₹60,000 ⚠️**, or accepted quotes + 15%, whichever is lower.
-- **Designer:** SOW 1, capped at 18 days × the quoted rate.
+**Spending ceilings (clarified by the PO on 14 Dec 2026):**
+- **Cloud services during the PoC:** ≤ **$50** in total, across Vercel and Cloudflare together. Each provider has its own controls, and the combined total is tracked independently of both (§14.1).
+- **Reviewers, printing, courier and devices:** ≤ **₹60,000 ⚠️**, or accepted quotes + 15%, whichever is lower.
+- **Designer SOW 1:** capped separately at **18 days × the day rate actually agreed** 💬. It is not part of the ₹60,000.
+- **Designer SOW 2:** an option that is **not approved**. It is outside the current spending authorisation, and taking it up needs a separate PO decision.
+
+### 14.1 Cloud spending controls and isolation
+Vendor behaviour below was verified on 14 Dec 2026 against Vercel's "Spend Management" page and Cloudflare's "Spending limits and alerts" page.
+
+**What the vendors' controls actually do:**
+- **Vercel ✅:**
+  - A *team* budget can pause **every project on the team**; a *project* budget pauses only that project.
+  - On Pro, a team budget counts only usage beyond the monthly included credit. A project budget counts all of the project's usage.
+  - Budgets **exclude the seat fee**, so the $20/month seat never shows in Spend Management.
+  - Spend is checked every few minutes, so pausing lags. Stored data (Blob, deployment storage) keeps billing while paused.
+  - Pausing applies to **production** deployments.
+- **Cloudflare ✅:**
+  - On the **free plan** there are no usage charges. Limits are hard: when the daily browser-minutes are used up, requests fail until the next day.
+  - On **Workers Paid**, a Workers spending limit blocks Worker invocations. It covers only Workers requests and CPU, **not the $5 subscription and not Browser Run usage**.
+  - Browser Run usage is covered only by the account-wide *budget alert*, which emails and **does not block**.
+
+**Isolation:**
+- **Dedicated Vercel team.** All PoC projects go in a new team (for example `quenori-rendering-poc`, created by the PO) on its own Pro subscription. Nothing is deployed to, and no budget is set on, any existing Quenori team. A pause can therefore never reach a Quenori production project.
+- **Scoped tokens.** Every Vercel token is scoped to the PoC team only, and every Cloudflare token to the PoC account's Workers and Browser Run only.
+- **Production deployments only.** Tests run only against production deployments of the PoC project, which are the ones a pause stops. Preview deployments are not used for test traffic.
+
+**Allocation of the $50 (cloud services):**
+
+| Line | Allocation | Control |
+|---|---|---|
+| Vercel Pro seat, PoC team | $20 (fixed; not visible to Spend Management) | Cancelled or downgraded at teardown unless WP2 follows |
+| Vercel metered usage, PoC team | ≤ **$15** | *Project* budget of $15 with "Pause production" on; notifications arrive at 50 / 75 / 100% ($7.50 / $11.25 / $15). *Team* budget of $15 with pause on as a backstop |
+| Cloudflare, free plan | $0 | Hard daily limits, no billing |
+| Cloudflare Workers Paid (only if triggered and re-approved) | ≤ **$10** ($5 fee + ≤ $5 usage) | Workers spending limit $2; account budget alert $3 with email; browser-minutes capped by the test harness on each run |
+| Headroom for metering lag | $5 | Not to be spent |
+
+**Independent tracking.**
+- `poc/rendering/budget-ledger.md` on the PoC branch records every billable event: seats, each deployment session, load runs and Cloudflare runs.
+- After every cloud session, I add the figures read from both dashboards, and the running combined total, to the ledger.
+- The ledger total, not either provider's control, decides when to stop.
+
+**What happens as a limit approaches:**
+
+| Event | What happens automatically | What we do |
+|---|---|---|
+| Vercel usage reaches $7.50 (50%) | Email and web notification | Record it in the ledger; compare with the planned remaining runs |
+| Vercel usage reaches $11.25 (75%) | Notification | No new load runs (group O) without a written estimate showing they fit |
+| Vercel usage reaches $15 (100%) | After a few minutes, production deployments of the PoC project (and team) are paused; Blob storage keeps billing | Do not resume or raise the budget. Record it and report to the PO; continue locally only |
+| Cloudflare free daily limit used up | Browser Run requests fail until the next day; no charge | Resume the next day; schedule within 10 minutes a day |
+| Cloudflare Paid budget alert ($3) | Email only; Browser Run keeps running | Stop all Cloudflare runs by hand; record it; report to the PO |
+| Cloudflare Workers limit ($2) | Worker invocations blocked until the next billing period | Same as above |
+| **Combined ledger reaches $40** | — | **Stop all cloud work** and ask the PO before anything else is spent. The $50 ceiling is never knowingly crossed |
+| Any provider control fails to stop usage | — | Delete the PoC deployments or Workers immediately; report to the PO |
 - **These need another approval from the PO:**
   - exceeding any ceiling;
   - any new paid vendor or subscription, including a Google Cloud deployment, or Workers Paid beyond its trigger;

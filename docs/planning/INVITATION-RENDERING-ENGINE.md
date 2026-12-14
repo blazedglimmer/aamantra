@@ -164,7 +164,7 @@ Assumptions per render:
   - the OG approach;
   - the extraction metrics for decision #15.
 - **Budget and spending ceilings:** [INFRASTRUCTURE-AND-COST-MODEL §14](INFRASTRUCTURE-AND-COST-MODEL.md).
-- **The PoC start needs its own PO approval.** That approval covers the branch, dependencies, local tools, accounts and spend settings. It has not been given yet.
+- **The PoC start was authorised by the PO on 14 Dec 2026** ([OPEN-QUESTIONS-AND-RISKS §6](OPEN-QUESTIONS-AND-RISKS.md)). Cloud spending controls and isolation are in [INFRASTRUCTURE-AND-COST-MODEL §14.1](INFRASTRUCTURE-AND-COST-MODEL.md).
 
 ### 8.1 PoC environment security requirements (PO decision 14 Dec 2026)
 The PoC has a public URL so link-preview (OG) tests can run. These rules keep that URL safe.

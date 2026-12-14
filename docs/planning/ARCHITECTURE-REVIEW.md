@@ -1,7 +1,7 @@
 # Architecture review
 
-> Aamantra by Quenori · Planning documents · Approved plan, Revision 2.1 (13 Dec 2026) · Implementation not started
-> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Open decisions are marked "Proposed: pending product owner"
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted, other D39–D52 still RECOMMENDED) · Implementation not started
+> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 ## 1. Purpose and history
 This document records how the architecture was reached and checked, so later changes can be judged against the reasons.
@@ -11,6 +11,7 @@ This document records how the architecture was reached and checked, so later cha
 | 1 | Full discovery and architecture. It over-built the first release: a workflow engine, four Cloudflare products, entitlements and RSVP before any family had published anything |
 | 2 | Cut down to a lean MVP: three creative directions to prototype, infrastructure classified by stage, a rendering proof of concept, separated costs, two roadmaps |
 | 2.1 | The product owner's final consistency review checked seven areas without redesigning anything: language strategy, PoC acceptance criteria, hosting and fairness wording, database model, cost arithmetic, roadmap feasibility, cross-section consistency. Approved on 13 Dec 2026 |
+| 2.2 | Product decisions and technical risk closure, targeted rather than a redesign: draft exports, guest-page CSP through a Route Handler, private media quarantine, controlled publication in the beta, two design experiences, views, draft handoff, bilingual authoring, hosting wording, archive, DB roles. Gates renamed 0–5. New decisions are **RECOMMENDED**, not accepted (§7). **Approved as the baseline on 13 Dec 2026 with conditions**; D39–D52 await individual approval |
 
 ## 2. Self-critique of Revision 1
 
@@ -115,10 +116,10 @@ The review asked for eight pairs of sections to be checked against each other.
 | Language support ↔ prototype scope | Fixtures and participants use English + Marathi; Hindi and Gujarati appear only in the PoC (L1) and the internal stress test; customers are told "English and Marathi" | [PRODUCT-REQUIREMENTS §3](PRODUCT-REQUIREMENTS.md), [INVITATION-RENDERING-ENGINE §6](INVITATION-RENDERING-ENGINE.md), [UX-AND-DESIGN-DIRECTION §5](UX-AND-DESIGN-DIRECTION.md) |
 | Hosting policy ↔ fairness charter | Charter point 3 = minimum availability + free renewal; point 4's exceptions = owner deletion and takedowns; nothing promises "forever" or "as long as you want" | [INFRASTRUCTURE-AND-COST-MODEL §11](INFRASTRUCTURE-AND-COST-MODEL.md) |
 | Schema ↔ ER diagram | 15 tables; every FK is drawn with its delete rule; tables without FKs and Better Auth's internal tables are listed as not drawn | [DATABASE-DESIGN §4](DATABASE-DESIGN.md), [DATABASE-DESIGN §5](DATABASE-DESIGN.md) |
-| Export lifecycle ↔ media retention | Exports need a published version; download exports expire after 90 days but re-render from retained media; compaction's final downloads never expire; READY needs variants (not masters); the archive promises the highest resolution *stored* | [SYSTEM-ARCHITECTURE §4](SYSTEM-ARCHITECTURE.md), [DATABASE-DESIGN §6](DATABASE-DESIGN.md), [DATABASE-DESIGN §7](DATABASE-DESIGN.md), [INFRASTRUCTURE-AND-COST-MODEL §11](INFRASTRUCTURE-AND-COST-MODEL.md) |
-| Security ↔ closed-beta scope | Invite-only allowlist, admin 2FA, takedown + hold, report button, limits and India logs all start at beta; CSAM scanning and the pen test come before public launch (the accepted gap for an invite-only beta is for counsel to confirm) | [SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md), D22, D38 |
+| Export lifecycle ↔ media retention | (2.1) Exports needed a published version. **(2.2) Replaced:** owners can stream draft exports without publishing (D39, RECOMMENDED); stored exports still belong to an approved version. Download exports expire after 90 days but re-render from retained media; compaction's final downloads never expire; READY needs variants (not masters); the archive promises the highest resolution *stored* | [SYSTEM-ARCHITECTURE §4](SYSTEM-ARCHITECTURE.md), [DATABASE-DESIGN §6](DATABASE-DESIGN.md), [DATABASE-DESIGN §7](DATABASE-DESIGN.md), [INFRASTRUCTURE-AND-COST-MODEL §11](INFRASTRUCTURE-AND-COST-MODEL.md) |
+| Security ↔ closed-beta scope | Invite-only allowlist, admin 2FA, takedown + hold, report button, limits and India logs all start at beta; CSAM scanning and the pen test come before public launch (the accepted gap for an invite-only beta is for counsel to confirm). (2.2) Added for the beta: private quarantine of uploads (D51) and approval before publication (D52) | [SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md), D22, D38 |
 | Infrastructure ↔ domain decision | `/i/[slug]` works on either URL option; the media domain is independent (Blob URLs now, R2 on its own domain later); Resend DNS is part of decision #1 | [SYSTEM-ARCHITECTURE §6](SYSTEM-ARCHITECTURE.md), D17, [OPEN-QUESTIONS-AND-RISKS §1](OPEN-QUESTIONS-AND-RISKS.md) |
-| Decisions ↔ validation gates | Every register row names its gate; gates sit at fixed roadmap weeks (G1 W2, F W5, G2 W6, WS W7, G3 W19–20) | [ARCHITECTURE-DECISION-RECORDS §2](ARCHITECTURE-DECISION-RECORDS.md), [MVP-SCOPE-AND-ROADMAP §8](MVP-SCOPE-AND-ROADMAP.md) |
+| Decisions ↔ validation gates | Every register row names its gate; gates sit at fixed roadmap weeks (baseline: Gate 0 W0, Gate 1 W2, Gate 3 W5, Gate 2 W6, Gate 4 W7, Gate 5 W19–20; since 14 Dec 2026 the dated calendar applies, with every gate after Gate 1 one week later) | [ARCHITECTURE-DECISION-RECORDS §2](ARCHITECTURE-DECISION-RECORDS.md), [MVP-SCOPE-AND-ROADMAP §8](MVP-SCOPE-AND-ROADMAP.md) |
 
 ## 5. Outcome
 - **Recommendation of the review:** ready for planning documentation.
@@ -126,14 +127,66 @@ The review asked for eight pairs of sections to be checked against each other.
   - What remains open is product-owner and legal decisions, not design gaps.
 - **Approval:** the product owner approved the plan on 13 Dec 2026. These documents were generated from it.
 - **Implementation waits** for the decisions in [OPEN-QUESTIONS-AND-RISKS §1](OPEN-QUESTIONS-AND-RISKS.md) that are needed at W0–W7.
+- **(2.2)** Revision 2.2 was approved as the baseline on 13 Dec 2026, with conditions ([OPEN-QUESTIONS-AND-RISKS §6](OPEN-QUESTIONS-AND-RISKS.md)). Implementation does not start until the product owner approves the start of the rendering PoC.
+- **Gate 0 was decided on 14 Dec 2026:** #3, #5, #6, #7; D42 accepted; D39, D40 and D47 authorised for testing only; Gate 1 criteria corrections, PoC spending ceilings and PoC environment safety rules approved ([OPEN-QUESTIONS-AND-RISKS §6](OPEN-QUESTIONS-AND-RISKS.md)). The PoC start is still awaiting approval.
 
 ## 6. How validation continues
 Every architecture decision names a gate that validates it ([ARCHITECTURE-DECISION-RECORDS §2](ARCHITECTURE-DECISION-RECORDS.md)):
-- **G1, the rendering PoC:** validates the renderer, fonts and output quality.
-- **F, the foundations exit:** validates the schema constraints, hosting behaviour and auth.
-- **G2, the creative study:** validates the design direction.
-- **WS, the walking skeleton:** validates the full journey on a real phone.
-- **G3, the closed-beta go/no-go:** validates readiness, security and legal sign-off.
-- **G4, the public-launch decision:** made from beta results.
+- **Gate 0, product decisions:** the W0 decisions and the Revision 2.2 recommendations.
+- **Gate 1, the rendering PoC:** validates the renderer, fonts and output quality, plus (2.2) the draft path, renderer isolation and guest-page tests M1–M4.
+- **Gate 3, the foundations exit:** validates the schema constraints, hosting behaviour and auth, plus (2.2) guest-page tests T5–T10, the media quarantine (S3) and DB roles.
+- **Gate 2, the creative study:** validates the design direction.
+- **Gate 4, the walking skeleton:** validates the full journey on a real phone.
+- **Gate 5, the closed-beta go/no-go:** validates readiness, security and legal sign-off.
+- **Launch review, the public-launch decision:** made from beta results.
 
 If a gate fails, the affected decision is reopened here and in the register; it is never patched silently.
+
+## 7. Revision 2.2: product decisions and technical risk closure
+Revision 2.2 is targeted. It keeps the 13-document structure, the stack, the scope and the estimates, and closes the issues below. Every new decision is **RECOMMENDED** until the product owner approves Revision 2.2. Nothing has been silently turned into an accepted decision.
+
+**P0 issues closed (recommendations):**
+- **Draft exports (D39, ADR-021):** owners can download PDFs and PNGs of a draft. They are streamed, with no stored file and no QR code. This retires former PO decision #16.
+- **Guest-page CSP (D40, ADR-022):**
+  - Verified in the bundled Next.js 16.5 docs: nonces make pages dynamic, and static App Router pages need inline scripts.
+  - So guest pages become our own HTML, served by a cached Route Handler under a strict CSP.
+  - The 2.1 `page.tsx` design with `'unsafe-inline'` is one documented alternative; it needs the product owner's approval (approval condition 4).
+  - What the docs don't cover is test M1–M4 at Gate 1 and T5–T10 at Gate 3.
+- **Upload security (D41, D51, ADR-023):**
+  - Private Blob stores were verified in the Vercel docs on 13 Dec 2026.
+  - Raw uploads, masters and unapproved variants stay in a private store. Only approved web variants are copied to a public store.
+  - A maximum-size token option and delete-to-404 latency are not verified (S3).
+- **Controlled publication (D52, ADR-023):** in the closed beta every publish and republish needs admin approval. This replaces 2.1's review within 24 h *after* publication.
+- **Two design experiences (D42):** defined by lead element and structure, decided at Gate 2 with weighted criteria.
+
+**P1 issues closed (recommendations):**
+- views as approximate sessions (D43);
+- draft handoff via `clientDraftId` (D44);
+- bilingual authoring rules (D45);
+- hosting-policy wording, with [INFRASTRUCTURE-AND-COST-MODEL §11](INFRASTRUCTURE-AND-COST-MODEL.md) as the canonical source;
+- the two-phase archive (D46).
+
+**Technical audit additions:**
+- renderer input and isolation (D47);
+- review-link expiry (D48);
+- DB role privileges (D49);
+- restore replay (D50);
+- domain and residency comparisons ([SYSTEM-ARCHITECTURE §6.1](SYSTEM-ARCHITECTURE.md), [SECURITY-AND-PRIVACY §8](SECURITY-AND-PRIVACY.md)).
+
+**Roadmap:**
+- Gates are renumbered 0–5. The old names map in the [README glossary](README.md#glossary-of-identifiers).
+- The 19 engineer-weeks and both roadmaps are kept. The additions are absorbed, so **the slack is effectively used up**. That is recorded as a risk.
+
+**Canonical sources** (one per policy; others link to it):
+
+| Policy | Canonical section |
+|---|---|
+| Guest-page architecture and S2 acceptance test | [SYSTEM-ARCHITECTURE §6](SYSTEM-ARCHITECTURE.md) |
+| CSP | [SECURITY-AND-PRIVACY §2](SECURITY-AND-PRIVACY.md) |
+| Controlled publication and takedown | [SECURITY-AND-PRIVACY §5](SECURITY-AND-PRIVACY.md) |
+| Upload pipeline, quarantine and limits | [MEDIA-AND-EXPORT-ARCHITECTURE §3](MEDIA-AND-EXPORT-ARCHITECTURE.md) |
+| Hosting and availability policy | [INFRASTRUCTURE-AND-COST-MODEL §11](INFRASTRUCTURE-AND-COST-MODEL.md) |
+| Bilingual authoring | [PRODUCT-REQUIREMENTS §3](PRODUCT-REQUIREMENTS.md) |
+| View counting | [SECURITY-AND-PRIVACY §3](SECURITY-AND-PRIVACY.md) |
+| Gates | [MVP-SCOPE-AND-ROADMAP §14](MVP-SCOPE-AND-ROADMAP.md) |
+| Open items | [OPEN-QUESTIONS-AND-RISKS](OPEN-QUESTIONS-AND-RISKS.md) |
