@@ -1,0 +1,612 @@
+{
+ "I1": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 128594,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 89310,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 119106,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 80661,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 121256,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 82681,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 125081,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 86277,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 128598,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 89310,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 119106,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 80661,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 121256,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 82681,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 125079,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 86277,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 128598,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 89310,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 119106,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 80661,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 121264,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 82681,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "story",
+   "dims": [
+    1080,
+    1920
+   ],
+   "dimsOk": true,
+   "bytes": 125079,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "portrait",
+   "dims": [
+    1080,
+    1350
+   ],
+   "dimsOk": true,
+   "bytes": 86277,
+   "sizeOk": true,
+   "colourChunks": [
+    "sRGB"
+   ]
+  }
+ ],
+ "I2": [
+  {
+   "l": "en",
+   "dims": [
+    1200,
+    630
+   ],
+   "dimsOk": true,
+   "bytes": 35095,
+   "sizeOk": true
+  },
+  {
+   "l": "mr",
+   "dims": [
+    1200,
+    630
+   ],
+   "dimsOk": true,
+   "bytes": 30074,
+   "sizeOk": true
+  },
+  {
+   "l": "hi",
+   "dims": [
+    1200,
+    630
+   ],
+   "dimsOk": true,
+   "bytes": 31315,
+   "sizeOk": true
+  },
+  {
+   "l": "gu",
+   "dims": [
+    1200,
+    630
+   ],
+   "dimsOk": true,
+   "bytes": 26309,
+   "sizeOk": true
+  }
+ ],
+ "D1": [
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "story",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "story",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "pages": [
+    2,
+    2
+   ],
+   "differingPixels": [
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "story",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "pages": [
+    2,
+    2
+   ],
+   "differingPixels": [
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "story",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "pages": [
+    2,
+    2
+   ],
+   "differingPixels": [
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "story",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "pages": [
+    2,
+    2
+   ],
+   "differingPixels": [
+    0,
+    0
+   ],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "story",
+   "pages": [
+    1,
+    1
+   ],
+   "differingPixels": [
+    0
+   ],
+   "ok": true
+  }
+ ],
+ "D2": [
+  {
+   "fulfilledPrivate": 1,
+   "blocked": [
+    "http://127.0.0.1:53347/x.css",
+    "https://example.com/a.png",
+    "http://127.0.0.1:53347/p.png",
+    "http://127.0.0.1:53347/img.png",
+    "http://127.0.0.1:53347/frame",
+    "http://127.0.0.1:53347/bg.png"
+   ],
+   "externalRequestsReceived": [],
+   "ok": true
+  }
+ ],
+ "D3": [
+  {
+   "fx": "F1",
+   "differingPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "differingPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "differingPixels": 0,
+   "ok": true
+  }
+ ],
+ "D4": [
+  {
+   "cookie": "denied: SecurityError",
+   "localStorage": "denied: SecurityError",
+   "sessionStorage": "denied: SecurityError",
+   "origin": "null",
+   "href": "about:blank",
+   "browserCookies": 0,
+   "secretsInHtml": false,
+   "ok": true
+  }
+ ]
+}

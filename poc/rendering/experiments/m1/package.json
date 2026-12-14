@@ -1,0 +1,11 @@
+{
+  "name": "aamantra-poc-m1-experiments",
+  "private": true,
+  "description": "M1 investigation (Gate 1): isolated experiment apps. Synthetic data only. Never deployed.",
+  "type": "module",
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

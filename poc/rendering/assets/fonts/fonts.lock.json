@@ -1,0 +1,32 @@
+{
+  "commit": "97b86ff6f36da243cc5de16185f9e82eebec2970",
+  "files": {
+    "TiroDevanagariMarathi-Regular.ttf": "8e1d4edf924c0685f1383d0d37aa7c4662103d2e485e53b535b4528af5acd966",
+    "licences/tirodevanagarimarathi-OFL.txt": "2ed6051706542c5d6d96480318152b17900bb6d4dbadb11d7d5d6464d8b3e0dd",
+    "TiroDevanagariHindi-Regular.ttf": "d2abcb4d352f0bfab91632df5d9c8173882073c182e662fa731a5a738e6681d7",
+    "licences/tirodevanagarihindi-OFL.txt": "2ed6051706542c5d6d96480318152b17900bb6d4dbadb11d7d5d6464d8b3e0dd",
+    "NotoSerifDevanagari[wdth,wght].ttf": "1191e07bfeb062d80e252eb85b0eafdfbda1e350707a2a60628668e8f677dbbb",
+    "licences/notoserifdevanagari-OFL.txt": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+    "NotoSansDevanagari[wdth,wght].ttf": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+    "licences/notosansdevanagari-OFL.txt": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+    "Mukta-Regular.ttf": "2958e4af564507df2a856164df6f9978dacb03f999a4f34a0c269dc8a4de9688",
+    "Mukta-Bold.ttf": "7d22891cd57507b04af95a67ffaf59b7073b3595a27d1cfbbcefb418de820a12",
+    "licences/mukta-OFL.txt": "2ee5e8e47cd7d08f60bb9555f72b25912c9e81b13f5bc9a0551ddf943da6ca98",
+    "Hind-Regular.ttf": "01de158022f53077b52303e46de3b0ab5fb245222a7ffe25a2a57fdd9e969162",
+    "Hind-Bold.ttf": "330c54396bc27628c32e69b88654e41065722182c6f33b936a2a46d72c9d6774",
+    "licences/hind-OFL.txt": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f",
+    "NotoSerifGujarati[wght].ttf": "b76ad2086be5faa06a2e0d89e2ff58691d3754d1bb20f9dff0d7b10516c18831",
+    "licences/notoserifgujarati-OFL.txt": "c0b88977aa18b5e4fd05d646d560da89fde61b6581fa4507cb00dd90bd1bf7d4",
+    "NotoSansGujarati[wdth,wght].ttf": "9901d8552f1dd5d2c50dbd4caa6f6e174e74e8264f06594ab259ae6e7b1ac428",
+    "licences/notosansgujarati-OFL.txt": "c0b88977aa18b5e4fd05d646d560da89fde61b6581fa4507cb00dd90bd1bf7d4",
+    "HindVadodara-Regular.ttf": "064d35104e20e5508f2ed40d0634e30fb5f990aa011d884e0b4541c0fb9d881d",
+    "HindVadodara-Bold.ttf": "756fbdd4d4cbed464b148eda63b7008e4f2e06d8aa140d2b594402ee70aeba8c",
+    "licences/hindvadodara-OFL.txt": "4b255eb44f613a8e426e195f0d0b7e10fcba1af7eb6047d9a7f4f3c449940e19",
+    "Rasa[wght].ttf": "10d2f75aaf7b3f232c948c34584c49caf0cdd17a4c93eb7a5aeb3438efd42e19",
+    "licences/rasa-OFL.txt": "27d2d3c15cded787be66c6f51c4b24bea99863f4f162961b5088e4521c2e2bd5",
+    "NotoSerif[wdth,wght].ttf": "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713",
+    "licences/notoserif-OFL.txt": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+    "NotoSans[wdth,wght].ttf": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+    "licences/notosans-OFL.txt": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+  }
+}

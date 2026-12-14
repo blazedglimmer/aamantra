@@ -1,0 +1,208 @@
+{
+ "equivalence": {
+  "cases": 144,
+  "mismatches": [],
+  "reactPreloadLinks": 96,
+  "byteIdentical": 48
+ },
+ "hostile": {
+  "payloads": 26,
+  "cases": 78,
+  "failures": []
+ },
+ "urls": {
+  "refused": [
+   {
+    "url": "javascript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "JaVaScRiPt:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "java\tscript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "java\nscript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": " javascript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "\u0001javascript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "vbscript:msgbox(1)",
+    "reason": "URL refused (scheme vbscript:)"
+   },
+   {
+    "url": "data:text/html,<script>alert(1)</script>",
+    "reason": "URL refused (scheme data:)"
+   },
+   {
+    "url": "data:image/svg+xml,<svg onload=alert(1)>",
+    "reason": "URL refused (scheme data:)"
+   },
+   {
+    "url": "//evil.example/x.png",
+    "reason": "URL refused (unparseable): \"//evil.example/x.png\""
+   },
+   {
+    "url": "/\\evil.example/x.png",
+    "reason": "URL refused (unparseable): \"/\\\\evil.example/x.png\""
+   },
+   {
+    "url": "\\\\evil.example\\x.png",
+    "reason": "URL refused (unparseable): \"\\\\\\\\evil.example\\\\x.png\""
+   },
+   {
+    "url": "https://evil.example/x.png",
+    "reason": "URL refused (origin https://evil.example not allowed)"
+   },
+   {
+    "url": "https://media.example.test.evil.example/x.png",
+    "reason": "URL refused (origin https://media.example.test.evil.example not allowed)"
+   },
+   {
+    "url": "https://media.example.test@evil.example/x.png",
+    "reason": "URL refused (origin https://evil.example not allowed)"
+   },
+   {
+    "url": "http://media.example.test:8080/x.png",
+    "reason": "URL refused (origin http://media.example.test:8080 not allowed)"
+   },
+   {
+    "url": "blob:https://media.example.test/uuid",
+    "reason": "URL refused (scheme blob:)"
+   },
+   {
+    "url": "file:///etc/passwd",
+    "reason": "URL refused (scheme file:)"
+   },
+   {
+    "url": "x",
+    "reason": "URL refused (unparseable): \"x\""
+   },
+   {
+    "url": "",
+    "reason": "URL refused (unparseable): \"\""
+   },
+   {
+    "url": "/\u0000/x",
+    "reason": "URL refused (unparseable): \"/\\u0000/x\""
+   },
+   {
+    "url": "https:/\\/evil.example",
+    "reason": "URL refused (origin https://evil.example not allowed)"
+   }
+  ],
+  "wronglyAccepted": [],
+  "accepted": [
+   "/media/asset-couple-01-960.png",
+   "/media/a%20b.png?v=1#x",
+   "https://media.example.test/asset-couple-01-960.png"
+  ],
+  "wronglyRefused": [],
+  "viaComposition": [
+   {
+    "url": "javascript:alert(1)",
+    "optionB": "refused: URL refused (scheme javascript:)",
+    "reactEmits": "javascript:throw new Error(&#x27;React has blocked a javascript: URL as a security precaution.&#x27;)"
+   },
+   {
+    "url": "//evil.example/x.png",
+    "optionB": "refused: URL refused (unparseable): \"//evil.example/x.png\"",
+    "reactEmits": "//evil.example/x.png"
+   }
+  ]
+ },
+ "policy": [
+  {
+   "name": "onclick attribute",
+   "ok": true,
+   "note": "event-handler attribute refused: onclick"
+  },
+  {
+   "name": "onClick (camel) attribute",
+   "ok": true,
+   "note": "attribute name refused: \"onClick\""
+  },
+  {
+   "name": "style attribute",
+   "ok": true,
+   "note": "style attribute refused (M2)"
+  },
+  {
+   "name": "<script> element",
+   "ok": true,
+   "note": "tag refused: script"
+  },
+  {
+   "name": "<style> element",
+   "ok": true,
+   "note": "tag refused: style"
+  },
+  {
+   "name": "attribute-name injection",
+   "ok": true,
+   "note": "attribute name refused: \"a\\\" onmouseover=\\\"x\""
+  },
+  {
+   "name": "tag-name injection",
+   "ok": true,
+   "note": "tag refused: p onmouseover=x"
+  },
+  {
+   "name": "object child",
+   "ok": true,
+   "note": "child refused: [object Object]"
+  },
+  {
+   "name": "object attribute value",
+   "ok": true,
+   "note": "attribute value refused for title"
+  },
+  {
+   "name": "void element with children",
+   "ok": true,
+   "note": "void element <img> cannot have children"
+  }
+ ],
+ "forgery": [
+  {
+   "name": "Object.create(prototype)",
+   "trusted": false,
+   "output": "refused: child refused: [object Object]",
+   "ok": true
+  },
+  {
+   "name": "JSON look-alike",
+   "trusted": false,
+   "output": "refused: child refused: [object Object]",
+   "ok": true
+  },
+  {
+   "name": "constructor call",
+   "trusted": false,
+   "output": "<div>throws: SafeHtml can only be created by h()</div>",
+   "ok": true
+  },
+  {
+   "name": "Fragment of genuine value",
+   "ok": true
+  }
+ ],
+ "summary": {
+  "equivalence": "144/144 parsed-DOM identical to React (48 also byte-identical; React added 96 <link rel=preload as=image> elements, option B adds none)",
+  "hostile": "78/78 hostile cases safe and identical to React (26 payloads × 3 surfaces)",
+  "urls": "22/22 hostile URLs refused; 3/3 valid URLs accepted",
+  "policy": "10/10 policy violations refused",
+  "forgery": "4/4 forgery attempts harmless"
+ },
+ "ok": true
+}

@@ -1,0 +1,1218 @@
+{
+ "P1": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "NotoSerif-Regular",
+    "NotoSans-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "NotoSerif-Regular",
+    "NotoSans-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "TiroDevaMarathi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "TiroDevaMarathi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "TiroDevaHindi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "TiroDevaHindi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "NotoSerifGujarati-Regular",
+    "NotoSansGujarati-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "NotoSerifGujarati-Regular",
+    "NotoSansGujarati-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "NotoSerif-Regular",
+    "NotoSans-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "NotoSerif-Regular",
+    "NotoSans-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "TiroDevaMarathi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "TiroDevaMarathi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "TiroDevaHindi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "TiroDevaHindi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "NotoSerifGujarati-Regular",
+    "NotoSansGujarati-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "NotoSerifGujarati-Regular",
+    "NotoSansGujarati-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "NotoSerif-Regular",
+    "NotoSans-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "NotoSerif-Regular",
+    "NotoSans-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "TiroDevaMarathi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "TiroDevaMarathi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "TiroDevaHindi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "TiroDevaHindi-Regular",
+    "Mukta-Regular",
+    "Mukta-Bold"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "fonts": 3,
+   "names": [
+    "NotoSerifGujarati-Regular",
+    "NotoSansGujarati-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "fonts": 3,
+   "names": [
+    "NotoSerifGujarati-Regular",
+    "NotoSansGujarati-Regular"
+   ],
+   "bad": [],
+   "ok": true
+  }
+ ],
+ "P1cmap": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "uncovered": [],
+   "note": ""
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "uncovered": [],
+   "note": ""
+  }
+ ],
+ "P3": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "pages": 1,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "pages": 1,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "pages": 1,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "pages": 1,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "pages": 1,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "pages": 1,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "pages": 1,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "pages": 1,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "pages": 2,
+   "box": [
+    420,
+    594.96
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "pages": 2,
+   "box": [
+    594.96,
+    841.92
+   ],
+   "boxOk": false,
+   "safeZoneInkPixels": 0,
+   "ok": false
+  }
+ ],
+ "P4": [
+  {
+   "fx": "F1",
+   "s": "a5",
+   "runs": 10,
+   "distinctLayouts": 1,
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "s": "a4",
+   "runs": 10,
+   "distinctLayouts": 1,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "s": "a5",
+   "runs": 10,
+   "distinctLayouts": 1,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "s": "a4",
+   "runs": 10,
+   "distinctLayouts": 1,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "s": "a5",
+   "runs": 10,
+   "distinctLayouts": 1,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "s": "a4",
+   "runs": 10,
+   "distinctLayouts": 1,
+   "ok": true
+  }
+ ],
+ "X1": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.083,
+   "cer": 0.2813
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.083,
+   "cer": 0.2813
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.083,
+   "cer": 0.2219
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.083,
+   "cer": 0.2219
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.167,
+   "cer": 0.2222
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.167,
+   "cer": 0.2222
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.03,
+   "cer": 0.2658
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.03,
+   "cer": 0.2658
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.03,
+   "cer": 0.2782
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.03,
+   "cer": 0.2782
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.061,
+   "cer": 0.2794
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.061,
+   "cer": 0.2794
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.182,
+   "cer": 0.2442
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.182,
+   "cer": 0.2442
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.121,
+   "cer": 0.1862
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.121,
+   "cer": 0.1862
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "tool": "pdf.js",
+   "exactRate": 0.152,
+   "cer": 0.2008
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "tool": "pdftotext",
+   "exactRate": 1,
+   "cer": 0
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "tool": "pdf.js",
+   "exactRate": 0.152,
+   "cer": 0.2008
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["bom1"],
+  "functions": {
+    "app/internal/render/[preset]/route.js": { "memory": 3009, "maxDuration": 60 }
+  }
+}

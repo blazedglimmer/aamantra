@@ -1,0 +1,365 @@
+{
+ "label": "option-b",
+ "app": "experiments\\m1\\option-b",
+ "M1": {
+  "slugs": 12,
+  "devProdDifferent": [],
+  "ok": true
+ },
+ "M2": [
+  {
+   "slug": "f1-mr",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f1-en",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f1-hi",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f1-gu",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-mr",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-en",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-hi",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-gu",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-mr",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-en",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-hi",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-gu",
+   "inlineScripts": 0,
+   "onAttrs": 0,
+   "styleEls": 0,
+   "styleAttrs": 0,
+   "scripts": 1,
+   "cspOk": true,
+   "ok": true
+  }
+ ],
+ "M3": [
+  {
+   "slug": "f1-mr",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.8,
+   "p95ms": 5
+  },
+  {
+   "slug": "f1-en",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.5,
+   "p95ms": 7.4
+  },
+  {
+   "slug": "f1-hi",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.3,
+   "p95ms": 4.3
+  },
+  {
+   "slug": "f1-gu",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.1,
+   "p95ms": 4.6
+  },
+  {
+   "slug": "f2-mr",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.5,
+   "p95ms": 4.5
+  },
+  {
+   "slug": "f2-en",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.1,
+   "p95ms": 3.9
+  },
+  {
+   "slug": "f2-hi",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.1,
+   "p95ms": 3.8
+  },
+  {
+   "slug": "f2-gu",
+   "prerendered": true,
+   "first": {
+    "db": 0,
+    "renders": 0
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3,
+   "p95ms": 4.1
+  },
+  {
+   "slug": "f3-mr",
+   "prerendered": false,
+   "first": {
+    "db": 1,
+    "renders": 1
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.1,
+   "p95ms": 4.1
+  },
+  {
+   "slug": "f3-en",
+   "prerendered": false,
+   "first": {
+    "db": 1,
+    "renders": 1
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3.5,
+   "p95ms": 5.3
+  },
+  {
+   "slug": "f3-hi",
+   "prerendered": false,
+   "first": {
+    "db": 1,
+    "renders": 1
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 3,
+   "p95ms": 3.7
+  },
+  {
+   "slug": "f3-gu",
+   "prerendered": false,
+   "first": {
+    "db": 1,
+    "renders": 1
+   },
+   "req2to50": {
+    "db": 0,
+    "renders": 0
+   },
+   "p50ms": 2.8,
+   "p95ms": 3.5
+  }
+ ],
+ "security": {
+  "countersWithoutToken": 404,
+  "countersWrongToken": 404,
+  "unknownSlug": 404,
+  "robotsHeader": "noindex, nofollow",
+  "statuses": [
+   200
+  ]
+ },
+ "diag": {
+  "pages": [
+   {
+    "slug": "f1-mr",
+    "htmlBytes": 8641,
+    "cspViolations": 0,
+    "violationSamples": [],
+    "scriptRequests": 1,
+    "scriptPaths": [
+     "/assets/islands.9d5249f2e1.js"
+    ],
+    "articles": 4,
+    "visibleLocale": "mr",
+    "title": "शुभविवाह · Anushka & Advait · Sample",
+    "islandToggleWorked": true
+   },
+   {
+    "slug": "f3-mr",
+    "htmlBytes": 16490,
+    "cspViolations": 0,
+    "violationSamples": [],
+    "scriptRequests": 1,
+    "scriptPaths": [
+     "/assets/islands.9d5249f2e1.js"
+    ],
+    "articles": 4,
+    "visibleLocale": "mr",
+    "title": "शुभविवाह · Anushka & Advait · Sample",
+    "islandToggleWorked": true
+   },
+   {
+    "slug": "f2-en",
+    "htmlBytes": 16232,
+    "cspViolations": 0,
+    "violationSamples": [],
+    "scriptRequests": 1,
+    "scriptPaths": [
+     "/assets/islands.9d5249f2e1.js"
+    ],
+    "articles": 4,
+    "visibleLocale": "en",
+    "title": "Wedding Invitation · Anushka & Advait · Sample",
+    "islandToggleWorked": true
+   }
+  ]
+ },
+ "M3restart": {
+  "db": 0,
+  "renders": 0
+ },
+ "pidsStarted": [
+  18960,
+  35808,
+  34096
+ ]
+}

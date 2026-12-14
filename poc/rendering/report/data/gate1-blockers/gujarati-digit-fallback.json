@@ -1,0 +1,10 @@
+{
+ "HV only": [
+  "Hind Vadodara (web font) ×8",
+  "Nirmala UI (SYSTEM) ×8"
+ ],
+ "HV, NSG (Noto Sans Gujarati as fallback)": [
+  "Hind Vadodara (web font) ×8",
+  "Noto Sans Gujarati (web font) ×8"
+ ]
+}

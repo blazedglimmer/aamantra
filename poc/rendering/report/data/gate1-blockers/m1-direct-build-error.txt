@@ -1,0 +1,22 @@
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.mjs took 80ms
+- Cache Components enabled
+- Partial Prefetching enabled
+  Creating an optimized production build ...
+> Build error occurred
+Error: Turbopack build failed with 1 error:
+./direct/lib/render.mjs:2:1
+Error: You're importing a component that imports react-dom/server. To fix it, render or return the content directly as a Server Component instead for perf and security.
+    Learn more: https://nextjs.org/docs/app/building-your-application/rendering
+  1 | // M1 as specified: static import of react-dom/server in the route-handler graph.
+> 2 | import { renderToStaticMarkup } from 'react-dom/server';
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  3 | export const getRenderer = async () => renderToStaticMarkup;
+  4 |
+Ecmascript file had an error
+Import trace:
+  App Route:
+    ./direct/lib/render.mjs
+    ./direct/lib/data.mjs
+    ./direct/app/internal/counters/route.js
+    at printBuildErrors (~\aamantra-poc\poc\rendering\experiments\m1\node_modules\next\dist\build\print-build-errors.js:134:15)

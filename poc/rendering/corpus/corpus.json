@@ -1,0 +1,1309 @@
+{
+  "generated": "synthetic test data — not real people",
+  "counts": {
+    "mr": 98,
+    "hi": 50,
+    "gu": 46,
+    "en": 22
+  },
+  "total": 216,
+  "nameCount": 50,
+  "strings": [
+    {
+      "id": "mr-001",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "लक्ष्मी"
+    },
+    {
+      "id": "mr-002",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "पवित्र"
+    },
+    {
+      "id": "mr-003",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "ज्ञानेश्वर"
+    },
+    {
+      "id": "mr-004",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "श्रीमती"
+    },
+    {
+      "id": "mr-005",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "शुद्ध"
+    },
+    {
+      "id": "mr-006",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "द्वारका"
+    },
+    {
+      "id": "mr-007",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "विद्या"
+    },
+    {
+      "id": "mr-008",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "ब्रह्म"
+    },
+    {
+      "id": "mr-009",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "चिह्न"
+    },
+    {
+      "id": "mr-010",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "भक्त"
+    },
+    {
+      "id": "mr-011",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "स्त्री"
+    },
+    {
+      "id": "mr-012",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "महाराष्ट्र"
+    },
+    {
+      "id": "mr-013",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "क्षत्रिय"
+    },
+    {
+      "id": "mr-014",
+      "lang": "mr",
+      "cat": "conjunct",
+      "text": "संयुक्त"
+    },
+    {
+      "id": "mr-015",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "कार्यक्रम"
+    },
+    {
+      "id": "mr-016",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "धर्म"
+    },
+    {
+      "id": "mr-017",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "सूर्य"
+    },
+    {
+      "id": "mr-018",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "आशीर्वाद"
+    },
+    {
+      "id": "mr-019",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "पूर्ण"
+    },
+    {
+      "id": "mr-020",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "अल्पोपहार"
+    },
+    {
+      "id": "mr-021",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "त्यांच्या"
+    },
+    {
+      "id": "mr-022",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "स्वागत"
+    },
+    {
+      "id": "mr-023",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "मुहूर्त"
+    },
+    {
+      "id": "mr-024",
+      "lang": "mr",
+      "cat": "reph-half",
+      "text": "वर्धापन"
+    },
+    {
+      "id": "mr-025",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "किल्ला"
+    },
+    {
+      "id": "mr-026",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "कृपया"
+    },
+    {
+      "id": "mr-027",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "प्रिय"
+    },
+    {
+      "id": "mr-028",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "कृष्ण"
+    },
+    {
+      "id": "mr-029",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "निमंत्रण"
+    },
+    {
+      "id": "mr-030",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "दिनांक"
+    },
+    {
+      "id": "mr-031",
+      "lang": "mr",
+      "cat": "pre-base",
+      "text": "तिथी"
+    },
+    {
+      "id": "mr-032",
+      "lang": "mr",
+      "cat": "marks",
+      "text": "अंगण"
+    },
+    {
+      "id": "mr-033",
+      "lang": "mr",
+      "cat": "marks",
+      "text": "दुःख"
+    },
+    {
+      "id": "mr-034",
+      "lang": "mr",
+      "cat": "marks",
+      "text": "अतः"
+    },
+    {
+      "id": "mr-035",
+      "lang": "mr",
+      "cat": "marks",
+      "text": "शिवोऽहम्"
+    },
+    {
+      "id": "mr-036",
+      "lang": "mr",
+      "cat": "marks",
+      "text": "सोहळा"
+    },
+    {
+      "id": "mr-037",
+      "lang": "mr",
+      "cat": "marks",
+      "text": "संपन्न"
+    },
+    {
+      "id": "mr-038",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "मंगळवार"
+    },
+    {
+      "id": "mr-039",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "सकाळी"
+    },
+    {
+      "id": "mr-040",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "कुळाचार"
+    },
+    {
+      "id": "mr-041",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "हळद"
+    },
+    {
+      "id": "mr-042",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "कर्‍हाड"
+    },
+    {
+      "id": "mr-043",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "दर्‍या"
+    },
+    {
+      "id": "mr-044",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "शुभ"
+    },
+    {
+      "id": "mr-045",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "लग्न"
+    },
+    {
+      "id": "mr-046",
+      "lang": "mr",
+      "cat": "marathi-specific",
+      "text": "शनिवार"
+    },
+    {
+      "id": "mr-047",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "॥ श्री गणेशाय नमः ॥"
+    },
+    {
+      "id": "mr-048",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "ॐ"
+    },
+    {
+      "id": "mr-049",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "चि. सौ. कां."
+    },
+    {
+      "id": "mr-050",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "चि."
+    },
+    {
+      "id": "mr-051",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "श्री."
+    },
+    {
+      "id": "mr-052",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "सौ."
+    },
+    {
+      "id": "mr-053",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "कै."
+    },
+    {
+      "id": "mr-054",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "डॉ."
+    },
+    {
+      "id": "mr-055",
+      "lang": "mr",
+      "cat": "punct-abbr",
+      "text": "आहेर: ₹ ५,०००/- नको।"
+    },
+    {
+      "id": "mr-056",
+      "lang": "mr",
+      "cat": "digits",
+      "text": "०१२३४५६७८९"
+    },
+    {
+      "id": "mr-057",
+      "lang": "mr",
+      "cat": "digits",
+      "text": "शनिवार, दि. १४ फेब्रुवारी २०२७"
+    },
+    {
+      "id": "mr-058",
+      "lang": "mr",
+      "cat": "digits",
+      "text": "सकाळी ११:३० वाजता"
+    },
+    {
+      "id": "mr-059",
+      "lang": "mr",
+      "cat": "digits",
+      "text": "संध्याकाळी ७:०० वाजता"
+    },
+    {
+      "id": "mr-060",
+      "lang": "mr",
+      "cat": "digits",
+      "text": "मुहूर्त: दुपारी १२ वा. ३५ मि."
+    },
+    {
+      "id": "mr-061",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "शुभविवाह"
+    },
+    {
+      "id": "mr-062",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "सस्नेह निमंत्रण"
+    },
+    {
+      "id": "mr-063",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "आपली उपस्थिती प्रार्थनीय"
+    },
+    {
+      "id": "mr-064",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "आपण सहकुटुंब सहपरिवार उपस्थित राहावे ही नम्र विनंती."
+    },
+    {
+      "id": "mr-065",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "साखरपुडा"
+    },
+    {
+      "id": "mr-066",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "मेहंदी"
+    },
+    {
+      "id": "mr-067",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "स्नेहभोजन"
+    },
+    {
+      "id": "mr-068",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "विवाहस्थळ: श्री मंगल कार्यालय, कर्वे रस्ता, पुणे ४११००४"
+    },
+    {
+      "id": "mr-069",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "आमच्या कन्येच्या शुभविवाहप्रसंगी आपण अगत्य यावे."
+    },
+    {
+      "id": "mr-070",
+      "lang": "mr",
+      "cat": "phrase",
+      "text": "स्वागतोत्सुक: देशपांडे व कुलकर्णी परिवार"
+    },
+    {
+      "id": "mr-071",
+      "lang": "mr",
+      "cat": "zwj-zwnj",
+      "text": "क्‍ष"
+    },
+    {
+      "id": "mr-072",
+      "lang": "mr",
+      "cat": "zwj-zwnj",
+      "text": "क्‌ष"
+    },
+    {
+      "id": "mr-073",
+      "lang": "mr",
+      "cat": "zwj-zwnj",
+      "text": "र्‍य"
+    },
+    {
+      "id": "hi-001",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "लक्ष्मी"
+    },
+    {
+      "id": "hi-002",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "त्रिवेणी"
+    },
+    {
+      "id": "hi-003",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "ज्ञान"
+    },
+    {
+      "id": "hi-004",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "श्रीमान"
+    },
+    {
+      "id": "hi-005",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "शुद्ध"
+    },
+    {
+      "id": "hi-006",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "द्वार"
+    },
+    {
+      "id": "hi-007",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "विद्यालय"
+    },
+    {
+      "id": "hi-008",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "ब्रह्मा"
+    },
+    {
+      "id": "hi-009",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "चिह्न"
+    },
+    {
+      "id": "hi-010",
+      "lang": "hi",
+      "cat": "conjunct",
+      "text": "राष्ट्र"
+    },
+    {
+      "id": "hi-011",
+      "lang": "hi",
+      "cat": "reph-half",
+      "text": "कार्यक्रम"
+    },
+    {
+      "id": "hi-012",
+      "lang": "hi",
+      "cat": "reph-half",
+      "text": "धर्म"
+    },
+    {
+      "id": "hi-013",
+      "lang": "hi",
+      "cat": "reph-half",
+      "text": "आशीर्वाद"
+    },
+    {
+      "id": "hi-014",
+      "lang": "hi",
+      "cat": "reph-half",
+      "text": "पूर्ण"
+    },
+    {
+      "id": "hi-015",
+      "lang": "hi",
+      "cat": "pre-base",
+      "text": "किरण"
+    },
+    {
+      "id": "hi-016",
+      "lang": "hi",
+      "cat": "pre-base",
+      "text": "कृपा"
+    },
+    {
+      "id": "hi-017",
+      "lang": "hi",
+      "cat": "pre-base",
+      "text": "प्रियजन"
+    },
+    {
+      "id": "hi-018",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "ज़रूर"
+    },
+    {
+      "id": "hi-019",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "फ़रवरी"
+    },
+    {
+      "id": "hi-020",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "क़रीब"
+    },
+    {
+      "id": "hi-021",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "ज़िंदगी"
+    },
+    {
+      "id": "hi-022",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "मेहँदी"
+    },
+    {
+      "id": "hi-023",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "हँसी"
+    },
+    {
+      "id": "hi-024",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "दुःख"
+    },
+    {
+      "id": "hi-025",
+      "lang": "hi",
+      "cat": "nukta-marks",
+      "text": "संगीत"
+    },
+    {
+      "id": "hi-026",
+      "lang": "hi",
+      "cat": "punct-abbr",
+      "text": "॥ श्री गणेशाय नमः ॥"
+    },
+    {
+      "id": "hi-027",
+      "lang": "hi",
+      "cat": "punct-abbr",
+      "text": "आयु."
+    },
+    {
+      "id": "hi-028",
+      "lang": "hi",
+      "cat": "punct-abbr",
+      "text": "सौ."
+    },
+    {
+      "id": "hi-029",
+      "lang": "hi",
+      "cat": "punct-abbr",
+      "text": "स्व."
+    },
+    {
+      "id": "hi-030",
+      "lang": "hi",
+      "cat": "punct-abbr",
+      "text": "डॉ."
+    },
+    {
+      "id": "hi-031",
+      "lang": "hi",
+      "cat": "digits",
+      "text": "दिनांक १४ फ़रवरी २०२७, शनिवार"
+    },
+    {
+      "id": "hi-032",
+      "lang": "hi",
+      "cat": "digits",
+      "text": "शाम ७:३० बजे"
+    },
+    {
+      "id": "hi-033",
+      "lang": "hi",
+      "cat": "digits",
+      "text": "०१२३४५६७८९"
+    },
+    {
+      "id": "hi-034",
+      "lang": "hi",
+      "cat": "phrase",
+      "text": "शुभ विवाह"
+    },
+    {
+      "id": "hi-035",
+      "lang": "hi",
+      "cat": "phrase",
+      "text": "सादर आमंत्रण"
+    },
+    {
+      "id": "hi-036",
+      "lang": "hi",
+      "cat": "phrase",
+      "text": "आपकी उपस्थिति प्रार्थनीय है"
+    },
+    {
+      "id": "hi-037",
+      "lang": "hi",
+      "cat": "phrase",
+      "text": "प्रीतिभोज"
+    },
+    {
+      "id": "hi-038",
+      "lang": "hi",
+      "cat": "phrase",
+      "text": "दर्शनाभिलाषी: शर्मा एवं वर्मा परिवार"
+    },
+    {
+      "id": "hi-039",
+      "lang": "hi",
+      "cat": "phrase",
+      "text": "हल्दी एवं संगीत संध्या"
+    },
+    {
+      "id": "gu-001",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "લક્ષ્મી"
+    },
+    {
+      "id": "gu-002",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "જ્ઞાન"
+    },
+    {
+      "id": "gu-003",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "શ્રીમતી"
+    },
+    {
+      "id": "gu-004",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "શુદ્ધ"
+    },
+    {
+      "id": "gu-005",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "ચંદ્ર"
+    },
+    {
+      "id": "gu-006",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "પત્રિકા"
+    },
+    {
+      "id": "gu-007",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "શાસ્ત્ર"
+    },
+    {
+      "id": "gu-008",
+      "lang": "gu",
+      "cat": "conjunct",
+      "text": "દ્વાર"
+    },
+    {
+      "id": "gu-009",
+      "lang": "gu",
+      "cat": "reph-half",
+      "text": "તર્ક"
+    },
+    {
+      "id": "gu-010",
+      "lang": "gu",
+      "cat": "reph-half",
+      "text": "ધર્મ"
+    },
+    {
+      "id": "gu-011",
+      "lang": "gu",
+      "cat": "reph-half",
+      "text": "કાર્યક્રમ"
+    },
+    {
+      "id": "gu-012",
+      "lang": "gu",
+      "cat": "reph-half",
+      "text": "આશીર્વાદ"
+    },
+    {
+      "id": "gu-013",
+      "lang": "gu",
+      "cat": "pre-base",
+      "text": "કિરણ"
+    },
+    {
+      "id": "gu-014",
+      "lang": "gu",
+      "cat": "pre-base",
+      "text": "કૃપા"
+    },
+    {
+      "id": "gu-015",
+      "lang": "gu",
+      "cat": "pre-base",
+      "text": "પ્રિય"
+    },
+    {
+      "id": "gu-016",
+      "lang": "gu",
+      "cat": "marks",
+      "text": "મંગળવાર"
+    },
+    {
+      "id": "gu-017",
+      "lang": "gu",
+      "cat": "marks",
+      "text": "મહેંદી"
+    },
+    {
+      "id": "gu-018",
+      "lang": "gu",
+      "cat": "marks",
+      "text": "દુઃખ"
+    },
+    {
+      "id": "gu-019",
+      "lang": "gu",
+      "cat": "marks",
+      "text": "સંગીત"
+    },
+    {
+      "id": "gu-020",
+      "lang": "gu",
+      "cat": "punct-abbr",
+      "text": "॥ શ્રી ગણેશાય નમઃ ॥"
+    },
+    {
+      "id": "gu-021",
+      "lang": "gu",
+      "cat": "punct-abbr",
+      "text": "ચિ."
+    },
+    {
+      "id": "gu-022",
+      "lang": "gu",
+      "cat": "punct-abbr",
+      "text": "શ્રી."
+    },
+    {
+      "id": "gu-023",
+      "lang": "gu",
+      "cat": "punct-abbr",
+      "text": "સૌ."
+    },
+    {
+      "id": "gu-024",
+      "lang": "gu",
+      "cat": "punct-abbr",
+      "text": "સ્વ."
+    },
+    {
+      "id": "gu-025",
+      "lang": "gu",
+      "cat": "digits",
+      "text": "૦૧૨૩૪૫૬૭૮૯"
+    },
+    {
+      "id": "gu-026",
+      "lang": "gu",
+      "cat": "digits",
+      "text": "તારીખ ૧૪ ફેબ્રુઆરી ૨૦૨૭, રવિવાર"
+    },
+    {
+      "id": "gu-027",
+      "lang": "gu",
+      "cat": "digits",
+      "text": "સાંજે ૭:૩૦ વાગ્યે"
+    },
+    {
+      "id": "gu-028",
+      "lang": "gu",
+      "cat": "phrase",
+      "text": "શુભ લગ્ન"
+    },
+    {
+      "id": "gu-029",
+      "lang": "gu",
+      "cat": "phrase",
+      "text": "સ્નેહભર્યું આમંત્રણ"
+    },
+    {
+      "id": "gu-030",
+      "lang": "gu",
+      "cat": "phrase",
+      "text": "આપની ઉપસ્થિતિ પ્રાર્થનીય છે"
+    },
+    {
+      "id": "gu-031",
+      "lang": "gu",
+      "cat": "phrase",
+      "text": "ભોજન સમારંભ"
+    },
+    {
+      "id": "gu-032",
+      "lang": "gu",
+      "cat": "phrase",
+      "text": "લગ્નોત્સવ"
+    },
+    {
+      "id": "gu-033",
+      "lang": "gu",
+      "cat": "phrase",
+      "text": "નિમંત્રક: પટેલ તથા શાહ પરિવાર"
+    },
+    {
+      "id": "gu-034",
+      "lang": "gu",
+      "cat": "zwj-zwnj",
+      "text": "ક્‍ષ"
+    },
+    {
+      "id": "gu-035",
+      "lang": "gu",
+      "cat": "zwj-zwnj",
+      "text": "ક્‌ષ"
+    },
+    {
+      "id": "en-001",
+      "lang": "en",
+      "cat": "phrase",
+      "text": "Together with their families"
+    },
+    {
+      "id": "en-002",
+      "lang": "en",
+      "cat": "phrase",
+      "text": "request the pleasure of your company"
+    },
+    {
+      "id": "en-003",
+      "lang": "en",
+      "cat": "phrase",
+      "text": "at the celebration of their marriage"
+    },
+    {
+      "id": "en-004",
+      "lang": "en",
+      "cat": "phrase",
+      "text": "R.S.V.P. by 1 February 2027"
+    },
+    {
+      "id": "en-005",
+      "lang": "en",
+      "cat": "diacritics-quotes",
+      "text": "Café Rendezvous · naïve façade · Zoë"
+    },
+    {
+      "id": "en-006",
+      "lang": "en",
+      "cat": "diacritics-quotes",
+      "text": "“Shubh Vivah” — the auspicious day"
+    },
+    {
+      "id": "en-007",
+      "lang": "en",
+      "cat": "diacritics-quotes",
+      "text": "‘Haldi’ at the family home"
+    },
+    {
+      "id": "en-008",
+      "lang": "en",
+      "cat": "diacritics-quotes",
+      "text": "Mr. & Mrs. Deshpande"
+    },
+    {
+      "id": "en-009",
+      "lang": "en",
+      "cat": "digits-symbols",
+      "text": "Saturday, 14 February 2027 · 7:30 pm"
+    },
+    {
+      "id": "en-010",
+      "lang": "en",
+      "cat": "digits-symbols",
+      "text": "₹ 1,500 · 0123456789"
+    },
+    {
+      "id": "en-011",
+      "lang": "en",
+      "cat": "digits-symbols",
+      "text": "10:00 am – 1:00 pm"
+    },
+    {
+      "id": "en-012",
+      "lang": "en",
+      "cat": "digits-symbols",
+      "text": "office · affluent · baffle"
+    },
+    {
+      "id": "mr-074",
+      "lang": "mr",
+      "cat": "mixed",
+      "text": "Anushka & Advait — शुभविवाह"
+    },
+    {
+      "id": "mr-075",
+      "lang": "mr",
+      "cat": "mixed",
+      "text": "हळदी समारंभ (Haldi) – 11:00 am"
+    },
+    {
+      "id": "mr-076",
+      "lang": "mr",
+      "cat": "mixed",
+      "text": "Venue: श्री मंगल कार्यालय, Pune 411004"
+    },
+    {
+      "id": "hi-040",
+      "lang": "hi",
+      "cat": "mixed",
+      "text": "Riya weds Kabir — शुभ विवाह"
+    },
+    {
+      "id": "hi-041",
+      "lang": "hi",
+      "cat": "mixed",
+      "text": "संगीत संध्या (Sangeet) – 8 pm"
+    },
+    {
+      "id": "gu-036",
+      "lang": "gu",
+      "cat": "mixed",
+      "text": "Pooja weds Rahul — શુભ લગ્ન"
+    },
+    {
+      "id": "gu-037",
+      "lang": "gu",
+      "cat": "mixed",
+      "text": "Venue: પાર્ટી પ્લોટ, Ahmedabad"
+    },
+    {
+      "id": "mr-077",
+      "lang": "mr",
+      "cat": "name",
+      "text": "अनुष्का देशपांडे"
+    },
+    {
+      "id": "mr-078",
+      "lang": "mr",
+      "cat": "name",
+      "text": "अद्वैत कुलकर्णी"
+    },
+    {
+      "id": "mr-079",
+      "lang": "mr",
+      "cat": "name",
+      "text": "सायली जोशी"
+    },
+    {
+      "id": "mr-080",
+      "lang": "mr",
+      "cat": "name",
+      "text": "ऋतुजा पाटील"
+    },
+    {
+      "id": "mr-081",
+      "lang": "mr",
+      "cat": "name",
+      "text": "श्रेयस गोखले"
+    },
+    {
+      "id": "mr-082",
+      "lang": "mr",
+      "cat": "name",
+      "text": "प्राजक्ता साठे"
+    },
+    {
+      "id": "mr-083",
+      "lang": "mr",
+      "cat": "name",
+      "text": "अक्षय चव्हाण"
+    },
+    {
+      "id": "mr-084",
+      "lang": "mr",
+      "cat": "name",
+      "text": "मृण्मयी शिर्के"
+    },
+    {
+      "id": "mr-085",
+      "lang": "mr",
+      "cat": "name",
+      "text": "तृप्ती भोसले"
+    },
+    {
+      "id": "mr-086",
+      "lang": "mr",
+      "cat": "name",
+      "text": "ज्ञानदा केळकर"
+    },
+    {
+      "id": "mr-087",
+      "lang": "mr",
+      "cat": "name",
+      "text": "क्षितिज देशपांडे"
+    },
+    {
+      "id": "mr-088",
+      "lang": "mr",
+      "cat": "name",
+      "text": "स्वरूप कुलकर्णी"
+    },
+    {
+      "id": "mr-089",
+      "lang": "mr",
+      "cat": "name",
+      "text": "ऐश्वर्या जोशी"
+    },
+    {
+      "id": "mr-090",
+      "lang": "mr",
+      "cat": "name",
+      "text": "हृषीकेश पाटील"
+    },
+    {
+      "id": "mr-091",
+      "lang": "mr",
+      "cat": "name",
+      "text": "वृंदा गोखले"
+    },
+    {
+      "id": "mr-092",
+      "lang": "mr",
+      "cat": "name",
+      "text": "शर्वरी साठे"
+    },
+    {
+      "id": "mr-093",
+      "lang": "mr",
+      "cat": "name",
+      "text": "निरंजन चव्हाण"
+    },
+    {
+      "id": "mr-094",
+      "lang": "mr",
+      "cat": "name",
+      "text": "अमृता शिर्के"
+    },
+    {
+      "id": "hi-042",
+      "lang": "hi",
+      "cat": "name",
+      "text": "प्रियंका शर्मा"
+    },
+    {
+      "id": "hi-043",
+      "lang": "hi",
+      "cat": "name",
+      "text": "अर्जुन वर्मा"
+    },
+    {
+      "id": "hi-044",
+      "lang": "hi",
+      "cat": "name",
+      "text": "श्रुति त्रिपाठी"
+    },
+    {
+      "id": "hi-045",
+      "lang": "hi",
+      "cat": "name",
+      "text": "क्षमा श्रीवास्तव"
+    },
+    {
+      "id": "hi-046",
+      "lang": "hi",
+      "cat": "name",
+      "text": "हर्ष शर्मा"
+    },
+    {
+      "id": "hi-047",
+      "lang": "hi",
+      "cat": "name",
+      "text": "तृषा वर्मा"
+    },
+    {
+      "id": "hi-048",
+      "lang": "hi",
+      "cat": "name",
+      "text": "ऋषभ त्रिपाठी"
+    },
+    {
+      "id": "hi-049",
+      "lang": "hi",
+      "cat": "name",
+      "text": "ज़ोया श्रीवास्तव"
+    },
+    {
+      "id": "gu-038",
+      "lang": "gu",
+      "cat": "name",
+      "text": "પૂજા પટેલ"
+    },
+    {
+      "id": "gu-039",
+      "lang": "gu",
+      "cat": "name",
+      "text": "રાહુલ શાહ"
+    },
+    {
+      "id": "gu-040",
+      "lang": "gu",
+      "cat": "name",
+      "text": "ક્ષિતિ મહેતા"
+    },
+    {
+      "id": "gu-041",
+      "lang": "gu",
+      "cat": "name",
+      "text": "હર્ષદ ત્રિવેદી"
+    },
+    {
+      "id": "gu-042",
+      "lang": "gu",
+      "cat": "name",
+      "text": "ધ્રુવ પટેલ"
+    },
+    {
+      "id": "gu-043",
+      "lang": "gu",
+      "cat": "name",
+      "text": "તૃપ્તિ શાહ"
+    },
+    {
+      "id": "gu-044",
+      "lang": "gu",
+      "cat": "name",
+      "text": "જ્ઞાનેશ મહેતા"
+    },
+    {
+      "id": "gu-045",
+      "lang": "gu",
+      "cat": "name",
+      "text": "શ્રેયા ત્રિવેદી"
+    },
+    {
+      "id": "en-013",
+      "lang": "en",
+      "cat": "name",
+      "text": "Anushka Deshpande"
+    },
+    {
+      "id": "en-014",
+      "lang": "en",
+      "cat": "name",
+      "text": "Advait Kulkarni"
+    },
+    {
+      "id": "en-015",
+      "lang": "en",
+      "cat": "name",
+      "text": "Zoë D’Souza"
+    },
+    {
+      "id": "en-016",
+      "lang": "en",
+      "cat": "name",
+      "text": "Kabir Mehta"
+    },
+    {
+      "id": "en-017",
+      "lang": "en",
+      "cat": "name",
+      "text": "Riya Shah"
+    },
+    {
+      "id": "en-018",
+      "lang": "en",
+      "cat": "name",
+      "text": "Aarav Joshi"
+    },
+    {
+      "id": "en-019",
+      "lang": "en",
+      "cat": "name",
+      "text": "Ishita Patil"
+    },
+    {
+      "id": "en-020",
+      "lang": "en",
+      "cat": "name",
+      "text": "Rohan Trivedi"
+    },
+    {
+      "id": "en-021",
+      "lang": "en",
+      "cat": "name",
+      "text": "Meera Kulkarni"
+    },
+    {
+      "id": "en-022",
+      "lang": "en",
+      "cat": "name",
+      "text": "Dev Chavan"
+    },
+    {
+      "id": "mr-095",
+      "lang": "mr",
+      "cat": "family-line",
+      "text": "चि. सौ. कां. अनुष्का (श्री. प्रकाश व सौ. मीना देशपांडे यांची ज्येष्ठ कन्या), पुणे"
+    },
+    {
+      "id": "mr-096",
+      "lang": "mr",
+      "cat": "family-line",
+      "text": "चि. अद्वैत (श्री. विजय व सौ. स्मिता कुलकर्णी यांचे सुपुत्र), नाशिक"
+    },
+    {
+      "id": "mr-097",
+      "lang": "mr",
+      "cat": "family-line",
+      "text": "कै. श्री. रघुनाथ व कै. सौ. सुमती देशपांडे यांच्या आशीर्वादाने"
+    },
+    {
+      "id": "mr-098",
+      "lang": "mr",
+      "cat": "family-line",
+      "text": "निमंत्रक: श्री. सुधीर, सौ. सुवर्णा, श्री. निखिल, सौ. ऋता, कु. श्रावणी व समस्त देशपांडे परिवार"
+    },
+    {
+      "id": "hi-050",
+      "lang": "hi",
+      "cat": "family-line",
+      "text": "आयु. अर्जुन (श्री राजेश एवं श्रीमती सुनीता शर्मा के सुपुत्र), लखनऊ"
+    },
+    {
+      "id": "gu-046",
+      "lang": "gu",
+      "cat": "family-line",
+      "text": "ચિ. પૂજા (શ્રી હસમુખભાઈ તથા શ્રીમતી ભાવનાબેન પટેલની સુપુત્રી), સુરત"
+    }
+  ]
+}

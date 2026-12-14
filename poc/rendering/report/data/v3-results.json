@@ -1,0 +1,2136 @@
+{
+ "summary": {
+  "n1:mr": {
+   "match": 74,
+   "flagged": 21,
+   "error": 0
+  },
+  "n2:mr": {
+   "match": 64,
+   "flagged": 31,
+   "error": 0
+  },
+  "n1:hi": {
+   "match": 45,
+   "flagged": 3,
+   "error": 0
+  },
+  "n2:hi": {
+   "match": 45,
+   "flagged": 3,
+   "error": 0
+  },
+  "n1:gu": {
+   "match": 44,
+   "flagged": 0,
+   "error": 0
+  },
+  "n2:gu": {
+   "match": 42,
+   "flagged": 2,
+   "error": 0
+  },
+  "n1:en": {
+   "match": 22,
+   "flagged": 0,
+   "error": 0
+  },
+  "n2:en": {
+   "match": 22,
+   "flagged": 0,
+   "error": 0
+  }
+ },
+ "results": [
+  {
+   "font": "mukta",
+   "id": "mr-001",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-002",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-003",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-004",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-005",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-006",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-007",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-008",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-009",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-010",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-011",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-012",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-013",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-014",
+   "lang": "mr",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-015",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-016",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-017",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-018",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-019",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-020",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-021",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-022",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-023",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-024",
+   "lang": "mr",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-025",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-026",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-027",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-028",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-029",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-030",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-031",
+   "lang": "mr",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-032",
+   "lang": "mr",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-033",
+   "lang": "mr",
+   "cat": "marks",
+   "n1": "flagged",
+   "n1detail": "size",
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-034",
+   "lang": "mr",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-035",
+   "lang": "mr",
+   "cat": "marks",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-036",
+   "lang": "mr",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-037",
+   "lang": "mr",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-038",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-039",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-040",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-041",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-042",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-043",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-044",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-045",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-046",
+   "lang": "mr",
+   "cat": "marathi-specific",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-047",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-048",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-049",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-050",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-051",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-052",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-053",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-054",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-055",
+   "lang": "mr",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-056",
+   "lang": "mr",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-057",
+   "lang": "mr",
+   "cat": "digits",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-058",
+   "lang": "mr",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-059",
+   "lang": "mr",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-060",
+   "lang": "mr",
+   "cat": "digits",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-061",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-062",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-063",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-064",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-065",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-066",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-067",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-068",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-069",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-070",
+   "lang": "mr",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-071",
+   "lang": "mr",
+   "cat": "zwj-zwnj",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-072",
+   "lang": "mr",
+   "cat": "zwj-zwnj",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-073",
+   "lang": "mr",
+   "cat": "zwj-zwnj",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-001",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-002",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-003",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-004",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-005",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-006",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-007",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-008",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-009",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-010",
+   "lang": "hi",
+   "cat": "conjunct",
+   "n1": "flagged",
+   "n1detail": "shape",
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "hi-011",
+   "lang": "hi",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-012",
+   "lang": "hi",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-013",
+   "lang": "hi",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-014",
+   "lang": "hi",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-015",
+   "lang": "hi",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-016",
+   "lang": "hi",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "mukta",
+   "id": "hi-017",
+   "lang": "hi",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-018",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-019",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-020",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-021",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-022",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-023",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-024",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "flagged",
+   "n1detail": "size",
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-025",
+   "lang": "hi",
+   "cat": "nukta-marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-026",
+   "lang": "hi",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-027",
+   "lang": "hi",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-028",
+   "lang": "hi",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-029",
+   "lang": "hi",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-030",
+   "lang": "hi",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-031",
+   "lang": "hi",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-032",
+   "lang": "hi",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-033",
+   "lang": "hi",
+   "cat": "digits",
+   "n1": "flagged",
+   "n1detail": "size",
+   "n2": "flagged",
+   "n2detail": "size"
+  },
+  {
+   "font": "mukta",
+   "id": "hi-034",
+   "lang": "hi",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-035",
+   "lang": "hi",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-036",
+   "lang": "hi",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-037",
+   "lang": "hi",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-038",
+   "lang": "hi",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-039",
+   "lang": "hi",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-077",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-078",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-079",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-080",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-081",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-082",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-083",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-084",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-085",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-086",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-087",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-088",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-089",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-090",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-091",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-092",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-093",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-094",
+   "lang": "mr",
+   "cat": "name",
+   "n1": "flagged",
+   "n1detail": "segment",
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "hi-042",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-043",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-044",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-045",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-046",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-047",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-048",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-049",
+   "lang": "hi",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-095",
+   "lang": "mr",
+   "cat": "family-line",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-096",
+   "lang": "mr",
+   "cat": "family-line",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "mr-097",
+   "lang": "mr",
+   "cat": "family-line",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "mukta",
+   "id": "mr-098",
+   "lang": "mr",
+   "cat": "family-line",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "mukta",
+   "id": "hi-050",
+   "lang": "hi",
+   "cat": "family-line",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-001",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-002",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-003",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-004",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-005",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-006",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-007",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-008",
+   "lang": "gu",
+   "cat": "conjunct",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-009",
+   "lang": "gu",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "shape"
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-010",
+   "lang": "gu",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-011",
+   "lang": "gu",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-012",
+   "lang": "gu",
+   "cat": "reph-half",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-013",
+   "lang": "gu",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-014",
+   "lang": "gu",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-015",
+   "lang": "gu",
+   "cat": "pre-base",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-016",
+   "lang": "gu",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-017",
+   "lang": "gu",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-018",
+   "lang": "gu",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-019",
+   "lang": "gu",
+   "cat": "marks",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-020",
+   "lang": "gu",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-021",
+   "lang": "gu",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-022",
+   "lang": "gu",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-023",
+   "lang": "gu",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-024",
+   "lang": "gu",
+   "cat": "punct-abbr",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-025",
+   "lang": "gu",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-026",
+   "lang": "gu",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-027",
+   "lang": "gu",
+   "cat": "digits",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-028",
+   "lang": "gu",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-029",
+   "lang": "gu",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-030",
+   "lang": "gu",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-031",
+   "lang": "gu",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-032",
+   "lang": "gu",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-033",
+   "lang": "gu",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-034",
+   "lang": "gu",
+   "cat": "zwj-zwnj",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-035",
+   "lang": "gu",
+   "cat": "zwj-zwnj",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-038",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-039",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "flagged",
+   "n2detail": "segment"
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-040",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-041",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-042",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-043",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-044",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-045",
+   "lang": "gu",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-gu-static",
+   "id": "gu-046",
+   "lang": "gu",
+   "cat": "family-line",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-001",
+   "lang": "en",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-002",
+   "lang": "en",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-003",
+   "lang": "en",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-004",
+   "lang": "en",
+   "cat": "phrase",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-005",
+   "lang": "en",
+   "cat": "diacritics-quotes",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-006",
+   "lang": "en",
+   "cat": "diacritics-quotes",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-007",
+   "lang": "en",
+   "cat": "diacritics-quotes",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-008",
+   "lang": "en",
+   "cat": "diacritics-quotes",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-009",
+   "lang": "en",
+   "cat": "digits-symbols",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-010",
+   "lang": "en",
+   "cat": "digits-symbols",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-011",
+   "lang": "en",
+   "cat": "digits-symbols",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-012",
+   "lang": "en",
+   "cat": "digits-symbols",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-013",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-014",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-015",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-016",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-017",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-018",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-019",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-020",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-021",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  },
+  {
+   "font": "noto-sans-latin-static",
+   "id": "en-022",
+   "lang": "en",
+   "cat": "name",
+   "n1": "match",
+   "n1detail": null,
+   "n2": "match",
+   "n2detail": null
+  }
+ ]
+}

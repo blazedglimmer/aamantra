@@ -1,0 +1,17 @@
+{
+  "name": "aamantra-poc-guest-app",
+  "private": true,
+  "description": "PoC guest page (M1–M4). Isolated test app; synthetic data only.",
+  "scripts": {
+    "dev": "next dev -p 3101",
+    "build": "next build",
+    "start": "next start -p 3100"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "next": "16.5.1",
+    "puppeteer-core": "26.1.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
