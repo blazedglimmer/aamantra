@@ -159,7 +159,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 119106,
+   "bytes": 119101,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -189,7 +189,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 121256,
+   "bytes": 121255,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -219,7 +219,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 125079,
+   "bytes": 125081,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -249,7 +249,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 128598,
+   "bytes": 128594,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -279,7 +279,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 119106,
+   "bytes": 119102,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -339,7 +339,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 125079,
+   "bytes": 125081,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -409,10 +409,11 @@
    "l": "mr",
    "s": "a5",
    "pages": [
-    1,
-    1
+    2,
+    2
    ],
    "differingPixels": [
+    0,
     0
    ],
    "ok": true
@@ -435,10 +436,11 @@
    "l": "en",
    "s": "a5",
    "pages": [
-    1,
-    1
+    2,
+    2
    ],
    "differingPixels": [
+    0,
     0
    ],
    "ok": true
@@ -515,10 +517,11 @@
    "l": "mr",
    "s": "a5",
    "pages": [
-    2,
-    2
+    3,
+    3
    ],
    "differingPixels": [
+    0,
     0,
     0
    ],
@@ -542,10 +545,11 @@
    "l": "en",
    "s": "a5",
    "pages": [
-    2,
-    2
+    3,
+    3
    ],
    "differingPixels": [
+    0,
     0,
     0
    ],
@@ -569,12 +573,12 @@
   {
    "fulfilledPrivate": 1,
    "blocked": [
-    "http://127.0.0.1:53347/x.css",
+    "http://127.0.0.1:55133/x.css",
     "https://example.com/a.png",
-    "http://127.0.0.1:53347/p.png",
-    "http://127.0.0.1:53347/img.png",
-    "http://127.0.0.1:53347/frame",
-    "http://127.0.0.1:53347/bg.png"
+    "http://127.0.0.1:55133/p.png",
+    "http://127.0.0.1:55133/img.png",
+    "http://127.0.0.1:55133/frame",
+    "http://127.0.0.1:55133/bg.png"
    ],
    "externalRequestsReceived": [],
    "ok": true

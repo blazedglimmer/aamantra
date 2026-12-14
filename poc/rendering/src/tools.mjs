@@ -11,3 +11,4 @@ export const PDFFONTS = path.join(POP, 'pdffonts' + exe);
 export const PDFTOPPM = path.join(POP, 'pdftoppm' + exe);
 export const PDFTOTEXT = path.join(POP, 'pdftotext' + exe);
 export const PDFINFO = path.join(POP, 'pdfinfo' + exe);
+export const PDFIMAGES = path.join(POP, 'pdfimages' + exe);

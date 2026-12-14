@@ -476,7 +476,7 @@
    "fx": "F1",
    "l": "en",
    "s": "a5",
-   "pages": 1,
+   "pages": 2,
    "box": [
     420,
     594.96
@@ -502,7 +502,7 @@
    "fx": "F1",
    "l": "mr",
    "s": "a5",
-   "pages": 1,
+   "pages": 2,
    "box": [
     420,
     594.96
@@ -528,7 +528,7 @@
    "fx": "F1",
    "l": "hi",
    "s": "a5",
-   "pages": 1,
+   "pages": 2,
    "box": [
     420,
     594.96
@@ -554,7 +554,7 @@
    "fx": "F1",
    "l": "gu",
    "s": "a5",
-   "pages": 1,
+   "pages": 2,
    "box": [
     420,
     594.96
@@ -684,7 +684,7 @@
    "fx": "F3",
    "l": "en",
    "s": "a5",
-   "pages": 2,
+   "pages": 3,
    "box": [
     420,
     594.96
@@ -710,7 +710,7 @@
    "fx": "F3",
    "l": "mr",
    "s": "a5",
-   "pages": 2,
+   "pages": 3,
    "box": [
     420,
     594.96
@@ -736,7 +736,7 @@
    "fx": "F3",
    "l": "hi",
    "s": "a5",
-   "pages": 2,
+   "pages": 3,
    "box": [
     420,
     594.96
@@ -762,7 +762,7 @@
    "fx": "F3",
    "l": "gu",
    "s": "a5",
-   "pages": 2,
+   "pages": 3,
    "box": [
     420,
     594.96
@@ -835,14 +835,17 @@
    "l": "en",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "en",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 1,
    "cer": 0
   },
@@ -851,14 +854,17 @@
    "l": "en",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "en",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 1,
    "cer": 0
   },
@@ -867,14 +873,17 @@
    "l": "mr",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "mr",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.083,
    "cer": 0.2813
   },
@@ -883,14 +892,17 @@
    "l": "mr",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "mr",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.083,
    "cer": 0.2813
   },
@@ -899,14 +911,17 @@
    "l": "hi",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "hi",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.083,
    "cer": 0.2219
   },
@@ -915,14 +930,17 @@
    "l": "hi",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "hi",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.083,
    "cer": 0.2219
   },
@@ -931,14 +949,17 @@
    "l": "gu",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "gu",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.167,
    "cer": 0.2222
   },
@@ -947,14 +968,17 @@
    "l": "gu",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F1",
    "l": "gu",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.167,
    "cer": 0.2222
   },
@@ -963,14 +987,17 @@
    "l": "en",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "en",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 1,
    "cer": 0
   },
@@ -979,14 +1006,17 @@
    "l": "en",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "en",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 1,
    "cer": 0
   },
@@ -995,14 +1025,17 @@
    "l": "mr",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "mr",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.03,
    "cer": 0.2658
   },
@@ -1011,14 +1044,17 @@
    "l": "mr",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "mr",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.03,
    "cer": 0.2658
   },
@@ -1027,14 +1063,17 @@
    "l": "hi",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "hi",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.03,
    "cer": 0.2782
   },
@@ -1043,14 +1082,17 @@
    "l": "hi",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "hi",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.03,
    "cer": 0.2782
   },
@@ -1059,14 +1101,17 @@
    "l": "gu",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "gu",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.061,
    "cer": 0.2794
   },
@@ -1075,14 +1120,17 @@
    "l": "gu",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F2",
    "l": "gu",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.061,
    "cer": 0.2794
   },
@@ -1091,14 +1139,17 @@
    "l": "en",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "en",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 1,
    "cer": 0
   },
@@ -1107,14 +1158,17 @@
    "l": "en",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "en",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 1,
    "cer": 0
   },
@@ -1123,14 +1177,17 @@
    "l": "mr",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "mr",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.182,
    "cer": 0.2442
   },
@@ -1139,14 +1196,17 @@
    "l": "mr",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "mr",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.182,
    "cer": 0.2442
   },
@@ -1155,14 +1215,17 @@
    "l": "hi",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "hi",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.121,
    "cer": 0.1862
   },
@@ -1171,14 +1234,17 @@
    "l": "hi",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "hi",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.121,
    "cer": 0.1862
   },
@@ -1187,14 +1253,17 @@
    "l": "gu",
    "s": "a5",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "gu",
    "s": "a5",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.152,
    "cer": 0.2008
   },
@@ -1203,14 +1272,17 @@
    "l": "gu",
    "s": "a4",
    "tool": "pdftotext",
+   "role": "primary",
    "exactRate": 1,
-   "cer": 0
+   "cer": 0,
+   "targetMet": true
   },
   {
    "fx": "F3",
    "l": "gu",
    "s": "a4",
    "tool": "pdf.js",
+   "role": "viewer-compatibility",
    "exactRate": 0.152,
    "cer": 0.2008
   }

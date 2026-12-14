@@ -51,6 +51,10 @@ const pdfinfoBoxes = (file) => execFileSync(PDFINFO, ['-box', file]).toString().
 const mediaWH = (b) => [+(b.MediaBox[2] - b.MediaBox[0]).toFixed(4), +(b.MediaBox[3] - b.MediaBox[1]).toFixed(4)];
 // Model under test: Chromium rounds the page size to whole points, then truncates to whole 1/300-inch device units.
 const model = (pt) => Math.floor(Math.round(pt) * 300 / 72 + 1e-9) * 72 / 300;
+// Revision 3: the single-precision model cited in revision 2 (round to pt; round(float32(pt × float32(300/72))) device units),
+// evaluated here on every recorded dimension so the claim is reproducible.
+const modelF32 = (pt) => Math.round(Math.fround(Math.round(pt) * Math.fround(300 / 72))) * 72 / 300;
+const DIMS = []; // every [spec, media] pair from the CSS-size path
 
 const browser = await launchLocal(); const version = await browser.version(); const page = await browser.newPage();
 const square = '<div id="sq"></div>';
@@ -93,7 +97,13 @@ for (let i = 0; i < 160; i++) {
   const ok = Math.abs(mw - model(sw)) < 0.005 && Math.abs(mh - model(sh)) < 0.005;
   if (ok) R.sweep.modelExact++; else R.sweep.misses.push({ mm: [+w.toFixed(1), h], spec: [+sw.toFixed(3), +sh.toFixed(3)], media: [mw, mh], model: [+model(sw).toFixed(3), +model(sh).toFixed(3)] });
   R.sweep.maxAbsErr = Math.max(R.sweep.maxAbsErr ?? 0, Math.abs(mw - sw), Math.abs(mh - sh));
+  DIMS.push({ src: 'sweep', spec: sw, media: mw }, { src: 'sweep', spec: sh, media: mh });
 }
+// Model comparison on every dimension recorded via the CSS @page path (sweep + CSS methods for A5/A4).
+for (const m of R.methods.filter((x) => x.method.startsWith('css'))) DIMS.push({ src: m.method, spec: m.spec[0], media: m.media[0] }, { src: m.method, spec: m.spec[1], media: m.media[1] });
+const fit = (f) => DIMS.filter((d) => Math.abs(d.media - f(d.spec)) < 0.005).length;
+R.modelComparison = { dims: DIMS.length, floorModel: fit(model), float32Model: fit(modelF32), float32Misses: DIMS.filter((d) => Math.abs(d.media - modelF32(d.spec)) >= 0.005).slice(0, 10) };
+console.log('model comparison:', JSON.stringify({ dims: R.modelComparison.dims, floorModel: R.modelComparison.floorModel, float32Model: R.modelComparison.float32Model, misses: R.modelComparison.float32Misses.slice(0, 3) }));
 // ---- 5. repeatability and other options
 for (const [label, [w, h]] of [['A5', A5], ['A4', A4]]) {
   const seen = new Set(); for (let i = 0; i < 10; i++) seen.add(JSON.stringify(mediaWH(boxes(await pdf(css(`${w}mm ${h}mm`) + square, { preferCSSPageSize: true })))));

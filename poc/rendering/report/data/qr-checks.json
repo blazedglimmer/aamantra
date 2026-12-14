@@ -1,0 +1,602 @@
+{
+ "leanQr": "2.7.4",
+ "decoder": "zxing-wasm 3.1.9 (external test tool)",
+ "policy": {
+  "ecc": "Q",
+  "minSymbolMm": 20,
+  "quietZoneModules": 4
+ },
+ "models": [
+  {
+   "url": "https://share.example/i/f1-sample",
+   "version": 4,
+   "size": 33,
+   "totalMm": 24.849,
+   "symbolMm": 20,
+   "deterministic": true,
+   "ok": true
+  },
+  {
+   "url": "https://share.example/i/f2-sample",
+   "version": 4,
+   "size": 33,
+   "totalMm": 24.849,
+   "symbolMm": 20,
+   "deterministic": true,
+   "ok": true
+  },
+  {
+   "url": "https://share.example/i/f3-sample",
+   "version": 4,
+   "size": 33,
+   "totalMm": 24.849,
+   "symbolMm": 20,
+   "deterministic": true,
+   "ok": true
+  },
+  {
+   "url": "https://share.example/i/f3-sample?utm_source=print&utm_medium=card&v=2027-02-14",
+   "version": 7,
+   "size": 45,
+   "totalMm": 23.556,
+   "symbolMm": 20,
+   "deterministic": true,
+   "ok": true
+  }
+ ],
+ "print": [
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "url": "https://share.example/i/f1-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    20.02,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "url": "https://share.example/i/f1-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    19.98,
+    19.98
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "url": "https://share.example/i/f1-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    20.02,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "url": "https://share.example/i/f1-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 1,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    19.98,
+    19.98
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "url": "https://share.example/i/f2-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    20.02,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "url": "https://share.example/i/f2-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    19.98,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "url": "https://share.example/i/f2-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    20.02,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "url": "https://share.example/i/f2-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    19.98,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "url": "https://share.example/i/f3-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    20.02,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "url": "https://share.example/i/f3-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    19.98,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "url": "https://share.example/i/f3-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 3,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    20.02,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "url": "https://share.example/i/f3-sample",
+   "rasterImagesInPdf": 1,
+   "expectedRaster": 1,
+   "decodes": {
+    "72": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "100": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "150": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "300": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    },
+    "600": {
+     "ok": true,
+     "page": 2,
+     "ecLevel": "Q",
+     "version": "4"
+    }
+   },
+   "symbolMm": [
+    19.98,
+    20.02
+   ],
+   "quietZoneDarkPixels": 0,
+   "ok": true
+  }
+ ],
+ "ok": true
+}

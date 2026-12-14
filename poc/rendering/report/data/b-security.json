@@ -1,0 +1,900 @@
+{
+ "equivalence": {
+  "cases": 144,
+  "mismatches": [],
+  "reactPreloadLinks": 96,
+  "byteIdentical": 48
+ },
+ "hostile": {
+  "payloads": 26,
+  "cases": 78,
+  "failures": []
+ },
+ "urls": {
+  "refused": [
+   {
+    "url": "javascript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "JaVaScRiPt:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "java\tscript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "java\nscript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": " javascript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "\u0001javascript:alert(1)",
+    "reason": "URL refused (scheme javascript:)"
+   },
+   {
+    "url": "vbscript:msgbox(1)",
+    "reason": "URL refused (scheme vbscript:)"
+   },
+   {
+    "url": "data:text/html,<script>alert(1)</script>",
+    "reason": "URL refused (scheme data:)"
+   },
+   {
+    "url": "data:image/svg+xml,<svg onload=alert(1)>",
+    "reason": "URL refused (scheme data:)"
+   },
+   {
+    "url": "//evil.example/x.png",
+    "reason": "URL refused (unparseable): \"//evil.example/x.png\""
+   },
+   {
+    "url": "/\\evil.example/x.png",
+    "reason": "URL refused (unparseable): \"/\\\\evil.example/x.png\""
+   },
+   {
+    "url": "\\\\evil.example\\x.png",
+    "reason": "URL refused (unparseable): \"\\\\\\\\evil.example\\\\x.png\""
+   },
+   {
+    "url": "https://evil.example/x.png",
+    "reason": "URL refused (origin https://evil.example not allowed)"
+   },
+   {
+    "url": "https://media.example.test.evil.example/x.png",
+    "reason": "URL refused (origin https://media.example.test.evil.example not allowed)"
+   },
+   {
+    "url": "https://media.example.test@evil.example/x.png",
+    "reason": "URL refused (origin https://evil.example not allowed)"
+   },
+   {
+    "url": "http://media.example.test:8080/x.png",
+    "reason": "URL refused (origin http://media.example.test:8080 not allowed)"
+   },
+   {
+    "url": "blob:https://media.example.test/uuid",
+    "reason": "URL refused (scheme blob:)"
+   },
+   {
+    "url": "file:///etc/passwd",
+    "reason": "URL refused (scheme file:)"
+   },
+   {
+    "url": "x",
+    "reason": "URL refused (unparseable): \"x\""
+   },
+   {
+    "url": "",
+    "reason": "URL refused (unparseable): \"\""
+   },
+   {
+    "url": "/\u0000/x",
+    "reason": "URL refused (unparseable): \"/\\u0000/x\""
+   },
+   {
+    "url": "https:/\\/evil.example",
+    "reason": "URL refused (origin https://evil.example not allowed)"
+   }
+  ],
+  "wronglyAccepted": [],
+  "accepted": [
+   "/media/asset-couple-01-960.png",
+   "/media/a%20b.png?v=1#x",
+   "https://media.example.test/asset-couple-01-960.png"
+  ],
+  "wronglyRefused": [],
+  "viaComposition": [
+   {
+    "url": "javascript:alert(1)",
+    "optionB": "refused: URL refused (scheme javascript:)",
+    "reactEmits": "javascript:throw new Error(&#x27;React has blocked a javascript: URL as a security precaution.&#x27;)"
+   },
+   {
+    "url": "//evil.example/x.png",
+    "optionB": "refused: URL refused (unparseable): \"//evil.example/x.png\"",
+    "reactEmits": "//evil.example/x.png"
+   }
+  ]
+ },
+ "policy": [
+  {
+   "name": "onclick attribute",
+   "ok": true,
+   "note": "event-handler attribute refused: onclick"
+  },
+  {
+   "name": "onClick (camel) attribute",
+   "ok": true,
+   "note": "attribute name refused: \"onClick\""
+  },
+  {
+   "name": "style attribute",
+   "ok": true,
+   "note": "style attribute refused (M2)"
+  },
+  {
+   "name": "<script> element",
+   "ok": true,
+   "note": "tag refused: script"
+  },
+  {
+   "name": "<style> element",
+   "ok": true,
+   "note": "tag refused: style"
+  },
+  {
+   "name": "attribute-name injection",
+   "ok": true,
+   "note": "attribute name refused: \"a\\\" onmouseover=\\\"x\""
+  },
+  {
+   "name": "tag-name injection",
+   "ok": true,
+   "note": "tag refused: p onmouseover=x"
+  },
+  {
+   "name": "object child",
+   "ok": true,
+   "note": "child refused: [object Object]"
+  },
+  {
+   "name": "object attribute value",
+   "ok": true,
+   "note": "attribute value refused for title"
+  },
+  {
+   "name": "void element with children",
+   "ok": true,
+   "note": "void element <img> cannot have children"
+  },
+  {
+   "name": "viewBox look-alike with injection",
+   "ok": true,
+   "note": "attribute name refused: \"viewBox\\\" onload=\\\"x\""
+  },
+  {
+   "name": "<script> inside svg",
+   "ok": true,
+   "note": "tag refused: script"
+  }
+ ],
+ "forgery": [
+  {
+   "name": "Object.create(prototype)",
+   "trusted": false,
+   "output": "refused: child refused: [object Object]",
+   "ok": true
+  },
+  {
+   "name": "JSON look-alike",
+   "trusted": false,
+   "output": "refused: child refused: [object Object]",
+   "ok": true
+  },
+  {
+   "name": "constructor call",
+   "trusted": false,
+   "output": "<div>throws: SafeHtml can only be created by h()</div>",
+   "ok": true
+  },
+  {
+   "name": "Fragment of genuine value",
+   "ok": true
+  }
+ ],
+ "hostileQr": [
+  {
+   "surface": "a5",
+   "payload": "<script>alert(1)</script>",
+   "bad": 0,
+   "label": "<script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "\"><img src=x onerror=alert(1)>",
+   "bad": 0,
+   "label": "\"><img src=x onerror=alert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "' onmouseover='alert(1)' x='",
+   "bad": 0,
+   "label": "' onmouseover='alert(1)' x='",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "</p><style>*{display:none}</style><p>",
+   "bad": 0,
+   "label": "</p><style>*{display:none}</style><p>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<!-- comment -->",
+   "bad": 0,
+   "label": "<!-- comment -->",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "--><script>alert(1)</script>",
+   "bad": 0,
+   "label": "--><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<![CDATA[x]]>",
+   "bad": 0,
+   "label": "<![CDATA[x]]>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "&lt;script&gt;",
+   "bad": 0,
+   "label": "&lt;script&gt;",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "&amp;&#x27;&quot;",
+   "bad": 0,
+   "label": "&amp;&#x27;&quot;",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<svg onload=alert(1)>",
+   "bad": 0,
+   "label": "<svg onload=alert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<iframe src=javascript:alert(1)>",
+   "bad": 0,
+   "label": "<iframe src=javascript:alert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<a href=\"javascript:alert(1)\">x</a>",
+   "bad": 0,
+   "label": "<a href=\"javascript:alert(1)\">x</a>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "</article></body></html><script>alert(1)</script>",
+   "bad": 0,
+   "label": "</article></body></html><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\">",
+   "bad": 0,
+   "label": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\">",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<img src=x onerror=&#97;lert(1)>",
+   "bad": 0,
+   "label": "<img src=x onerror=&#97;lert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "`${alert(1)}`",
+   "bad": 0,
+   "label": "`${alert(1)}`",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "{{constructor.constructor(\"alert(1)\")()}}",
+   "bad": 0,
+   "label": "{{constructor.constructor(\"alert(1)\")()}}",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "श्री <b>गणेशाय</b> नमः \"&\" '",
+   "bad": 0,
+   "label": "श्री <b>गणेशाय</b> नमः \"&\" '",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "A\u0000B",
+   "bad": 0,
+   "label": "A�B",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "‮evil‬",
+   "bad": 0,
+   "label": "‮evil‬",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "zero​width‍",
+   "bad": 0,
+   "label": "zero​width‍",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "\ud800 lone surrogate",
+   "bad": 0,
+   "label": "\ud800 lone surrogate",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "line\nbreak\rcr\ttab",
+   "bad": 0,
+   "label": "line\nbreak\ncr\ttab",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<textarea></textarea><script>alert(1)</script>",
+   "bad": 0,
+   "label": "<textarea></textarea><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<title></title><script>alert(1)</script>",
+   "bad": 0,
+   "label": "<title></title><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a5",
+   "payload": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+   "bad": 0,
+   "label": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<script>alert(1)</script>",
+   "bad": 0,
+   "label": "<script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "\"><img src=x onerror=alert(1)>",
+   "bad": 0,
+   "label": "\"><img src=x onerror=alert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "' onmouseover='alert(1)' x='",
+   "bad": 0,
+   "label": "' onmouseover='alert(1)' x='",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "</p><style>*{display:none}</style><p>",
+   "bad": 0,
+   "label": "</p><style>*{display:none}</style><p>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<!-- comment -->",
+   "bad": 0,
+   "label": "<!-- comment -->",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "--><script>alert(1)</script>",
+   "bad": 0,
+   "label": "--><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<![CDATA[x]]>",
+   "bad": 0,
+   "label": "<![CDATA[x]]>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "&lt;script&gt;",
+   "bad": 0,
+   "label": "&lt;script&gt;",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "&amp;&#x27;&quot;",
+   "bad": 0,
+   "label": "&amp;&#x27;&quot;",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<svg onload=alert(1)>",
+   "bad": 0,
+   "label": "<svg onload=alert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<iframe src=javascript:alert(1)>",
+   "bad": 0,
+   "label": "<iframe src=javascript:alert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<a href=\"javascript:alert(1)\">x</a>",
+   "bad": 0,
+   "label": "<a href=\"javascript:alert(1)\">x</a>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "</article></body></html><script>alert(1)</script>",
+   "bad": 0,
+   "label": "</article></body></html><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\">",
+   "bad": 0,
+   "label": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\">",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<img src=x onerror=&#97;lert(1)>",
+   "bad": 0,
+   "label": "<img src=x onerror=&#97;lert(1)>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "`${alert(1)}`",
+   "bad": 0,
+   "label": "`${alert(1)}`",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "{{constructor.constructor(\"alert(1)\")()}}",
+   "bad": 0,
+   "label": "{{constructor.constructor(\"alert(1)\")()}}",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "श्री <b>गणेशाय</b> नमः \"&\" '",
+   "bad": 0,
+   "label": "श्री <b>गणेशाय</b> नमः \"&\" '",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "A\u0000B",
+   "bad": 0,
+   "label": "A�B",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "‮evil‬",
+   "bad": 0,
+   "label": "‮evil‬",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "zero​width‍",
+   "bad": 0,
+   "label": "zero​width‍",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "\ud800 lone surrogate",
+   "bad": 0,
+   "label": "\ud800 lone surrogate",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "line\nbreak\rcr\ttab",
+   "bad": 0,
+   "label": "line\nbreak\ncr\ttab",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<textarea></textarea><script>alert(1)</script>",
+   "bad": 0,
+   "label": "<textarea></textarea><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<title></title><script>alert(1)</script>",
+   "bad": 0,
+   "label": "<title></title><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "surface": "a4",
+   "payload": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+   "bad": 0,
+   "label": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+   "ok": true
+  }
+ ],
+ "hostileHead": [
+  {
+   "payload": "<script>alert(1)</script>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<script>alert(1)</script> · <script>alert(1)</script> & <script>alert(1)</script> · Sample",
+   "desc": "<script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "payload": "\"><img src=x onerror=alert(1)>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "\"><img src=x onerror=alert(1)> · \"><img src=x onerror=alert(1)> & \"><img src=x onerror=alert(1)> · Sample",
+   "desc": "\"><img src=x onerror=alert(1)>",
+   "ok": true
+  },
+  {
+   "payload": "' onmouseover='alert(1)' x='",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "' onmouseover='alert(1)' x=' · ' onmouseover='alert(1)' x=' & ' onmouseover='alert(1)' x=' · Sample",
+   "desc": "' onmouseover='alert(1)' x='",
+   "ok": true
+  },
+  {
+   "payload": "</p><style>*{display:none}</style><p>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "</p><style>*{display:none}</style><p> · </p><style>*{display:none}</style><p> & </p><style>*{display:none}</style><p> · Sample",
+   "desc": "</p><style>*{display:none}</style><p>",
+   "ok": true
+  },
+  {
+   "payload": "<!-- comment -->",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<!-- comment --> · <!-- comment --> & <!-- comment --> · Sample",
+   "desc": "<!-- comment -->",
+   "ok": true
+  },
+  {
+   "payload": "--><script>alert(1)</script>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "--><script>alert(1)</script> · --><script>alert(1)</script> & --><script>alert(1)</script> · Sample",
+   "desc": "--><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "payload": "<![CDATA[x]]>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<![CDATA[x]]> · <![CDATA[x]]> & <![CDATA[x]]> · Sample",
+   "desc": "<![CDATA[x]]>",
+   "ok": true
+  },
+  {
+   "payload": "&lt;script&gt;",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "&lt;script&gt; · &lt;script&gt; & &lt;script&gt; · Sample",
+   "desc": "&lt;script&gt;",
+   "ok": true
+  },
+  {
+   "payload": "&amp;&#x27;&quot;",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "&amp;&#x27;&quot; · &amp;&#x27;&quot; & &amp;&#x27;&quot; · Sample",
+   "desc": "&amp;&#x27;&quot;",
+   "ok": true
+  },
+  {
+   "payload": "<svg onload=alert(1)>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<svg onload=alert(1)> · <svg onload=alert(1)> & <svg onload=alert(1)> · Sample",
+   "desc": "<svg onload=alert(1)>",
+   "ok": true
+  },
+  {
+   "payload": "<iframe src=javascript:alert(1)>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<iframe src=javascript:alert(1)> · <iframe src=javascript:alert(1)> & <iframe src=javascript:alert(1)> · Sample",
+   "desc": "<iframe src=javascript:alert(1)>",
+   "ok": true
+  },
+  {
+   "payload": "<a href=\"javascript:alert(1)\">x</a>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<a href=\"javascript:alert(1)\">x</a> · <a href=\"javascript:alert(1)\">x</a> & <a href=\"javascript:alert(1)\">x</a> · Sample",
+   "desc": "<a href=\"javascript:alert(1)\">x</a>",
+   "ok": true
+  },
+  {
+   "payload": "</article></body></html><script>alert(1)</script>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "</article></body></html><script>alert(1)</script> · </article></body></html><script>alert(1)</script> & </article></body></html><script>alert(1)</script> · Sample",
+   "desc": "</article></body></html><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "payload": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\">",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\"> · <math><mi xlink:href=\"data:x,<script>alert(1)</script>\"> & <math><mi xlink:href=\"data:x,<script>alert(1)</script>\"> · Sample",
+   "desc": "<math><mi xlink:href=\"data:x,<script>alert(1)</script>\">",
+   "ok": true
+  },
+  {
+   "payload": "<img src=x onerror=&#97;lert(1)>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<img src=x onerror=&#97;lert(1)> · <img src=x onerror=&#97;lert(1)> & <img src=x onerror=&#97;lert(1)> · Sample",
+   "desc": "<img src=x onerror=&#97;lert(1)>",
+   "ok": true
+  },
+  {
+   "payload": "`${alert(1)}`",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "`${alert(1)}` · `${alert(1)}` & `${alert(1)}` · Sample",
+   "desc": "`${alert(1)}`",
+   "ok": true
+  },
+  {
+   "payload": "{{constructor.constructor(\"alert(1)\")()}}",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "{{constructor.constructor(\"alert(1)\")()}} · {{constructor.constructor(\"alert(1)\")()}} & {{constructor.constructor(\"alert(1)\")()}} · Sample",
+   "desc": "{{constructor.constructor(\"alert(1)\")()}}",
+   "ok": true
+  },
+  {
+   "payload": "श्री <b>गणेशाय</b> नमः \"&\" '",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "श्री <b>गणेशाय</b> नमः \"&\" ' · श्री <b>गणेशाय</b> नमः \"&\" ' & श्री <b>गणेशाय</b> नमः \"&\" ' · Sample",
+   "desc": "श्री <b>गणेशाय</b> नमः \"&\" '",
+   "ok": true
+  },
+  {
+   "payload": "A\u0000B",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "A�B · A�B & A�B · Sample",
+   "desc": "A�B",
+   "ok": true
+  },
+  {
+   "payload": "‮evil‬",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "‮evil‬ · ‮evil‬ & ‮evil‬ · Sample",
+   "desc": "‮evil‬",
+   "ok": true
+  },
+  {
+   "payload": "zero​width‍",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "zero​width‍ · zero​width‍ & zero​width‍ · Sample",
+   "desc": "zero​width‍",
+   "ok": true
+  },
+  {
+   "payload": "\ud800 lone surrogate",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "\ud800 lone surrogate · \ud800 lone surrogate & \ud800 lone surrogate · Sample",
+   "desc": "\ud800 lone surrogate",
+   "ok": true
+  },
+  {
+   "payload": "line\nbreak\rcr\ttab",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "line break cr tab · line break cr tab & line break cr tab · Sample",
+   "desc": "line\nbreak\ncr\ttab",
+   "ok": true
+  },
+  {
+   "payload": "<textarea></textarea><script>alert(1)</script>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<textarea></textarea><script>alert(1)</script> · <textarea></textarea><script>alert(1)</script> & <textarea></textarea><script>alert(1)</script> · Sample",
+   "desc": "<textarea></textarea><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "payload": "<title></title><script>alert(1)</script>",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<title></title><script>alert(1)</script> · <title></title><script>alert(1)</script> & <title></title><script>alert(1)</script> · Sample",
+   "desc": "<title></title><script>alert(1)</script>",
+   "ok": true
+  },
+  {
+   "payload": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+   "scripts": 1,
+   "moduleScriptOk": true,
+   "inline": 0,
+   "styles": 0,
+   "on": 0,
+   "headEls": 15,
+   "title": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\"> · <noscript><p title=\"</noscript><img src=x onerror=alert(1)>\"> & <noscript><p title=\"</noscript><img src=x onerror=alert(1)>\"> · Sample",
+   "desc": "<noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">",
+   "ok": true
+  }
+ ],
+ "summary": {
+  "equivalence": "144/144 parsed-DOM identical to React (48 also byte-identical; React added 96 <link rel=preload as=image> elements, option B adds none)",
+  "hostile": "78/78 hostile cases safe and identical to React (26 payloads × 3 surfaces)",
+  "urls": "22/22 hostile URLs refused; 3/3 valid URLs accepted",
+  "policy": "12/12 policy violations refused",
+  "forgery": "4/4 forgery attempts harmless",
+  "hostileQr": "52/52 hostile share URLs escaped in the QR label (A5, A4)",
+  "hostileHead": "26/26 hostile strings safe in the web-shell head"
+ },
+ "ok": true
+}

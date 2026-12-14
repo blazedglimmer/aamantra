@@ -65,7 +65,12 @@ for (const fx of Object.values(FIXTURES)) for (const l of fx.locales) for (const
   for (const [tool, txt] of [['pdftotext', sh(PDFTOTEXT, ['-enc', 'UTF-8', file, '-'])], ['pdf.js', await pdfjsText(file)]]) {
     const sq = squash(txt); const exact = src.filter((x) => sq.includes(squash(x))).length;
     const all = squash(src.join('')); const cer = lev(all, sq.slice(0, all.length * 1.3)) / all.length;
-    results.X1.push({ fx: fx.id, l, s, tool, exactRate: +(exact / src.length).toFixed(3), cer: +cer.toFixed(4) });
+    // X1 (PO decision 14 Dec 2026): pdftotext is the primary, ActualText-aware tool, with a PoC fixture target of
+    // exact-match rate 1.000 and CER 0. pdf.js is recorded separately as viewer compatibility: it ignores
+    // /ActualText, which is not a defect in the generated PDF.
+    const role = tool === 'pdftotext' ? 'primary' : 'viewer-compatibility';
+    const er = +(exact / src.length).toFixed(3), c = +cer.toFixed(4);
+    results.X1.push({ fx: fx.id, l, s, tool, role, exactRate: er, cer: c, ...(role === 'primary' ? { targetMet: er === 1 && c === 0 } : {}) });
   }
 }
 // P4: deterministic page breaks — 10 runs per fixture (Marathi A5 and A4): same page count and per-page text.
@@ -85,4 +90,6 @@ console.log('P1 cmap uncovered:', results.P1cmap.filter((r) => r.uncovered.lengt
 console.log('P3 box ok:', results.P3.filter((r) => r.boxOk).length + '/' + results.P3.length, 'safe-zone clean:', results.P3.filter((r) => !r.safeZoneInkPixels).length + '/' + results.P3.length, 'boxes:', [...new Set(results.P3.map((r) => r.s + '=' + r.box.join('x')))].join(' '));
 console.log('P4 deterministic:', okc(results.P4));
 const agg = {}; for (const r of results.X1) { const k = `${r.l} ${r.tool}`; (agg[k] ??= []).push(r); }
-for (const [k, v] of Object.entries(agg)) console.log('X1', k.padEnd(14), 'exact', (v.reduce((a, r) => a + r.exactRate, 0) / v.length).toFixed(3), 'CER', (v.reduce((a, r) => a + r.cer, 0) / v.length).toFixed(4));
+const prim = results.X1.filter((r) => r.role === 'primary');
+console.log('X1 primary target (pdftotext: exact 1.000, CER 0):', `${prim.filter((r) => r.targetMet).length}/${prim.length}`, JSON.stringify(prim.filter((r) => !r.targetMet).map((r) => `${r.fx}-${r.l}-${r.s}:${r.exactRate}/${r.cer}`)));
+for (const [k, v] of Object.entries(agg)) console.log('X1', k.padEnd(14), k.endsWith('pdf.js') ? '(viewer compatibility)' : '(primary)', 'exact', (v.reduce((a, r) => a + r.exactRate, 0) / v.length).toFixed(3), 'CER', (v.reduce((a, r) => a + r.cer, 0) / v.length).toFixed(4));

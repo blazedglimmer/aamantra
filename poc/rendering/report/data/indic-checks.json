@@ -1,0 +1,2307 @@
+{
+ "candidates": [
+  "tiro-mr",
+  "tiro-hi",
+  "noto-serif-deva-var",
+  "noto-serif-deva-static",
+  "noto-sans-deva-var",
+  "noto-sans-deva-static",
+  "mukta",
+  "hind",
+  "noto-serif-gu-var",
+  "noto-serif-gu-static",
+  "noto-sans-gu-var",
+  "noto-sans-gu-static",
+  "rasa-var",
+  "rasa-static",
+  "noto-serif-latin-var",
+  "noto-serif-latin-static",
+  "noto-sans-latin-var",
+  "noto-sans-latin-static"
+ ],
+ "hindVadodaraCandidate": false,
+ "lang": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 13,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 17,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 13,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 17,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 13,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 17,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 13,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 12,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 17,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "en",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "mr",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "hi",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "web",
+   "shell": "print",
+   "textNodes": 34,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "shell": "print",
+   "textNodes": 33,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "story",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "portrait",
+   "shell": "print",
+   "textNodes": 11,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "og",
+   "shell": "print",
+   "textNodes": 4,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "web",
+   "shell": "web",
+   "textNodes": 38,
+   "htmlLang": "gu",
+   "violations": [],
+   "ok": true
+  }
+ ],
+ "fonts": [
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 378
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 354
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 355
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 232
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 232
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "en",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 34
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 48
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 325
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 306
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 306
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 214
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 214
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "mr",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 37
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 48
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 306
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 286
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 286
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 204
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 204
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "hi",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 35
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 41
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 298
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 279
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 279
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 211
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 211
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F1",
+   "l": "gu",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 27
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 42
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 84
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 1123
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 84
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 1099
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 84
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 1100
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 232
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 232
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "en",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 34
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 48
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 60
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 883
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 60
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 864
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 60
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 864
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 214
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 214
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "mr",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 37
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 48
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 61
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 912
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 61
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 892
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 61
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 892
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 204
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 204
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "hi",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 35
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 41
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 48
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 930
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 48
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 911
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 48
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 911
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 211
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 211
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F2",
+   "l": "gu",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 27
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 42
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 817
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 793
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 794
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 232
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 58
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 232
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "en",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Noto Serif",
+     "custom": true,
+     "glyphs": 34
+    },
+    {
+     "family": "Noto Sans",
+     "custom": true,
+     "glyphs": 48
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 820
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 801
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 801
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 214
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 52
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 214
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "mr",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Marathi",
+     "custom": true,
+     "glyphs": 37
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 48
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 719
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 699
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 699
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 204
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 50
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 204
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "hi",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Tiro Devanagari Hindi",
+     "custom": true,
+     "glyphs": 35
+    },
+    {
+     "family": "Mukta",
+     "custom": true,
+     "glyphs": 41
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "web",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 751
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a5",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 732
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "a4",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 732
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "story",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 211
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "portrait",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 42
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 211
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "fx": "F3",
+   "l": "gu",
+   "s": "og",
+   "fonts": [
+    {
+     "family": "Noto Serif Gujarati",
+     "custom": true,
+     "glyphs": 27
+    },
+    {
+     "family": "Noto Sans Gujarati",
+     "custom": true,
+     "glyphs": 42
+    }
+   ],
+   "foreign": [],
+   "ok": true
+  }
+ ],
+ "coverage": [
+  {
+   "l": "en",
+   "stack": [
+    "noto-serif-latin-static",
+    "noto-sans-latin-static",
+    "noto-sans-latin-bold"
+   ],
+   "strings": 25,
+   "codePoints": 86,
+   "uncovered": [],
+   "ok": true
+  },
+  {
+   "l": "mr",
+   "stack": [
+    "tiro-mr",
+    "mukta",
+    "mukta-bold",
+    "noto-serif-latin-static",
+    "noto-sans-latin-static",
+    "noto-sans-latin-bold"
+   ],
+   "strings": 101,
+   "codePoints": 120,
+   "uncovered": [],
+   "ok": true
+  },
+  {
+   "l": "hi",
+   "stack": [
+    "tiro-hi",
+    "mukta",
+    "mukta-bold",
+    "noto-serif-latin-static",
+    "noto-sans-latin-static",
+    "noto-sans-latin-bold"
+   ],
+   "strings": 53,
+   "codePoints": 119,
+   "uncovered": [],
+   "ok": true
+  },
+  {
+   "l": "gu",
+   "stack": [
+    "noto-serif-gu-static",
+    "noto-sans-gu-static",
+    "noto-sans-gu-bold",
+    "noto-serif-latin-static",
+    "noto-sans-latin-static",
+    "noto-sans-latin-bold"
+   ],
+   "strings": 49,
+   "codePoints": 117,
+   "uncovered": [],
+   "ok": true
+  }
+ ],
+ "negativeControls": {
+  "langStrippedDetected": true,
+  "langViolations": 13,
+  "systemFallbackDetected": true,
+  "fallbackFonts": [
+   {
+    "family": "Nirmala UI",
+    "custom": false,
+    "glyphs": 1
+   }
+  ]
+ },
+ "ok": true
+}

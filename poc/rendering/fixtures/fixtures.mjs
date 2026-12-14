@@ -56,4 +56,7 @@ const F3 = { ...base, id: 'F3', slug: 'f3-sample', family: [],
     ev(L('Reception', 'स्वागत समारंभ', 'प्रीतिभोज', 'સ્વાગત સમારંભ'), day('Sun 14', 'रविवार, दि. १४ फेब्रुवारी २०२७', 'रविवार, १४ फ़रवरी २०२७', 'રવિવાર, ૧૪ ફેબ્રુઆરી ૨૦૨૭'), L('7:30 pm onwards', 'संध्याकाळी ७:३० पासून', 'शाम ७:३० बजे से', 'સાંજે ૭:૩૦ થી'), L('Shri Mangal Karyalay, Pune', 'श्री मंगल कार्यालय, पुणे', 'श्री मंगल कार्यालय, पुणे', 'શ્રી મંગલ કાર્યાલય, પુણે')),
   ] };
 
+// Synthetic share URLs on the reserved .example domain: the canonical share URL is not decided (ADR-014).
+for (const fx of [F1, F2, F3]) fx.shareUrl = `https://share.example/i/${fx.slug}`;
+
 export const FIXTURES = { F1, F2, F3 };

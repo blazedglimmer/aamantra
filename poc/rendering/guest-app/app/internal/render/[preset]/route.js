@@ -40,7 +40,7 @@ export async function GET(req, { params }) {
     await page.setViewport({ width: preset.width, height: preset.height, deviceScaleFactor: preset.dpr ?? 1 });
     await page.setRequestInterception(true);
     page.on('request', async (q) => { const url = q.url(); if (url.startsWith('data:')) return q.continue(); if (url.startsWith(INTERNAL_ASSET_ORIGIN + '/')) { const a = await getAsset(url.slice(INTERNAL_ASSET_ORIGIN.length + 1)); return a ? q.respond({ status: 200, contentType: a.contentType, body: a.body }) : q.respond({ status: 404, body: '' }); } blocked.push(url); return q.abort('blockedbyclient'); });
-    await page.setContent(await printShell({ idoc: fx, locale, surface: name }), { waitUntil: 'load', timeout: 15000 });
+    await page.setContent(printShell({ idoc: fx, locale, surface: name }), { waitUntil: 'load', timeout: 15000 });
     await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode().catch(() => {}))); });
     const body = preset.kind === 'pdf' ? await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true }) : await page.screenshot({ type: preset.kind, quality: preset.quality });
     renders++;

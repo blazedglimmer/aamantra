@@ -16,7 +16,8 @@ export const FONTS = [
   f('noto-serif-gu-static', 'static/NotoSerifGujarati-Regular.ttf', ['gu']),
   f('noto-sans-gu-var', 'NotoSansGujarati[wdth,wght].ttf', ['gu']),
   f('noto-sans-gu-static', 'static/NotoSansGujarati-Regular.ttf', ['gu']),
-  f('hind-vadodara', 'HindVadodara-Regular.ttf', ['gu']),
+  // Hind Vadodara removed (PO decision 14 Dec 2026): it has no Gujarati digits (U+0AE6–0AEF), so
+  // Chromium filled them from an operating-system font. Gujarati uses the Noto faces.
   f('rasa-var', 'Rasa[wght].ttf', ['gu']),
   f('rasa-static', 'static/Rasa-Regular.ttf', ['gu']),
   f('noto-serif-latin-var', 'NotoSerif[wdth,wght].ttf', ['en']),

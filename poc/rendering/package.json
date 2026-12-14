@@ -1,7 +1,7 @@
 {
   "name": "aamantra-rendering-poc",
   "private": true,
-  "description": "Rendering PoC for Gate 1. Isolated: never merged to main. Synthetic data only.",
+  "description": "Rendering PoC for Gate 1 (under poc/rendering on main; separate from the application). Synthetic data only.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -14,6 +14,7 @@
     "@react-pdf/renderer": "4.9.2",
     "@sparticuz/chromium": "158.0.1",
     "harfbuzzjs": "1.6.4",
+    "lean-qr": "2.7.4",
     "pdfjs-dist": "6.5.438",
     "pixelmatch": "8.0.0",
     "playwright": "1.66.0",

@@ -1,6 +1,8 @@
 # Rendering PoC: Gate 1 interim report
 
-> Aamantra by Quenori · Rendering proof of concept · Branch `poc/rendering` (isolated, never merged to `main`) · Interim report, 14 Dec 2026, **revision 2: Gate 1 blocker investigation**
+> Aamantra by Quenori · Rendering proof of concept · Interim report, 14 Dec 2026, **revisions 1–2** (historical record)
+>
+> **Status note (revision 3, 14 Dec 2026):** this report is kept unchanged as the record of revisions 1 and 2. It was written on the former `poc/rendering` branch, which no longer exists as a working branch. **The active branch is `main`**, where the PoC now lives under `poc/rendering/` (single-branch policy, PO decision 14 Dec 2026). The PO decided the revision-2 items on 14 Dec 2026. Option B is adopted and the tests are re-run: see **[GATE-1-REVISION-3-REPORT.md](GATE-1-REVISION-3-REPORT.md)**. Revision-1 data files moved to `data/rev1/`; the links below point there. **One correction:** the P3 page-box model count below ("323 of 323") was not reproducible. The committed sweep now shows **340/340**, and the conclusion is unchanged (revision 3 report, §5).
 > Criteria: [INVITATION-RENDERING-ENGINE §6, §6.1](../../../docs/planning/INVITATION-RENDERING-ENGINE.md) and [SYSTEM-ARCHITECTURE §6.3](../../../docs/planning/SYSTEM-ARCHITECTURE.md) on `main`. Nothing is waived (condition 3). No acceptance criterion was changed in this revision.
 
 ## 1. Where things stand
@@ -36,26 +38,26 @@ Status key:
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| **V1** shaping vs HarfBuzz | **PASS (local).** 1,443 of 1,443 covered string × font pairs match. Three pairs were not testable because **Hind Vadodara has no Gujarati digits** (U+0AE6–0AEF) | `data/v1-results.json`; method §3 |
-| **V2** glyph-sequence triage | Reference glyph IDs are recorded for every pair. Revision 2 adds glyph-level comparisons for fontkit (react-pdf's shaper) against HarfBuzz (§8.4). Triage only, never a gate | `data/v1-results.json`; `data/gate1-blockers/indic-shaping-diagnosis.json` |
-| **V3** negative controls detected | **PASS.** Both are detected on Marathi: Satori on 21 of 95 strings, react-pdf on 31 of 95. **Cause (revision 2):** neither engine passes the Marathi language to its shaper, so both draw Hindi letterforms. Satori also misplaces marks on 3 Marathi and 2 Hindi strings (§8.4). **D2 stands.** Its rationale should say "does not apply Marathi letterforms, and misplaces some marks", not "fails Indic" | `data/v3-results.json`; §8.4 |
+| **V1** shaping vs HarfBuzz | **PASS (local).** 1,443 of 1,443 covered string × font pairs match. Three pairs were not testable because **Hind Vadodara has no Gujarati digits** (U+0AE6–0AEF) | `data/rev1/v1-results.json`; method §3 |
+| **V2** glyph-sequence triage | Reference glyph IDs are recorded for every pair. Revision 2 adds glyph-level comparisons for fontkit (react-pdf's shaper) against HarfBuzz (§8.4). Triage only, never a gate | `data/rev1/v1-results.json`; `data/gate1-blockers/indic-shaping-diagnosis.json` |
+| **V3** negative controls detected | **PASS.** Both are detected on Marathi: Satori on 21 of 95 strings, react-pdf on 31 of 95. **Cause (revision 2):** neither engine passes the Marathi language to its shaper, so both draw Hindi letterforms. Satori also misplaces marks on 3 Marathi and 2 Hindi strings (§8.4). **D2 stands.** Its rationale should say "does not apply Marathi letterforms, and misplaces some marks", not "fails Indic" | `data/rev1/v3-results.json`; §8.4 |
 | **V4** devices incl. 200% text | PENDING (human). Device models must be named first (§6.1) | — |
-| **P1** fonts embedded and subset, no Type 3, cmap coverage | **PASS (local).** 24 of 24 PDFs. Design rule: `font-synthesis: none` and real weights only. **Risk (revision 2):** a font that lacks a character makes Chromium use a system font (§8.4). This must never ship | `data/pdf-checks.json`; `data/gate1-blockers/gujarati-digit-fallback.json` |
+| **P1** fonts embedded and subset, no Type 3, cmap coverage | **PASS (local).** 24 of 24 PDFs. Design rule: `font-synthesis: none` and real weights only. **Risk (revision 2):** a font that lacks a character makes Chromium use a system font (§8.4). This must never ship | `data/rev1/pdf-checks.json`; `data/gate1-blockers/gujarati-digit-fallback.json` |
 | **P2** text selectable in 4 viewers | PENDING (human) | — |
 | **P3** page boxes ±0.1 pt; 6 mm safe zone | **FAIL (box) / PASS (safe zone).** A5 comes out as 420.00 × 594.96 pt (spec 419.53 × 595.28); A4 as 594.96 × 841.92 (spec 595.28 × 841.89). **Diagnosed in §8.2:** it is deterministic, independent of options, and no input can reach ±0.1 pt for A5. Physical validation is outstanding | `data/gate1-blockers/p3-page-box-sweep.json` |
-| **P4** deterministic page breaks | **PASS (local).** 3 fixtures × A5/A4 × 10 runs: 1 layout each | `data/pdf-checks.json` |
-| **X1** extraction (reported only) | `pdftotext`: exact-match rate 1.000 and CER 0 for every script. pdf.js: exact-match rate 0.08–0.13 and CER 0.23–0.26 for Indic. **Cause:** pdf.js 6.5.438 ignores `/ActualText` (§8.5). The PDF is correct | `data/pdf-checks.json`; `data/gate1-blockers/pdf-extraction-diagnosis.json` |
+| **P4** deterministic page breaks | **PASS (local).** 3 fixtures × A5/A4 × 10 runs: 1 layout each | `data/rev1/pdf-checks.json` |
+| **X1** extraction (reported only) | `pdftotext`: exact-match rate 1.000 and CER 0 for every script. pdf.js: exact-match rate 0.08–0.13 and CER 0.23–0.26 for Indic. **Cause:** pdf.js 6.5.438 ignores `/ActualText` (§8.5). The PDF is correct | `data/rev1/pdf-checks.json`; `data/gate1-blockers/pdf-extraction-diagnosis.json` |
 | **X2** copy/paste in 4 viewers | PENDING (human) | — |
 | **N1/N2** native review | PENDING (human). The corpus, fixtures and renders are ready to send | `corpus/corpus.json`, `out/renders/` |
 | **R** physical print | PENDING (human). **Blocked until you approve a QR library** (§8.3). Print-shop questions for P3 are in §8.2 | — |
-| **I1** PNG | **PASS (local).** 24 of 24 at exact dimensions, story ≤ 126 KB, tagged sRGB | `data/image-draft-checks.json` |
+| **I1** PNG | **PASS (local).** 24 of 24 at exact dimensions, story ≤ 126 KB, tagged sRGB | `data/rev1/image-draft-checks.json` |
 | **I2** OG and previews | File checks **PASS (local)**. Checks on real platforms are BLOCKED (cloud) and PENDING (human) | same |
 | **O1–O3** operations and cost | BLOCKED (cloud). The guarded load script is ready | — |
-| **D1–D4** draft path and isolation | **PASS (local)**, unchanged. If Option B is adopted, D1 must be re-run (§8.1) | `data/image-draft-checks.json` |
+| **D1–D4** draft path and isolation | **PASS (local)**, unchanged. If Option B is adopted, D1 must be re-run (§8.1) | `data/rev1/image-draft-checks.json` |
 | **M1** build, dev = prod | **FAIL as specified** (re-confirmed: `data/gate1-blockers/m1-direct-build-error.txt`). With **Option B:** the build succeeds, and dev and prod HTML are identical for 12 of 12 slugs. It is not adopted yet (decision 1) | `data/gate1-blockers/m1-option-b.json` |
 | **M2** no inline code; exact CSP | With **Option B:** **12 of 12** (0 inline scripts, 0 `on*`, 0 `<style>`, 0 `style=""`, exact CSP). Chromium reports **0 CSP violations**. Option A: **0 of 12**, with 14 inline scripts per page | same; `m1-option-a.json` |
 | **M3** caching | With **Option B:** requests 2–50 make **0 data reads and 0 composition renders** on 12 of 12 slugs. bom1 latency and new-instance behaviour are BLOCKED (cloud) | same |
-| **M4** print parity | Parts 1–3 **PASS (local)** with the React composition. **If Option B is adopted, parts 1–3 must be re-run**, because React adds image-preload `<link>` elements that B does not (§8.1). **The signed review by the designer and a Marathi reviewer is PENDING (human) and mandatory** | `data/m4-parity.json` |
+| **M4** print parity | Parts 1–3 **PASS (local)** with the React composition. **If Option B is adopted, parts 1–3 must be re-run**, because React adds image-preload `<link>` elements that B does not (§8.1). **The signed review by the designer and a Marathi reviewer is PENDING (human) and mandatory** | `data/rev1/m4-parity.json` |
 
 ## 3. Method notes (so the results can be checked)
 
@@ -77,7 +79,7 @@ Status key:
 
 **Host C** (container) was not set up. Docker or Podman needs WSL2, which isn't installed (admin rights and a reboot). The local pinned Chromium (Chrome for Testing) serves as the control. Container testing stays deferred, as approved.
 
-**Environment** (`data/env.json`):
+**Environment** (`data/rev1/env.json`):
 - Node 26.15.0; Chromium 160.0.8195.19 locally;
 - HarfBuzz CLI 15.2.0; Poppler 26.09.0; Next.js 16.5.1;
 - fonts from google/fonts commit `97b86ff`, each with a SHA-256 in `assets/fonts/fonts.lock.json`.

@@ -1,6 +1,6 @@
 {
  "M1": {
-  "build": "ok (variant from lib/render.mjs)",
+  "build": "ok (Option B: Aamantra HTML builder; no react-dom/server in the route graph)",
   "slugs": 12,
   "devProdDifferent": [],
   "ok": true
@@ -139,8 +139,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.6,
-   "p95ms": 2
+   "p50ms": 4.6,
+   "p95ms": 5.8
   },
   {
    "slug": "f1-en",
@@ -153,8 +153,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.5,
-   "p95ms": 4.1
+   "p50ms": 4.1,
+   "p95ms": 5.5
   },
   {
    "slug": "f1-hi",
@@ -167,8 +167,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.4,
-   "p95ms": 2
+   "p50ms": 3.4,
+   "p95ms": 4.4
   },
   {
    "slug": "f1-gu",
@@ -181,8 +181,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.3,
-   "p95ms": 1.7
+   "p50ms": 3.2,
+   "p95ms": 4
   },
   {
    "slug": "f2-mr",
@@ -195,8 +195,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.5,
-   "p95ms": 2
+   "p50ms": 4.2,
+   "p95ms": 5.5
   },
   {
    "slug": "f2-en",
@@ -209,8 +209,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.4,
-   "p95ms": 1.8
+   "p50ms": 3.5,
+   "p95ms": 5.3
   },
   {
    "slug": "f2-hi",
@@ -223,8 +223,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.4,
-   "p95ms": 1.9
+   "p50ms": 4.4,
+   "p95ms": 6.7
   },
   {
    "slug": "f2-gu",
@@ -237,8 +237,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.4,
-   "p95ms": 1.8
+   "p50ms": 3.9,
+   "p95ms": 5.5
   },
   {
    "slug": "f3-mr",
@@ -251,8 +251,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.6,
-   "p95ms": 2
+   "p50ms": 3.6,
+   "p95ms": 4.8
   },
   {
    "slug": "f3-en",
@@ -265,8 +265,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.6,
-   "p95ms": 4.1
+   "p50ms": 3.5,
+   "p95ms": 6.2
   },
   {
    "slug": "f3-hi",
@@ -279,8 +279,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.2,
-   "p95ms": 1.4
+   "p50ms": 3.4,
+   "p95ms": 4.7
   },
   {
    "slug": "f3-gu",
@@ -293,8 +293,8 @@
     "db": 0,
     "renders": 0
    },
-   "p50ms": 1.1,
-   "p95ms": 1.5
+   "p50ms": 3.7,
+   "p95ms": 4.5
   }
  ],
  "security": {
@@ -303,6 +303,109 @@
   "unknownSlug": 404,
   "robotsHeader": "noindex, nofollow",
   "assetRobots": "noindex, nofollow"
+ },
+ "M2browser": [
+  {
+   "slug": "f1-mr",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f1-en",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f1-hi",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f1-gu",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-mr",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-en",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-hi",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f2-gu",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-mr",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-en",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-hi",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  },
+  {
+   "slug": "f3-gu",
+   "cspViolations": 0,
+   "violationSamples": [],
+   "scriptRequests": 1,
+   "island": true,
+   "ok": true
+  }
+ ],
+ "M1determinism": {
+  "afterRestartIdentical": 12,
+  "of": 12,
+  "changed": []
  },
  "M3restart": {
   "db": 0,

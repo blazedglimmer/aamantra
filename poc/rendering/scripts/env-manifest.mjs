@@ -7,7 +7,7 @@ const b = await chromium.launch(); const chrome = b.version(); await b.close();
 const m = { recorded: new Date().toISOString(), os: `${os.type()} ${os.release()} ${os.arch()}`, node: process.version, chromiumLocal: chrome,
   chromiumHostA: `@sparticuz/chromium ${pkg('@sparticuz/chromium')} (not yet run)`, harfbuzzCli: execFileSync(HB_SHAPE, ['--version']).toString().split('\n')[0],
   poppler: 'pdftoppm 26.09.0 (oschwartz10612/poppler-windows v26.09.0-0)',
-  packages: Object.fromEntries(['puppeteer-core', '@sparticuz/chromium', 'harfbuzzjs', 'pdfjs-dist', 'pixelmatch', 'pngjs', 'satori', '@react-pdf/renderer', 'playwright', 'react', 'react-dom'].map((p) => [p, pkg(p)])),
+  packages: Object.fromEntries(['puppeteer-core', '@sparticuz/chromium', 'harfbuzzjs', 'pdfjs-dist', 'pixelmatch', 'pngjs', 'satori', '@react-pdf/renderer', 'playwright', 'react', 'react-dom', 'lean-qr'].map((p) => [p, pkg(p)])),
   next: JSON.parse(fs.readFileSync(new URL('../guest-app/node_modules/next/package.json', import.meta.url))).version,
   fonts: JSON.parse(fs.readFileSync(new URL('../assets/fonts/fonts.lock.json', import.meta.url))) };
 fs.writeFileSync(new URL('../report/data/env.json', import.meta.url), JSON.stringify(m, null, 1));

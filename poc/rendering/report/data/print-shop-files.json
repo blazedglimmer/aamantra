@@ -1,0 +1,4722 @@
+{
+ "note": "Raw Chromium output; page boxes not corrected (P3 FAIL stands). Mark positions measured at 600 dpi from the top-left corner.",
+ "files": [
+  {
+   "file": "aamantra-poc-F1-mr-a5-print-shop-test.pdf",
+   "fx": "F1",
+   "l": "mr",
+   "s": "a5",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    420,
+    594.96
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    148.17,
+    209.89
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 131,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 6.1,
+      "w": 10.03,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 203.71,
+      "w": 10.08,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 131,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 203.71,
+      "w": 10.03,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 24,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 24.09,
+      "y": 59.82,
+      "w": 99.99,
+      "h": 0.76
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 55,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.84,
+      "y": 55.03,
+      "w": 0.72,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 23.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 23.79,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 33.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 33.87,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 43.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 43.9,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 53.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 53.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 63.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 63.75,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 73.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 73.83,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 83.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 83.86,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 93.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 93.94,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 103.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 103.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 113.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 113.75,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 123.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 123.82,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "86745412928f29026a9dd79fa64f089c6166f147aa690897f092340ef595a2ca"
+  },
+  {
+   "file": "aamantra-poc-F1-mr-a4-print-shop-test.pdf",
+   "fx": "F1",
+   "l": "mr",
+   "s": "a4",
+   "pages": 2,
+   "productPages": 1,
+   "calibrationPage": 2,
+   "mediaBoxPt": [
+    594.96,
+    841.92
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    209.89,
+    297.01
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 193,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 6.86,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 279.91,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 193,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 279.91,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 55,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 55.03,
+      "y": 60.07,
+      "w": 99.99,
+      "h": 0.25
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 98.5,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.89,
+      "y": 98.42,
+      "w": 0.55,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 54.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 54.78,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 64.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 64.81,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 74.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 74.89,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 84.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 84.92,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 94.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 95,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 104.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 104.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 114.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 114.81,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 124.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 124.88,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 134.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 134.92,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 144.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 144.99,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 154.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 154.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "6f619d93375e7f89e7b5f7f2b23f177d2cb0cc1940075e610883421ecee3eb4d"
+  },
+  {
+   "file": "aamantra-poc-F1-en-a5-print-shop-test.pdf",
+   "fx": "F1",
+   "l": "en",
+   "s": "a5",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    420,
+    594.96
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    148.17,
+    209.89
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 131,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 6.1,
+      "w": 10.03,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 203.71,
+      "w": 10.08,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 131,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 203.71,
+      "w": 10.03,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 24,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 24.09,
+      "y": 59.82,
+      "w": 99.99,
+      "h": 0.76
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 55,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.84,
+      "y": 55.03,
+      "w": 0.72,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 23.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 23.79,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 33.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 33.87,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 43.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 43.9,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 53.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 53.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 63.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 63.75,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 73.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 73.83,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 83.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 83.86,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 93.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 93.94,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 103.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 103.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 113.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 113.75,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 123.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 123.82,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "61f7fbdffeaf7089b1454f5ba5c868f419f2459b650ed825a6c918e26a25c78c"
+  },
+  {
+   "file": "aamantra-poc-F1-en-a4-print-shop-test.pdf",
+   "fx": "F1",
+   "l": "en",
+   "s": "a4",
+   "pages": 2,
+   "productPages": 1,
+   "calibrationPage": 2,
+   "mediaBoxPt": [
+    594.96,
+    841.92
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    209.89,
+    297.01
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 193,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 6.86,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 279.91,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 193,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 279.91,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 55,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 55.03,
+      "y": 60.07,
+      "w": 99.99,
+      "h": 0.25
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 98.5,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.89,
+      "y": 98.42,
+      "w": 0.55,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 54.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 54.78,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 64.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 64.81,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 74.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 74.89,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 84.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 84.92,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 94.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 95,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 104.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 104.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 114.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 114.81,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 124.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 124.88,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 134.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 134.92,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 144.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 144.99,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 154.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 154.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "ff9b5ab0ad4488e52e0a783759e178766364fda6cf7c7256dcc4ab820439df0f"
+  },
+  {
+   "file": "aamantra-poc-F2-mr-a5-print-shop-test.pdf",
+   "fx": "F2",
+   "l": "mr",
+   "s": "a5",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    420,
+    594.96
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    148.17,
+    209.89
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 131,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 6.1,
+      "w": 10.03,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 203.71,
+      "w": 10.08,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 131,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 203.71,
+      "w": 10.03,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 24,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 24.09,
+      "y": 59.82,
+      "w": 99.99,
+      "h": 0.76
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 55,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.84,
+      "y": 55.03,
+      "w": 0.72,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 23.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 23.79,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 33.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 33.87,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 43.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 43.9,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 53.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 53.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 63.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 63.75,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 73.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 73.83,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 83.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 83.86,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 93.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 93.94,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 103.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 103.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 113.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 113.75,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 123.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 123.82,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "ef74fc2a15515eb52694244c929dd0c1e12174d1ced24a31b272822648669414"
+  },
+  {
+   "file": "aamantra-poc-F2-mr-a4-print-shop-test.pdf",
+   "fx": "F2",
+   "l": "mr",
+   "s": "a4",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    594.96,
+    841.92
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    209.89,
+    297.01
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 193,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 6.86,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 279.91,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 193,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 279.91,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 55,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 55.03,
+      "y": 60.07,
+      "w": 99.99,
+      "h": 0.25
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 98.5,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.89,
+      "y": 98.42,
+      "w": 0.55,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 54.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 54.78,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 64.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 64.81,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 74.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 74.89,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 84.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 84.92,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 94.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 95,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 104.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 104.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 114.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 114.81,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 124.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 124.88,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 134.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 134.92,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 144.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 144.99,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 154.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 154.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "d8e952562ca0377e8b617b9e8e6ca06be28c20ca401bbcfd4e0d546a91779a02"
+  },
+  {
+   "file": "aamantra-poc-F2-en-a5-print-shop-test.pdf",
+   "fx": "F2",
+   "l": "en",
+   "s": "a5",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    420,
+    594.96
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    148.17,
+    209.89
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 131,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 6.1,
+      "w": 10.03,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 203.71,
+      "w": 10.08,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 131,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 203.71,
+      "w": 10.03,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 24,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 24.09,
+      "y": 59.82,
+      "w": 99.99,
+      "h": 0.76
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 55,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.84,
+      "y": 55.03,
+      "w": 0.72,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 23.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 23.79,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 33.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 33.87,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 43.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 43.9,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 53.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 53.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 63.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 63.75,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 73.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 73.83,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 83.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 83.86,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 93.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 93.94,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 103.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 103.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 113.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 113.75,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 123.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 123.82,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "6c6422c6615d6f01f4efc6912c664d7ae2a5a42cf612266554807851271c1336"
+  },
+  {
+   "file": "aamantra-poc-F2-en-a4-print-shop-test.pdf",
+   "fx": "F2",
+   "l": "en",
+   "s": "a4",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    594.96,
+    841.92
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    209.89,
+    297.01
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 193,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 6.86,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 279.91,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 193,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 279.91,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 55,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 55.03,
+      "y": 60.07,
+      "w": 99.99,
+      "h": 0.25
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 98.5,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.89,
+      "y": 98.42,
+      "w": 0.55,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 54.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 54.78,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 64.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 64.81,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 74.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 74.89,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 84.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 84.92,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 94.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 95,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 104.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 104.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 114.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 114.81,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 124.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 124.88,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 134.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 134.92,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 144.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 144.99,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 154.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 154.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "a36c3bd1119a42902689851150d222619064563a5ffec9f0b09b28895797d798"
+  },
+  {
+   "file": "aamantra-poc-F3-mr-a5-print-shop-test.pdf",
+   "fx": "F3",
+   "l": "mr",
+   "s": "a5",
+   "pages": 4,
+   "productPages": 3,
+   "calibrationPage": 4,
+   "mediaBoxPt": [
+    420,
+    594.96
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    148.17,
+    209.89
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 131,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 6.1,
+      "w": 10.03,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 203.71,
+      "w": 10.08,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 131,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 203.71,
+      "w": 10.03,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 24,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 24.09,
+      "y": 59.82,
+      "w": 99.99,
+      "h": 0.76
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 55,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.84,
+      "y": 55.03,
+      "w": 0.72,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 23.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 23.79,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 33.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 33.87,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 43.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 43.9,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 53.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 53.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 63.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 63.75,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 73.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 73.83,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 83.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 83.86,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 93.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 93.94,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 103.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 103.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 113.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 113.75,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 123.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 123.82,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "939a664315cc7ff7aa900338b4d5fce5b86fa48d90727c2f05d41cf503ca98c7"
+  },
+  {
+   "file": "aamantra-poc-F3-mr-a4-print-shop-test.pdf",
+   "fx": "F3",
+   "l": "mr",
+   "s": "a4",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    594.96,
+    841.92
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    209.89,
+    297.01
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 193,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 6.86,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 279.91,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 193,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 279.91,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 55,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 55.03,
+      "y": 60.07,
+      "w": 99.99,
+      "h": 0.25
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 98.5,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.89,
+      "y": 98.42,
+      "w": 0.55,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 54.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 54.78,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 64.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 64.81,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 74.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 74.89,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 84.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 84.92,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 94.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 95,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 104.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 104.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 114.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 114.81,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 124.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 124.88,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 134.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 134.92,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 144.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 144.99,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 154.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 154.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "22a3b520822340d8bd7d83de797ae5ceaf64f034504bcd18b99d6e914ba447e4"
+  },
+  {
+   "file": "aamantra-poc-F3-en-a5-print-shop-test.pdf",
+   "fx": "F3",
+   "l": "en",
+   "s": "a5",
+   "pages": 4,
+   "productPages": 3,
+   "calibrationPage": 4,
+   "mediaBoxPt": [
+    420,
+    594.96
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    148.17,
+    209.89
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 131,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 6.1,
+      "w": 10.03,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 203.71,
+      "w": 10.08,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 131,
+      "y": 203.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 130.98,
+      "y": 203.71,
+      "w": 10.03,
+      "h": 0.3
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 141.75,
+      "y": 193,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 141.82,
+      "y": 192.87,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 142,
+      "measuredMm": 142.07,
+      "deviationMm": 0.07
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 24,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 24.09,
+      "y": 59.82,
+      "w": 99.99,
+      "h": 0.76
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 55,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.84,
+      "y": 55.03,
+      "w": 0.72,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 23.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 23.79,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 33.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 33.87,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 43.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 43.9,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 53.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 53.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 63.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 63.75,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 73.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 73.83,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 83.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 83.86,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 93.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 93.94,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 103.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 103.97,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 113.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 113.75,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 123.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 123.82,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "f84d3ffc7d16a2bc1c41a0095c5c14654b0c70132166406c3ec91cb15bd355e0"
+  },
+  {
+   "file": "aamantra-poc-F3-en-a4-print-shop-test.pdf",
+   "fx": "F3",
+   "l": "en",
+   "s": "a4",
+   "pages": 3,
+   "productPages": 2,
+   "calibrationPage": 3,
+   "mediaBoxPt": [
+    594.96,
+    841.92
+   ],
+   "allPagesSameBox": true,
+   "mediaBoxMm": [
+    209.89,
+    297.01
+   ],
+   "otherBoxesPresent": false,
+   "contentPagesIdenticalToProduct": true,
+   "contentDiffPixels": [
+    0,
+    0
+   ],
+   "barHorizontalMm": 99.99,
+   "barVerticalMm": 99.99,
+   "safeLineWorstDeviationMm": 0.1,
+   "marks": [
+    {
+     "id": "tl-h",
+     "nominal": {
+      "x": 7,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tl-v",
+     "nominal": {
+      "x": 6,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 6.86,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-h",
+     "nominal": {
+      "x": 193,
+      "y": 6,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 6.1,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "top",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "tr-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 7,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 6.86,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bl-h",
+     "nominal": {
+      "x": 7,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 6.86,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "bl-v",
+     "nominal": {
+      "x": 6,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 6.1,
+      "y": 279.91,
+      "w": 0.25,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "left",
+      "expectedMm": 6,
+      "measuredMm": 6.1,
+      "deviationMm": 0.1
+     }
+    },
+    {
+     "id": "br-h",
+     "nominal": {
+      "x": 193,
+      "y": 290.75,
+      "w": 10,
+      "h": 0.25
+     },
+     "measured": {
+      "x": 192.87,
+      "y": 290.79,
+      "w": 10.08,
+      "h": 0.25
+     },
+     "safeLine": {
+      "edge": "bottom",
+      "expectedMm": 291,
+      "measuredMm": 291.04,
+      "deviationMm": 0.04
+     }
+    },
+    {
+     "id": "br-v",
+     "nominal": {
+      "x": 203.75,
+      "y": 280,
+      "w": 0.25,
+      "h": 10
+     },
+     "measured": {
+      "x": 203.71,
+      "y": 279.91,
+      "w": 0.3,
+      "h": 10.08
+     },
+     "safeLine": {
+      "edge": "right",
+      "expectedMm": 204,
+      "measuredMm": 204.01,
+      "deviationMm": 0.01
+     }
+    },
+    {
+     "id": "bar-h",
+     "nominal": {
+      "x": 55,
+      "y": 60,
+      "w": 100,
+      "h": 0.4
+     },
+     "measured": {
+      "x": 55.03,
+      "y": 60.07,
+      "w": 99.99,
+      "h": 0.25
+     }
+    },
+    {
+     "id": "bar-v",
+     "nominal": {
+      "x": 30,
+      "y": 98.5,
+      "w": 0.4,
+      "h": 100
+     },
+     "measured": {
+      "x": 29.89,
+      "y": 98.42,
+      "w": 0.55,
+      "h": 99.99
+     }
+    },
+    {
+     "id": "tick-h-0",
+     "nominal": {
+      "x": 54.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 54.78,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-10",
+     "nominal": {
+      "x": 64.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 64.81,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-20",
+     "nominal": {
+      "x": 74.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 74.89,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-30",
+     "nominal": {
+      "x": 84.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 84.92,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-40",
+     "nominal": {
+      "x": 94.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 95,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-50",
+     "nominal": {
+      "x": 104.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 104.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-60",
+     "nominal": {
+      "x": 114.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 114.81,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-70",
+     "nominal": {
+      "x": 124.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 124.88,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-80",
+     "nominal": {
+      "x": 134.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 134.92,
+      "y": 56.6,
+      "w": 0.3,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-90",
+     "nominal": {
+      "x": 144.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 144.99,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    },
+    {
+     "id": "tick-h-100",
+     "nominal": {
+      "x": 154.875,
+      "y": 56.5,
+      "w": 0.25,
+      "h": 3
+     },
+     "measured": {
+      "x": 154.77,
+      "y": 56.6,
+      "w": 0.25,
+      "h": 2.92
+     }
+    }
+   ],
+   "sha256": "c0b90df7c6e886d04d5a21f4204dd7098f5ce713d84b019a775491c627308b06"
+  }
+ ],
+ "ok": true
+}

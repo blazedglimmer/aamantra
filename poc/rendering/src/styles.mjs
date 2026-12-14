@@ -49,6 +49,7 @@ html,body{background:var(--paper);color:var(--ink)}
 .family{margin-top:14px}.family h2{font-family:var(--disp);font-size:18px;font-weight:400;color:var(--accent)}
 .family li{font-size:13px;break-inside:avoid}
 .rsvp{margin-top:14px;font-size:13px}
+.qr{margin:12px auto 0;break-inside:avoid}.qr-code{display:block;margin:0 auto;shape-rendering:crispEdges}
 .sample-label{margin-top:14px;font-size:12px;font-weight:700;color:#fff;background:var(--accent);display:inline-block;padding:2px 10px;border-radius:10px}
 /* surfaces */
 .surface-web{max-width:480px;margin:0 auto;padding:24px 20px 40px}

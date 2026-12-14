@@ -1,0 +1,1158 @@
+{
+ "calibration": [
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  },
+  {
+   "pct": 0,
+   "maxCluster": 0
+  }
+ ],
+ "level2": [
+  {
+   "slug": "f1-en",
+   "mandatory": true,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f1-mr",
+   "mandatory": true,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f1-hi",
+   "mandatory": false,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f1-gu",
+   "mandatory": false,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f2-en",
+   "mandatory": true,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f2-mr",
+   "mandatory": true,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f2-hi",
+   "mandatory": false,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f2-gu",
+   "mandatory": false,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f3-en",
+   "mandatory": true,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f3-mr",
+   "mandatory": true,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f3-hi",
+   "mandatory": false,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  },
+  {
+   "slug": "f3-gu",
+   "mandatory": false,
+   "pct": 0,
+   "maxCluster": 0,
+   "ok": true
+  }
+ ],
+ "level3": [
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      0.15,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.33,
+      -0.71,
+      -0.09,
+      -0.71
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "rsvp",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      -0.09,
+      -0.71
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F1",
+   "l": "en",
+   "mandatory": true,
+   "sections": 7,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      0.15,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.23,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "rsvp",
+     "deltaPt": [
+      0.15,
+      -0.71,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F1",
+   "l": "mr",
+   "mandatory": true,
+   "sections": 7,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.95,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "rsvp",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F1",
+   "l": "hi",
+   "mandatory": false,
+   "sections": 7,
+   "worstPt": 0.95,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.71
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "rsvp",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F1",
+   "l": "gu",
+   "mandatory": false,
+   "sections": 7,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      0.15,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.33,
+      -0.71,
+      -0.09,
+      -0.71
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F2",
+   "l": "en",
+   "mandatory": true,
+   "sections": 6,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      0.15,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.23,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F2",
+   "l": "mr",
+   "mandatory": true,
+   "sections": 6,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.95,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F2",
+   "l": "hi",
+   "mandatory": false,
+   "sections": 6,
+   "worstPt": 0.95,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.71
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "events",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    }
+   ],
+   "fx": "F2",
+   "l": "gu",
+   "mandatory": false,
+   "sections": 6,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      0.15,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.33,
+      -0.71,
+      -0.09,
+      -0.71
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "skipped": "no ink"
+    }
+   ],
+   "fx": "F3",
+   "l": "en",
+   "mandatory": true,
+   "sections": 4,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      0.15,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.23,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "skipped": "no ink"
+    }
+   ],
+   "fx": "F3",
+   "l": "mr",
+   "mandatory": true,
+   "sections": 4,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.71,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      -0.09,
+      -0.95,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.23
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "skipped": "no ink"
+    },
+    {
+     "name": "event-1",
+     "skipped": "no ink"
+    }
+   ],
+   "fx": "F3",
+   "l": "hi",
+   "mandatory": false,
+   "sections": 4,
+   "worstPt": 0.95,
+   "failing": [],
+   "ok": true
+  },
+  {
+   "rows": [
+    {
+     "name": "head",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "photo",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "couple",
+     "deltaPt": [
+      0.15,
+      -0.47,
+      0.15,
+      -0.71
+     ],
+     "ok": true
+    },
+    {
+     "name": "message",
+     "deltaPt": [
+      -0.09,
+      -0.47,
+      -0.09,
+      -0.47
+     ],
+     "ok": true
+    },
+    {
+     "name": "event-0",
+     "skipped": "no ink"
+    },
+    {
+     "name": "event-1",
+     "skipped": "no ink"
+    }
+   ],
+   "fx": "F3",
+   "l": "gu",
+   "mandatory": false,
+   "sections": 4,
+   "worstPt": 0.71,
+   "failing": [],
+   "ok": true
+  }
+ ],
+ "env": [
+  {
+   "slug": "f1-en",
+   "webFonts": [
+    "Noto Serif",
+    "Noto Sans"
+   ],
+   "printFonts": [
+    "Noto Serif",
+    "Noto Sans"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f1-mr",
+   "webFonts": [
+    "Tiro Devanagari Marathi",
+    "Mukta"
+   ],
+   "printFonts": [
+    "Tiro Devanagari Marathi",
+    "Mukta"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f1-hi",
+   "webFonts": [
+    "Tiro Devanagari Hindi",
+    "Mukta"
+   ],
+   "printFonts": [
+    "Tiro Devanagari Hindi",
+    "Mukta"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f1-gu",
+   "webFonts": [
+    "Noto Serif Gujarati",
+    "Noto Sans Gujarati"
+   ],
+   "printFonts": [
+    "Noto Serif Gujarati",
+    "Noto Sans Gujarati"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f2-en",
+   "webFonts": [
+    "Noto Serif",
+    "Noto Sans"
+   ],
+   "printFonts": [
+    "Noto Serif",
+    "Noto Sans"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f2-mr",
+   "webFonts": [
+    "Tiro Devanagari Marathi",
+    "Mukta"
+   ],
+   "printFonts": [
+    "Tiro Devanagari Marathi",
+    "Mukta"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f2-hi",
+   "webFonts": [
+    "Tiro Devanagari Hindi",
+    "Mukta"
+   ],
+   "printFonts": [
+    "Tiro Devanagari Hindi",
+    "Mukta"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f2-gu",
+   "webFonts": [
+    "Noto Serif Gujarati",
+    "Noto Sans Gujarati"
+   ],
+   "printFonts": [
+    "Noto Serif Gujarati",
+    "Noto Sans Gujarati"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f3-en",
+   "webFonts": [
+    "Noto Serif",
+    "Noto Sans"
+   ],
+   "printFonts": [
+    "Noto Serif",
+    "Noto Sans"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f3-mr",
+   "webFonts": [
+    "Tiro Devanagari Marathi",
+    "Mukta"
+   ],
+   "printFonts": [
+    "Tiro Devanagari Marathi",
+    "Mukta"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f3-hi",
+   "webFonts": [
+    "Tiro Devanagari Hindi",
+    "Mukta"
+   ],
+   "printFonts": [
+    "Tiro Devanagari Hindi",
+    "Mukta"
+   ],
+   "foreign": [],
+   "ok": true
+  },
+  {
+   "slug": "f3-gu",
+   "webFonts": [
+    "Noto Serif Gujarati",
+    "Noto Sans Gujarati"
+   ],
+   "printFonts": [
+    "Noto Serif Gujarati",
+    "Noto Sans Gujarati"
+   ],
+   "foreign": [],
+   "ok": true
+  }
+ ]
+}

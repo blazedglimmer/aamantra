@@ -1,15 +1,13 @@
 // Web shell (guest page): external hashed CSS + one external island module, no inline code (M2).
-// Imported by the Next.js guest app — keep this module free of Node-only imports.
-import { compositionElement } from './composition-core.mjs';
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Imported by the Next.js guest app: keep this module free of Node-only imports.
+// The body is rendered by the Aamantra HTML builder (M1 Option B); no react-dom/server.
+import { renderComposition, escapeHtml as esc } from './composition.mjs';
 export const CSP_TEMPLATE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' <public-media-origin> data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests";
 export const csp = (mediaOrigin) => CSP_TEMPLATE.replace('<public-media-origin>', mediaOrigin);
-// renderToStaticMarkup is injected: the Node scripts pass react-dom/server's; the guest app
-// must obtain it in a way Next.js allows (see M1).
-export function webShell({ idoc, active, cssHref, jsHref, mediaBase, canonical, ogImage, renderToStaticMarkup }) {
-  const body = renderToStaticMarkup(compositionElement({ idoc, locales: idoc.locales, surface: 'web', active, assetUrl: (id, w) => `${mediaBase}/${id}-${w}.png` }));
+export function webShell({ idoc, active, cssHref, jsHref, mediaBase, canonical, ogImage }) {
+  const body = renderComposition({ idoc, locales: idoc.locales, surface: 'web', active, assetUrl: (id, w) => `${mediaBase}/${id}-${w}.png` });
   const t = idoc.title[active] ?? idoc.title.en;
-  return `<!DOCTYPE html><html lang="${active}" dir="ltr"><head><meta charset="utf-8">`
+  return `<!DOCTYPE html><html lang="${esc(active)}" dir="ltr"><head><meta charset="utf-8">`
     + `<meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<title>${esc(`${t} · ${idoc.bride.en} & ${idoc.groom.en} · Sample`)}</title>`
     + `<meta name="description" content="${esc(idoc.sample.en)}">`
@@ -22,6 +20,5 @@ export function webShell({ idoc, active, cssHref, jsHref, mediaBase, canonical, 
     + `<meta name="twitter:card" content="summary_large_image">`
     + `<link rel="stylesheet" href="${esc(cssHref)}">`
     + `<script type="module" src="${esc(jsHref)}"></script>`
-    + `</head><body><nav class="langs" aria-label="Language">${idoc.locales.map((l) => `<a href="?lang=${l}" data-lang="${l}" lang="${l}">${l.toUpperCase()}</a>`).join(' ')}</nav>${body}</body></html>`;
+    + `</head><body><nav class="langs" aria-label="Language" lang="en">${idoc.locales.map((l) => `<a href="?lang=${esc(l)}" data-lang="${esc(l)}" lang="${esc(l)}">${esc(l.toUpperCase())}</a>`).join(' ')}</nav>${body}</body></html>`;
 }
-

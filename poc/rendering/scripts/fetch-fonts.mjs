@@ -12,7 +12,7 @@ const FONTS = {
   hind: ['Hind-Regular.ttf', 'Hind-Bold.ttf'],
   notoserifgujarati: ['NotoSerifGujarati[wght].ttf'],
   notosansgujarati: ['NotoSansGujarati[wdth,wght].ttf'],
-  hindvadodara: ['HindVadodara-Regular.ttf', 'HindVadodara-Bold.ttf'],
+  // hindvadodara removed from the Gujarati candidates (PO decision 14 Dec 2026: no Gujarati digits).
   rasa: ['Rasa[wght].ttf'],
   notoserif: ['NotoSerif[wdth,wght].ttf'],
   notosans: ['NotoSans[wdth,wght].ttf'],
