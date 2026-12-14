@@ -5,7 +5,10 @@
 
 ## 1. Files to send
 
-Generate the files with `node scripts/print-shop-files.mjs` (run from `poc/rendering/`). They are written to `poc/rendering/out/print-shop/`. Generated PDFs are not committed; the SHA-256 of each file is recorded in `report/data/print-shop-files.json`.
+**Send the frozen copies in `report/evidence/print-shop-2026-12-14/`.** They are committed with a `SHA256SUMS` file, and their hashes equal those in `report/data/print-shop-files.json`.
+- Check them before sending: run `sha256sum -c SHA256SUMS` in that folder.
+- Never send a fresh render. `node scripts/print-shop-files.mjs` writes new files to `out/print-shop/`. Chromium stamps a creation date, so their bytes differ from the frozen set, though their pages are the same.
+- If the files ever have to change, freeze a new dated folder. Never overwrite the old one.
 
 | File | Size | Language | Pages (content + calibration) |
 |---|---|---|---|
@@ -69,7 +72,7 @@ Record each check for each file and each printer. "Mark" means the calibration p
 
 **If the shop centres the artwork instead:** add about 0.08 mm on the left and subtract it on the right on A5; the other offsets are below 0.06 mm.
 
-## 4. What is recorded
+## 4. What is recorded (in [PRINT-VALIDATION-LOG.md](PRINT-VALIDATION-LOG.md))
 
 For each shop and printer, record:
 - the shop or printer name and model, the paper, the date and who measured;
@@ -77,3 +80,38 @@ For each shop and printer, record:
 - photos of the calibration page next to a steel rule.
 
 Results go into the Gate 1 report under group R and P3. **P3 cannot close on these files alone.** The PO decides how to resolve the ±0.1 pt page-box failure, using this evidence.
+
+## 5. Asking for a quote (can be sent as is; no order is placed)
+
+> Hello. We would like a quote for a small **print-quality test**. Nothing will be distributed.
+> - **Files:** 12 PDF files: 6 at A5 (3 pages each, plus 1 file of 4 pages) and 6 at A4 (2 pages each, plus 1 file of 3 pages). One copy of each. They contain sample invitation text in Marathi and English, a sample photo, a QR code and one calibration page each.
+> - **Printing:** single-sided, at 100% (actual size), trimmed to A5 (148 × 210 mm) and A4 (210 × 297 mm).
+> - **Paper:** your standard invitation card, plus one set on plain 100 gsm paper if that is cheap.
+> - **Please tell us:**
+>   - the price per item and in total;
+>   - the paper and printer or press you would use;
+>   - whether you preflight the files, and what your software reports about the page size;
+>   - your trim tolerance;
+>   - the turnaround time;
+>   - whether we collect the prints, or the price for courier.
+>
+> We will confirm before you print anything.
+
+The quote request carries no personal details beyond the business contact used to send it. It contains no customer, wedding or real names.
+
+## 6. Budget and approval
+
+- **Budget.** All costs come from the PO-approved **₹60,000** for reviewers, printing, courier and devices (INFRASTRUCTURE §14). This one budget also pays the N1/N2 reviewers.
+- **Quotes first.** **No order is placed until the quotes are collected and the PO confirms the remaining budget.** Spending so far is not recorded in the repository, so the remaining budget is unclear.
+- **Ledger.** Every payment goes into the PoC ledger: date, payee (business name), amount and purpose.
+
+## 7. Evidence handling
+
+- **Originals.** Keep the frozen PDFs unchanged, and keep the physical prints until Gate 1 closes.
+- **Where results go.** Measurements go in [PRINT-VALIDATION-LOG.md](PRINT-VALIDATION-LOG.md). Photos go in `report/evidence/print-validation/<shop-id>/`.
+- **Photos.**
+  - Photograph only the prints and the rule. No people, no screens showing personal accounts, no receipts with personal details.
+  - **Strip location (EXIF GPS) and device-owner metadata before committing.**
+- **Shops.** Record a shop by business name and city only. Do not record staff names or personal phone numbers.
+- **Phones.** Record QR-scan phones by model and OS version only.
+- **Physical results are recorded separately from the digital page-box test.** A good-looking print does not pass P3.

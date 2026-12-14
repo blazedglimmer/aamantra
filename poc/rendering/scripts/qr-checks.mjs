@@ -1,7 +1,8 @@
 // QR generation and decoding checks (PoC; lean-qr 2.7.4, PO decision 14 Dec 2026). Run from poc/rendering:
-//   QR_DECODER_DIR=<folder with node_modules/zxing-wasm> node scripts/qr-checks.mjs
-// The decoder (zxing-wasm, MIT) is a TEST TOOL kept OUTSIDE the repo, like Poppler and HarfBuzz: it is not a
-// PoC dependency. Without QR_DECODER_DIR, generation and print checks run and decoding is reported as SKIPPED.
+//   node scripts/qr-checks.mjs
+// The decoder is zxing-wasm 3.1.9 (MIT), an exact-pinned devDependency of the PoC only (PO decision 14 Dec 2026).
+// Its WebAssembly binary is read from node_modules: nothing is fetched from the network. It is a test tool:
+// nothing under src/ or guest-app/ imports it. If it is missing (npm ci not run), the script fails.
 // Checks: policy (ECC Q, 4-module quiet zone, symbol >= 20 mm), determinism, vector output in the PDF,
 // decoding from the real A5/A4 print PDFs at 600-72 dpi, printed symbol size, and quiet zone emptiness.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
@@ -17,16 +18,13 @@ const sh = (cmd, args) => execFileSync(cmd, args, { maxBuffer: 1 << 28 }).toStri
 ensureAssets();
 const leanVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/lean-qr/package.json'), 'utf8')).version;
 
-let decode = null; let decoderVersion = null;
-if (process.env.QR_DECODER_DIR) {
-  const D = path.resolve(process.env.QR_DECODER_DIR);
-  const zx = await import(new URL(`file:///${path.join(D, 'node_modules/zxing-wasm/dist/es/reader/index.js').replace(/\\/g, '/')}`).href);
-  zx.prepareZXingModule({ overrides: { wasmBinary: fs.readFileSync(path.join(D, 'node_modules/zxing-wasm/dist/reader/zxing_reader.wasm')) }, fireImmediately: true });
-  decoderVersion = JSON.parse(fs.readFileSync(path.join(D, 'node_modules/zxing-wasm/package.json'), 'utf8')).version;
-  decode = async (buf) => (await zx.readBarcodes(new Uint8Array(buf), { formats: ['QRCode'], tryHarder: true })).map((r) => ({ text: r.text, ecLevel: r.ecLevel, version: r.version, position: r.position }));
-}
+const ZX = path.join(ROOT, 'node_modules/zxing-wasm');
+const zx = await import('zxing-wasm/reader');
+zx.prepareZXingModule({ overrides: { wasmBinary: fs.readFileSync(path.join(ZX, 'dist/reader/zxing_reader.wasm')) }, fireImmediately: true });
+const decoderVersion = JSON.parse(fs.readFileSync(path.join(ZX, 'package.json'), 'utf8')).version;
+const decode = async (buf) => (await zx.readBarcodes(new Uint8Array(buf), { formats: ['QRCode'], tryHarder: true })).map((r) => ({ text: r.text, ecLevel: r.ecLevel, version: r.version, position: r.position }));
 
-const R = { leanQr: leanVersion, decoder: decoderVersion ? `zxing-wasm ${decoderVersion} (external test tool)` : 'SKIPPED (QR_DECODER_DIR not set)', policy: QR_POLICY, models: [], print: [] };
+const R = { leanQr: leanVersion, decoder: `zxing-wasm ${decoderVersion} (pinned devDependency)`, policy: QR_POLICY, models: [], print: [] };
 // 1. Models: policy and determinism (fixtures plus a long synthetic URL).
 const urls = [...Object.values(FIXTURES).map((f) => f.shareUrl), 'https://share.example/i/f3-sample?utm_source=print&utm_medium=card&v=2027-02-14'];
 for (const u of urls) {

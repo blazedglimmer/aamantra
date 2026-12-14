@@ -8,7 +8,7 @@ Proof of concept for Gate 1, kept under `poc/rendering/` on the single **`main`*
 - **Results:**
   - [report/GATE-1-REVISION-3-REPORT.md](report/GATE-1-REVISION-3-REPORT.md) is the current report: Option B, re-runs and consolidation.
   - [report/GATE-1-INTERIM-REPORT.md](report/GATE-1-INTERIM-REPORT.md) holds revisions 1 and 2, kept for history.
-- **Print shops:** [report/PRINT-SHOP-CHECKLIST.md](report/PRINT-SHOP-CHECKLIST.md).
+- **Print shops:** [report/PRINT-SHOP-CHECKLIST.md](report/PRINT-SHOP-CHECKLIST.md) (procedure, quote request, budget and evidence rules). Results go in [report/PRINT-VALIDATION-LOG.md](report/PRINT-VALIDATION-LOG.md). The files to send are frozen in `report/evidence/print-shop-2026-12-14/`.
 - **Cloud spending:** [budget-ledger.md](budget-ledger.md).
 
 ## Execution checklist (approved 14 Dec 2026)
@@ -28,7 +28,7 @@ Proof of concept for Gate 1, kept under `poc/rendering/` on the single **`main`*
 
 All commands run from `poc/rendering/` unless noted. Tools outside the repo:
 - Poppler 26.09.0 and HarfBuzz CLI 15.2.0, in `%USERPROFILE%\.aamantra-poc-tools`, or set `POC_TOOLS`, `POPPLER_BIN` and `HB_BIN`.
-- For QR decoding only: `zxing-wasm` 3.1.9 (MIT), installed in any folder outside the repo and passed as `QR_DECODER_DIR`.
+- QR decoding uses `zxing-wasm` 3.1.9 (MIT), an exact-pinned devDependency installed by `npm ci` (PO approval 14 Dec 2026). It is a test tool only: nothing in `src/` or `guest-app/` imports it.
   - It is a **test tool, not a PoC dependency.** It is not yet approved as a pinned dev dependency (report §10).
   - Without it, `qr-checks.mjs` reports decoding as SKIPPED.
 
@@ -45,7 +45,7 @@ node scripts/indic-checks.mjs           # lang rule, no OS font fallback, stack 
 node scripts/pdf-checks.mjs             # P1, P3, P4, X1 (pdftotext primary; pdf.js viewer compatibility)
 node scripts/image-draft-checks.mjs     # I1, I2 files, D1–D4
 node scripts/b-security.mjs             # Option B escaping, hostile input, URL policy, forgery (React = oracle)
-QR_DECODER_DIR=<folder> node scripts/qr-checks.mjs   # QR policy, vector output, decoding at 600–72 dpi
+node scripts/qr-checks.mjs                           # QR policy, vector output, decoding at 600–72 dpi
 node scripts/prepare-guest-app.mjs && (cd guest-app && npx next build)
 node scripts/m-tests.mjs                # M1–M3 (+ CSP violations in Chromium, island, determinism)
 node scripts/m4-parity.mjs              # M4 parts 1–3 (the signed human review is separate)

@@ -1,6 +1,14 @@
 # Rendering PoC: Gate 1 report, revision 3
 
 > Aamantra by Quenori · Rendering proof of concept · **Branch `main`** (single-branch policy), PoC under `poc/rendering/` · 14 Dec 2026
+> **Follow-up, 14 Dec 2026 (PO decisions after this report):**
+> - `zxing-wasm` approved and pinned (§4);
+> - physical print validation approved, not started (§5);
+> - single-branch delivery documented (D54, ADR-025);
+> - old worktree cleanup approved conditionally, and stopped because unique evidence was found (§1).
+>
+> **Gate 1 remains OPEN.**
+>
 > Implements the PO's Gate 1 decisions of 14 Dec 2026, consolidates the PoC onto `main`, and re-runs the affected tests. Criteria: [INVITATION-RENDERING-ENGINE §6](../../../docs/planning/INVITATION-RENDERING-ENGINE.md) and [SYSTEM-ARCHITECTURE §6.3](../../../docs/planning/SYSTEM-ARCHITECTURE.md), as revised by the PO on 14 Dec 2026. Nothing else is waived. History: [GATE-1-INTERIM-REPORT.md](GATE-1-INTERIM-REPORT.md) (revisions 1–2, unchanged).
 
 ## Summary
@@ -14,8 +22,8 @@
 | M1–M3 | **PASS (local)**: build ✓, dev = prod 12/12, deterministic after restart 12/12, M2 12/12, 0 CSP violations in Chromium, M3 0 reads/0 renders on requests 2–50 |
 | M4 parts 1–3, D1 | **PASS (local), re-measured on Option B** (no React results reused). The signed human review is still mandatory |
 | Security | 144/144 equivalent to React; 78/78 hostile text; 52/52 hostile QR URLs; 26/26 hostile head strings; 22/22 hostile URLs refused; 12/12 policy; forgery harmless |
-| QR | `lean-qr` 2.7.4 pinned. Decodes from the real A5/A4 PDFs at 600–72 dpi (12/12). Printed symbol 19.98–20.02 mm; quiet zone clean |
-| P3 | **FAIL (unchanged, by decision)**: A5 420.00 × 594.96 pt, A4 594.96 × 841.92 pt. Print-shop files and checklist ready; physical validation pending |
+| QR | `lean-qr` 2.7.4 pinned; decoder `zxing-wasm` 3.1.9 pinned as a PoC devDependency. Decodes from the real A5/A4 PDFs at 600–72 dpi (12/12), reproducible from the repository. Printed symbol 19.98–20.02 mm; quiet zone clean |
+| P3 | **FAIL (unchanged, by decision)**: A5 420.00 × 594.96 pt, A4 594.96 × 841.92 pt. Physical validation **approved, not started**. Files frozen with checksums; checklist, quote request and log ready |
 | Indic | Hind Vadodara removed. `lang` on every text container: 84/84 surface checks. No OS font fallback: 72/72. Corpus coverage complete. Negative controls detect both failure modes. V1 1,400/1,400. V3 unchanged |
 | X1 | `pdftotext` (primary) meets the new PoC target on **24/24** PDFs (exact 1.000, CER 0). pdf.js recorded as viewer compatibility only |
 
@@ -46,7 +54,22 @@
 - **Isolation from the application:** the consolidation broke the application's root `npm run lint`. Root ESLint linted `poc/`: **221 errors** in the PoC guest app's `.next` output. Root `tsc` included 0 PoC files.
   - **Fix:** one line in `eslint.config.mjs` (`globalIgnores` + `"poc/**"`). This is the only change outside `poc/` and `docs/`.
   - **After the fix:** root lint 0 problems; root `next build` unaffected (only `/` and `/_not-found`).
-- **Old worktree and branch:** **left in place, untouched.** That is the old worktree folder (`aamantra-poc`, next to the main repository), plus the local branch `poc/rendering`. Removing them is your call (§13).
+- **Old worktree cleanup (approved conditionally, follow-up):** **stopped; nothing deleted.**
+
+  **Checks passed:**
+  1. All 480 files are present in `main` as of the consolidation commit.
+  2. The old tree still matches the consolidation manifest (0 differences).
+  3. All intended files are tracked and committed.
+  4. The old worktree's tracked files are clean at `1d0f513`, with no unique commits.
+
+  **Since consolidation, this revision changed 96 files and removed 3.**
+  - For 40 of these 99, the old content is recoverable: it is in Git history or still in the `main` tree. This includes the route file, the interim report (it differs only by the removed local path) and the two generated `guest-app/lib` files (reproducible from `68c1248`).
+  - **59 files (6.4 MB) exist only in the old worktree** and are not byte-reproducible:
+    - the revision 1–2 render outputs: 25 PDFs in `out/pdf-checks`, 12 in `out/m4`, 12 PDFs and 4 PNGs in `out/id-checks`, and `out/m4.log`;
+    - the revision-2 experiment outputs: 4 PDFs and 1 JSON file in `experiments/p3/out` and `experiments/pdf-extraction/out`.
+
+    Their numeric results are committed in `data/rev1/` and `data/gate1-blockers/`, but the files are not. Per the condition, the worktree and the branch `poc/rendering` are **kept** (§13).
+- **Old worktree and branch (at consolidation):** **left in place, untouched.** That is the old worktree folder (`aamantra-poc`, next to the main repository), plus the local branch `poc/rendering`. Removing them is your call (§13).
 - **Remote:** nothing was pushed. `main` is ahead of `origin/main` by local commits only.
 
 ## 2. Option B implementation
@@ -117,6 +140,16 @@ All results come from the final run on frozen code (§12), on Chromium 160.0.819
 - **Lockfile integrity:** `sha512-tlMPFfqh…63BFnQ==`.
 - **Not in the production application.**
 
+**Decoder (PO approval, follow-up 14 Dec 2026).** `zxing-wasm` **3.1.9**, exact pin, MIT, in `poc/rendering/package.json` `devDependencies` only.
+- **What it pulls in:** one sub-dependency, `@types/emscripten` 1.41.6 (MIT, type definitions only).
+- **Lockfile:** `poc/rendering/package-lock.json` (integrity `sha512-JcAPYEebzxAg7…`). Both packages are marked `dev`.
+- **Purpose:** decoding QR codes in `scripts/qr-checks.mjs` only.
+- **Not shipped anywhere:**
+  - no file in `src/` or `guest-app/` imports it;
+  - it is not in the guest app's or the root application's `package.json` or lockfile;
+  - its WebAssembly binary is read from `node_modules`, so nothing is fetched from the network.
+- **Reproducibility:** `npm ci`, then `node scripts/qr-checks.mjs`, with no external folder or environment variable. Re-run in the follow-up: exit 0, `ok true`, 60/60 decodes, sizes and quiet zone unchanged.
+
 **Implementation.** `src/qr.mjs` builds a framework-independent model:
 - error correction forced to Q;
 - one vector `<path>`, plus a white quiet-zone `<rect>`;
@@ -124,7 +157,7 @@ All results come from the final run on frozen code (§12), on Chromium 160.0.819
 
 The symbol is **20 mm** and the quiet zone **4 modules**, so the total is 24.849 mm for version 4. The size is rounded up, so it can never fall below 20 mm.
 
-**Test** (`scripts/qr-checks.mjs`; decoder `zxing-wasm` 3.1.9, an external test tool, §13):
+**Test** (`scripts/qr-checks.mjs`; decoder `zxing-wasm` 3.1.9, pinned devDependency):
 
 | Check | Result |
 |---|---|
@@ -167,7 +200,15 @@ The symbol is **20 mm** and the quiet zone **4 modules**, so the total is 24.849
 - **Guarantee that the marks stay out of the product.** The marks exist only in that script. The script stops if calibration markup is ever found in the product print shell.
   - First attempt: a `position: fixed` overlay on every page. Chromium clips fixed elements to the page area and does not repeat them, so this was rejected.
 
-**Status of physical validation:** **not started** (needs print-shop bookings; group R). P3 can close only after these results **and** your decision on how to resolve the box error.
+**Status of physical validation:** **approved by the PO (follow-up, 14 Dec 2026); NOT STARTED.**
+- **Approval terms:** within the ₹60,000 budget, synthetic fixtures only.
+- **No shop has been contacted and nothing has been spent.** To contact shops I need the city and a sending channel (§13).
+- **Ready:**
+  - **Frozen files.** The 12 PDFs that will be sent are committed in `evidence/print-shop-2026-12-14/`, with `SHA256SUMS`. They are identical to the hashes in `data/print-shop-files.json` and contain only synthetic content.
+  - **Checklist.** [PRINT-SHOP-CHECKLIST.md](PRINT-SHOP-CHECKLIST.md) now also covers a quote request that can be sent as is (§5), the budget rule (quotes first, then your confirmation of the remaining budget, §6) and evidence handling (§7). Evidence handling covers frozen files, EXIF location removal and no personal data.
+  - **Recording sheet.** [PRINT-VALIDATION-LOG.md](PRINT-VALIDATION-LOG.md) records the shop, printer, paper, print settings, scaling, page recognition, cropping, trim, calibration measurements and QR scans.
+
+**Physical results are kept apart from the digital P3 test.** The digital page-box row stays FAIL whatever the prints show. P3 is resolved only by a separate PO decision, made on both sets of evidence.
 
 ## 6. Indic typography changes
 
@@ -244,6 +285,17 @@ Key:
 | **M3** | ✓ (0/0) | — | bom1 latency, new instance | **PASS (local)**; host part BLOCKED (cloud) |
 | **M4** | Parts 1–3 ✓ on Option B | **Signed review** | Host A | **PENDING (human)** |
 
+### Status by kind of validation (Gate 1 is OPEN)
+
+| Kind | Items | Status |
+|---|---|---|
+| **1. Locally passing automated tests** | M1, M2, M3 (local part), M4 parts 1–3, D1–D4, I1, I2 files, V1, V3, P1, P4, safe zone, X1, security suites, QR decode, Indic lang and fallback | **Pass (local, preliminary)** |
+| **Local automated test that fails** | P3 digital page box (±0.1 pt) | **FAIL**, by decision |
+| **2. Physical print validation** | Group R at 2 shops + 1 home printer: page recognition, scaling, trim, calibration, QR scans on printed codes; physical evidence for P3 | **Approved, NOT STARTED.** Files frozen; quotes first |
+| **3. Human reviewer sign-offs** | N1 (2 Marathi reviewers), N2 (Hindi, Gujarati), signed M4 review (designer + Marathi reviewer), designer confirmation of the QR defaults | **NOT STARTED** (reviewers not booked) |
+| **4. Host and cloud validation** | Host A for M1–M3, M3 at bom1, O1–O3, D and V re-runs on the host, Chromium 158 | **BLOCKED.** Cloud testing is not authorised |
+| **5. Remaining device and viewer checks** | V4 (named devices), P2 and X2 (Acrobat, Chrome, Preview, an Android viewer), I2 previews on WhatsApp, Telegram and iMessage | **NOT STARTED** (I2 also needs a hosted URL, so it is blocked by 4) |
+
 **Gate 1 is not passed.**
 - P3 is FAIL.
 - N, R, V4, P2, X2, I2 (phones) and the M4 signed review need people or prints.
@@ -253,7 +305,7 @@ Key:
 
 | Dependency | Needed for | Owner |
 |---|---|---|
-| Two local print shops + one home printer, booked; files sent with the checklist | R, P3 physical validation, QR scans | PO |
+| Two local print shops + one home printer: quotes, then booking after your budget confirmation; frozen files sent with the checklist | R, P3 physical evidence, QR scans | PO approved (follow-up); city and sending channel needed |
 | Your decision on resolving the P3 box error, after the print results | P3 | PO |
 | Marathi reviewers (2) and Hindi/Gujarati reviewers (1 each) | N1, N2, M4 review | PO |
 | Designer, for the signed M4 review and confirmation of the QR defaults (Q, 20 mm, 4 modules) | M4, R | PO / designer |
@@ -273,7 +325,11 @@ Key:
 | `docs/planning/README.md`, `INFRASTRUCTURE-AND-COST-MODEL.md` | Single `main` branch; revision-history row for the Gate 1 decisions |
 | `poc/rendering/README.md` | Single branch, run instructions from `main`, new scripts, frozen experiments |
 | `poc/rendering/report/GATE-1-INTERIM-REPORT.md` | Status note only: points to this report and the active branch. Data links moved to `rev1/` |
-| `poc/rendering/report/PRINT-SHOP-CHECKLIST.md` | New |
+| `poc/rendering/report/PRINT-SHOP-CHECKLIST.md` | New; follow-up added the quote request, budget rule and evidence handling |
+| `poc/rendering/report/PRINT-VALIDATION-LOG.md`, `report/evidence/print-shop-2026-12-14/` | New (follow-up): recording sheet; the frozen files to send, with checksums |
+| `docs/planning/SYSTEM-ARCHITECTURE.md` §7 (follow-up) | Per-PR previews replaced by single-branch delivery. One branch, `main`; an isolated staging environment deployed from `main`; production only by approved promotion of a verified SHA; rollback and hotfixes on the same path; build-once option for Gate 3 |
+| `docs/planning/ARCHITECTURE-DECISION-RECORDS.md` (follow-up) | **D54** and **ADR-025** (single-branch delivery) |
+| `docs/planning/OPEN-QUESTIONS-AND-RISKS.md`, `INFRASTRUCTURE-AND-COST-MODEL.md`, `README.md` (follow-up) | Decision-log row; staging cost noted as not yet estimated; revision-history row |
 | `poc/rendering/report/data/` | `rev1/` = revision-1 data (React). Top level = revision-3 results. `rev3/` = re-run diagnosis evidence (P3 sweep, extraction, coverage), with local paths removed. `gate1-blockers/` = revision 2, unchanged |
 
 ## 12. Commands, environment and failures
@@ -282,7 +338,7 @@ Key:
 - Windows 11; Node 26.15.0; Chromium 160.0.8195.19 (Playwright 1.66.0);
 - Next.js 16.5.1; React 19.3.1 (oracle only);
 - `lean-qr` 2.7.4; Poppler 26.09.0; HarfBuzz CLI 15.2.0; harfbuzzjs 1.6.4; pdf.js 6.5.438;
-- external test tool `zxing-wasm` 3.1.9.
+- QR decoder `zxing-wasm` 3.1.9 (pinned PoC devDependency since the follow-up; an external copy of the same version in the final run).
 
 **Final run on frozen code** (`out/final-run.sh`; each step logged to `out/final-<step>.log` with its exit code):
 
@@ -294,6 +350,7 @@ Key:
 | I1/I2, D1–D4 | `node scripts/image-draft-checks.mjs` | exit 0; I1 24/24, I2 4/4, D1 12/12, D2–D4 ✓ |
 | M4 1–3 | `node scripts/m4-parity.mjs` | exit 0, 166 s; calibration 18×0 px; L2 12/12 at 0%; L3 12/12 (worst 0.71 / 0.95 pt) |
 | QR | `QR_DECODER_DIR=<external> node scripts/qr-checks.mjs` | exit 0, 211 s; `ok true`; 60/60 decodes |
+| QR (follow-up, in-repo decoder) | `node scripts/qr-checks.mjs` | exit 0; `ok true`; 60/60 decodes; decoder recorded as the pinned devDependency |
 | Indic | `node scripts/indic-checks.mjs` | exit 0, 79 s; lang 84/84, fonts 72/72, coverage complete, both negative controls fire |
 | Print-shop files | `node scripts/print-shop-files.mjs` | exit 0, 104 s; 12 files, `ok true` |
 | Environment | `node scripts/env-manifest.mjs` | exit 0; `report/data/env.json` written |
@@ -321,12 +378,13 @@ Key:
 8. **`experiments/indic/coverage.mjs` stops at its Hind Vadodara probe** (exit 1), as a direct consequence of removing the font. It is left unpatched, as frozen evidence; see the coverage row above.
 9. **Revision 2's P3 model count ("323/323") was not reproducible.** The model was added to the committed sweep, and the fit is 340/340 (§5).
 
-## 13. Decisions and approvals still needed
+## 13. Decisions and approvals still needed (after the follow-up)
 
-1. **Decoder for QR tests.** Approve `zxing-wasm@3.1.9` (MIT) as an exact-pinned **devDependency** of the PoC, or keep it as an external tool like Poppler. It is used outside the repo today, and I did not add it, because only `lean-qr` was approved.
-2. **P3 resolution path**, after the print-shop results. Tolerance and post-processing stay as decided until you say otherwise.
-3. **Print-shop bookings** and sending the files: needs your go-ahead, and it is outward-facing.
-4. **Old worktree and branch.** The old `aamantra-poc` worktree folder (, with its ignored fonts, `node_modules` and outputs) and the local branch `poc/rendering` still exist. Everything has been copied and verified. Shall I remove both with `git worktree remove` and `git branch -d`? Neither is reversible from Git for untracked files.
-5. **Single-branch consequence.** SYSTEM-ARCHITECTURE §7 plans per-PR preview environments and Neon branches per PR, which assume feature branches. They need a decision before implementation (Gate 3). This is not changed here.
-6. **Pushing** the local commits on `main` to `origin`: not done; needs your approval.
-7. **Cloud tests** (hosts A/B): still not authorised; the accounts in the interim report §5 are still needed.
+1. **Old worktree.** Shall I copy the 59 unique output files (6.4 MB, §1) into a dated, committed evidence folder, `report/evidence/rev1-rev2-outputs/` with `SHA256SUMS`, and then delete the worktree and the branch `poc/rendering`? Or do you accept losing them (their numbers are committed), or want them kept?
+2. **Physical print validation.**
+   - **To contact shops I need:** the city; whether to use one of your accounts, or you send the quote request (checklist §5) yourself; and the remaining amount of the ₹60,000.
+   - **I have no way to print or measure.** A person must collect and measure the prints, using the log.
+3. **P3 resolution:** a separate decision after the physical evidence. Nothing changes until then.
+4. **Push.** The local commits on `main` (audited separately) are not pushed.
+5. **Cloud tests** (hosts A/B): still not authorised.
+6. **Reviewers and devices** (N1, N2, M4 sign-off, V4, P2, X2): bookings are yours.

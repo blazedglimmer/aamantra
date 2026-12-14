@@ -1,6 +1,6 @@
 {
  "leanQr": "2.7.4",
- "decoder": "zxing-wasm 3.1.9 (external test tool)",
+ "decoder": "zxing-wasm 3.1.9 (pinned devDependency)",
  "policy": {
   "ecc": "Q",
   "minSymbolMm": 20,
