@@ -1,7 +1,7 @@
 # Infrastructure and cost model
 
-> Aamantra by Quenori · Planning documents · Approved plan, Revision 2.1 (13 Dec 2026) · Implementation not started
-> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Open decisions are marked "Proposed: pending product owner"
+> Aamantra by Quenori · Planning documents · Revision 2.2 (approved 13 Dec 2026 as the baseline, with conditions; Gate 0 decided 14 Dec 2026; D42 accepted, other D39–D52 still RECOMMENDED) · Implementation not started
+> ⚖️ Pending Indian counsel review · ⚠️ assumption or estimate · 🔍 to verify · Statuses: ACCEPTED, RECOMMENDED, PENDING PRODUCT OWNER DECISION, PENDING TECHNICAL VALIDATION, PENDING SPECIALIST VALIDATION, DEFERRED ([README](README.md#conventions))
 
 **Every cost figure in this document is an estimate ⚠️ built from the assumptions in §2, not a quote or a guaranteed price.**
 - **Prices:** vendor list prices (§1) were checked in December 2026 and must be rechecked quarterly.
@@ -85,6 +85,11 @@ These figures exclude the capacity costs in §3, so nothing is counted twice.
 | Guest views (500) | $0.066–0.076 | $0.010–0.020 |
 | **First-year variable** | **≈ $0.09–0.10** | **≈ $0.03–0.04** |
 
+**Revision 2.2 effects (estimates, not measured):**
+- **Two Blob stores (D51).** Approved web variants are copied from `media-private` to `media-public`. That adds about 3 copy operations per photo and about 10–15 MB of duplicated public storage per published celebration. The effect on the figures above is under $0.005.
+- **Private delivery through Functions.** Creator previews, the family review link and the admin queue read images through our own route with `Cache-Control: private, no-cache`. Each such image counts as a Function invocation plus Fast Data Transfer, and is not CDN-cached. This traffic is low: creators and reviewers only, never guests. Estimate: under $0.005 per celebration. Measured in S3.
+- **Draft exports (D39).** These are extra renders at the same unit cost as published exports, and the render rate limit caps them.
+
 ## 5. Delivery cost per 1,000 guest views
 
 | Path | Per 1K views | Basis |
@@ -151,29 +156,36 @@ These figures exclude the capacity costs in §3, so nothing is counted twice.
 - **Retention:** add the §6 retention effect for years 4+.
 - **At 1M/yr, the CDN contract needs renegotiating.** Above the largest published tier, the guest-page CDN choice must be revisited (Vercel Enterprise, or caching guest HTML at Cloudflare).
 
-## 11. Availability, archive and deletion policy (proposed; ⚖️ pending Indian counsel review)
+## 11. Availability, archive and deletion policy (PENDING PRODUCT OWNER DECISION #4; ⚖️ pending Indian counsel review)
 **Status:**
-- The parameters (3-year minimum, free annual renewal, 30-day restore, 12-month shutdown notice, 180-day takedown preservation) are PO decision #4, "Proposed: pending product owner".
+- The parameters (3-year minimum, free annual renewal, 30-day restore, 12-month shutdown notice, 180-day takedown preservation) are PO decision #4, **PENDING PRODUCT OWNER DECISION**.
 - All wording is ⚖️ pending Indian counsel review.
 - How the policy is enforced in data: [DATABASE-DESIGN §7](DATABASE-DESIGN.md).
+- **This section is the canonical source** for the customer-facing policy. Other documents summarise it and link here.
+- **Revision 2.2 wording fixes:**
+  - the notice rule now says what we *send*, so it no longer contradicts removal after an unanswered renewal;
+  - keepsake is defined as a presentation change only;
+  - drafts are excluded from the promise.
 
 | Element | Commitment |
 |---|---|
-| **Minimum guaranteed availability** | A published invitation stays online for **at least 3 years after its last event date** (or after first publish if no event has a date). The only exceptions are owner deletion and the legal/abuse rules below. A pricing or plan change never shortens this |
-| **Presentation over time** | "Live" until 90 days after the last event, then "Keepsake": the same content, past-tense framing, no countdown. Nothing is removed from the guest page and nothing is added to it |
-| **Optional annual renewal** | After the minimum period, the owner extends availability by one year at a time, **free**, with one click from an email or by signing in. Free renewal is guaranteed for invitations published under this policy version. Reminders go out at 60, 30 and 7 days before the date. A reminder counts only if delivered: if none of the three is delivered, the date moves one year later, once. If the owner doesn't renew, the invitation goes offline on the date; renewing within 30 days restores it; after that it is deleted. Every reminder links to the archive download |
+| **Minimum guaranteed availability** | A published invitation stays online for **at least 3 years after its last event date** (or after first publication if no event has a date). During the closed beta, "published" means approved by an admin. The only exceptions are owner deletion and the legal/abuse rules below. A pricing or plan change never shortens this |
+| **Drafts (2.2)** | A celebration that has never been published is **not covered** by the availability promise. It is kept while the account exists. Whether inactive drafts are deleted after a period, and with what notice, is PENDING PRODUCT OWNER DECISION (#21) and ⚖️ |
+| **Presentation over time** | "Live" until 90 days after the last event, then "Keepsake". **Keepsake is a presentation change only:** past-tense framing; the countdown and the day-of view switch off. The content (names, events, venues, families, photos, words) is never removed from the guest page, and nothing is added to it |
+| **Optional annual renewal** | After the minimum period, the owner extends availability by one year at a time, **free**, with one click from an email or by signing in. Free renewal is guaranteed for invitations published under this policy version (wording ⚖️; PO decision #4). **Reminders are sent** to the account email 60, 30 and 7 days before the date. If none of the three can be delivered (every one bounces), the date moves one year later, once, and the three reminders are sent again before the new date. If the owner doesn't renew, the invitation goes offline on the date; renewing within 30 days restores it; after that it is deleted. Every reminder links to the archive download |
 | **Archive and export rights** | While the account exists, the owner can download an archive at any time (ZIP: PDFs, PNGs, photos at the highest resolution we store, content as JSON), as well as individual PDFs and PNGs. A static-HTML copy is not promised (it may come later) |
 | **Owner-requested deletion** | Offline immediately; restorable for 30 days; then permanently deleted, including files. Copies in database backups age out within the backup window ⚖️. The link is never reused |
 | **Account deletion** | Every celebration the user owns is deleted as above (restore by signing in within 30 days); then the account is erased. Records we must keep (consent records, audit entries, takedown evidence) keep pseudonymous IDs for their legal periods ⚖️ |
 | **Legal and abuse takedowns** | Content that breaks the law or the content rules can be taken offline at any time, without notice, after a report, an order or our own review. The owner is told the reason where lawful and can appeal through the grievance officer. Content is preserved with restricted access for 180 days, or longer if an order requires, then deleted if the takedown stands ⚖️ |
-| **Service shutdown** | At least 12 months' notice, with archive downloads available throughout (PO decision #4 ⚖️) |
+| **Service shutdown** | At least 12 months' notice, with archive downloads available throughout (PO decision #4 ⚖️; the binding effect of this promise and of the free-renewal guarantee is PENDING SPECIALIST VALIDATION) |
+| **Backups** | Deleted data can remain in database backups until they age out within the backup window, and a restore never brings deleted data back (it replays recorded deletions first). Disclosed in the privacy notice ⚖️ |
 | **Internal optimisations** | We may compact stored files (for example, removing print masters after the keepsake transition while keeping final downloads). The guest page and downloads never visibly degrade |
 
 **Fairness charter (6 points, for the public page):**
 1. A price or plan change never makes an already-published invitation worse: no locking, deleting, watermarking, disabling or shortening its minimum period.
 2. Nothing is ever added to guest pages: no ads, no upsell banners, no third-party trackers. Any credit line is decided before the first publish (PO decision #8) and never changed for published invitations.
 3. At least 3 years online after your last event, then free annual renewal.
-4. Nothing is removed without notice and an archive offer, except when you delete it or it is taken down under the law or our content rules.
+4. Nothing published is removed without our sending notice to your account email at least 60, 30 and 7 days before, with an archive offer, except when you delete it or it is taken down under the law or our content rules.
 5. Guests never need an account, and guest data is never sold or used for advertising.
 6. Your content is yours: download it any time.
 
@@ -185,8 +197,12 @@ These figures exclude the capacity costs in §3, so nothing is counted twice.
 - **Limits** (`limits.ts`, stamped with `policyVersion`):
   - 30 photos, 15 MB per upload;
   - ≤ 3 slug renames;
-  - export renders ≤ 30/hour per celebration;
+  - export renders ≤ 30/hour per celebration, **draft exports included** (2.2);
+  - (2.2) ≤ 12,000 px per side and ≤ 40 MP decoded per photo; an upload rate limit per user;
   - active celebrations per account in beta.
+- **Storage hygiene (2.2):**
+  - the Cron sweeper deletes stale raw uploads in the private store after 1 hour;
+  - REJECTED and FAILED rows are purged after 7 days ([MEDIA-AND-EXPORT-ARCHITECTURE §3](MEDIA-AND-EXPORT-ARCHITECTURE.md)).
 - **Rate limits** (Vercel firewall): OTP send/verify per IP and per email; render and export routes; the report endpoint.
 - **Reviews:**
   - Monthly: cost per published celebration, plus a check of every [SYSTEM-ARCHITECTURE §3](SYSTEM-ARCHITECTURE.md) trigger.
@@ -201,3 +217,47 @@ These figures exclude the capacity costs in §3, so nothing is counted twice.
 - **FX:** ₹85–90 per $ ⚠️; check at budgeting time.
 - **Contingency:** recommended +20% on infrastructure estimates.
 
+## 14. Rendering PoC budget and spending ceilings (PO decision 14 Dec 2026)
+Markers: ✅ verified 13 Dec 2026 against the vendor page · 📄 from this document · ⚠️ estimate · 🔍 not verified · 💬 waiting for a real quotation.
+
+**Why Vercel Pro is needed (✅ 13 Dec 2026):**
+- **Memory.** Vercel's function limits page gives Hobby a maximum of 2 GB / 1 vCPU, and Pro 4 GB / 2 vCPU. Host A is specified at 3 GB ([INVITATION-RENDERING-ENGINE §4](INVITATION-RENDERING-ENGINE.md)).
+- **Terms.** Vercel's Terms of Service, §4 "Hobby Plan": "You shall only use the Services under a Hobby plan for your personal or non-commercial use." Whether the PoC counts as commercial use is the PO's reading; this is not a legal conclusion.
+- **Alternatives rejected:**
+  - 2 GB on Hobby: not the specified configuration;
+  - running only locally: not representative for group O;
+  - dropping host A: loses the preferred host.
+
+**Cloudflare free plan (✅ 13 Dec 2026, Browser Run limits page):**
+- **Limits:** 10 browser-minutes a day; Quick Actions 1 request every 10 s; 3 concurrent browsers.
+- **Enough for** host B's correctness checks (V, P, D).
+- **Not enough for** the load test (group O).
+
+| Item | Price basis | Class | Timing | Amount |
+|---|---|---|---|---|
+| Vercel Pro, 1 seat | Verified list price (§1) | **Mandatory** | Monthly, from PoC day 1 (not before) | $20/mo; PoC usage ≈ $0.10 ⚠️ |
+| Vercel Blob private store (test D2) | Verified list rates (§1) | Mandatory | Usage | < $1 ⚠️ |
+| Database for the M3 test | Neon free tier 🔍, or local Postgres | Mandatory | — | $0 |
+| Print round 1 (2 shops; A5 + A4; Marathi + English; grayscale) | 💬 | **Mandatory** | One-time | ⚠️ ₹3,000–8,000 |
+| Courier of prints to remote reviewers | 💬 | Mandatory if reviewers are remote | One-time | ⚠️ ₹500–1,500 |
+| Native review round 1 (4–8 reviewer-days) | 💬 | **Mandatory** | One-time | ⚠️ ₹10,000–48,000 |
+| Test devices (low-end Android, iPhone, Mac for Preview) | Borrow first | Access mandatory; purchase optional | One-time if bought | ₹0 if borrowed; ⚠️ ₹6,000–9,000 for a low-end Android |
+| Designer SOW 1 | 💬 day rate | **Mandatory** (#5) | Paid at milestones | Cap 18 days × rate |
+| Fonts | OFL ([INVITATION-RENDERING-ENGINE §3](INVITATION-RENDERING-ENGINE.md)) | — | — | $0 |
+| Cloudflare Workers Paid | Verified $5/mo (§1) | **Optional:** only if host B becomes the candidate (A fails O or D) | Monthly; cancel after Gate 1 | $5 |
+| Google Cloud, container C | — | **Deferred.** The container runs locally (Docker 🔍 licence terms, or Podman). It is deployed only if hosts A and B both fail | — | $0 |
+| Contingency: commercial font, print re-run | 💬 | Only on failure | One-time | Needs a new approval |
+| **Later phases (not the PoC)** | | Later | | Designer SOW 2; Marathi rounds 2–4; the Hindi/Gujarati W5 round; print round 2; counsel (#11); the security review; study participant incentives (not costed); domain (#1); paid Neon, Resend, Sentry; the monthly infrastructure budget (#13) |
+
+**Spending ceilings:**
+- **Cloud services during the PoC:** ≤ **$50** in total. Enforced by Vercel Spend Management: an alert at $30 and a pause at $50, set when the PoC starts.
+- **People, print and devices:** ≤ **₹60,000 ⚠️**, or accepted quotes + 15%, whichever is lower.
+- **Designer:** SOW 1, capped at 18 days × the quoted rate.
+- **These need another approval from the PO:**
+  - exceeding any ceiling;
+  - any new paid vendor or subscription, including a Google Cloud deployment, or Workers Paid beyond its trigger;
+  - any annual commitment;
+  - a commercial font;
+  - a print re-run;
+  - designer days beyond the cap;
+  - taking up SOW 2.
