@@ -32,7 +32,7 @@ for (const fx of Object.values(FIXTURES)) for (const l of fx.locales) {
 // ---- D1: setContent path vs URL path (same print shell served over local HTTP), compared after rasterising.
 let served = '';
 const srv = http.createServer((req, res) => { if (req.url === '/doc') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(served); } else { res.statusCode = 404; res.end(); } });
-await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
+await new Promise((r) => srv.listen(0, '127.0.0.1', () => r(undefined))); const port = /** @type {import('node:net').AddressInfo} */ (srv.address()).port;
 async function renderUrl(html, presetName) {
   served = html; const preset = PRESETS[presetName]; const ctx = await browser.createBrowserContext(); const page = await ctx.newPage();
   await page.setJavaScriptEnabled(false); await page.setViewport({ width: preset.width, height: preset.height, deviceScaleFactor: preset.dpr ?? 1 });
@@ -57,8 +57,8 @@ for (const fx of Object.values(FIXTURES)) for (const l of ['mr', 'en']) {
 srv.close();
 
 // ---- D2: interception — private image fulfilled; external fetch attempts produce no network request.
-const hits = []; const trap = http.createServer((req, res) => { hits.push(req.url); res.end('x'); }); await new Promise((r) => trap.listen(0, '127.0.0.1', r));
-const ext = `http://127.0.0.1:${trap.address().port}`;
+const hits = []; const trap = http.createServer((req, res) => { hits.push(req.url); res.end('x'); }); await new Promise((r) => trap.listen(0, '127.0.0.1', () => r(undefined)));
+const ext = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (trap.address()).port}`;
 const hostile = printShell({ idoc: FIXTURES.F1, locale: 'mr', surface: 'a5' }).replace('</body>',
   `<img src="${ext}/img.png"><link rel="stylesheet" href="${ext}/x.css"><iframe src="${ext}/frame"></iframe><img src="https://example.com/a.png"><video poster="${ext}/p.png"></video><style>.x{background:url(${ext}/bg.png)}</style><div class="x">x</div><script>fetch("${ext}/js")</script></body>`);
 const log = []; await render(browser, hostile, 'a5', { getAsset, log });
@@ -91,3 +91,8 @@ console.log('I2 OG dims', okc(R.I2, 'dimsOk'), '<=250KB', okc(R.I2, 'sizeOk'), '
 console.log('D1', okc(R.D1), JSON.stringify(R.D1.filter((r) => !r.ok)));
 console.log('D2', JSON.stringify(R.D2[0]));
 console.log('D3', okc(R.D3)); console.log('D4', JSON.stringify(R.D4[0]));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+R.ok = R.I1.every((r) => r.dimsOk && r.sizeOk) && R.I2.every((r) => r.dimsOk && r.sizeOk)
+  && ['D1', 'D2', 'D3', 'D4'].every((k) => R[k].length > 0 && R[k].every((r) => r.ok));
+console.log('ok', R.ok);
+process.exitCode = R.ok ? 0 : 1;

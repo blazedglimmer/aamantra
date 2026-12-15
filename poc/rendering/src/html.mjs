@@ -43,7 +43,8 @@ export function setAllowedUrlOrigins(origins) { allowedOrigins = new Set(origins
 export function assertSafeUrl(value) {
   const s = String(value);
   // A leading "/" but not "//" or "/\" (both are protocol-relative in browsers).
-  if (/^\/(?![\/\\])/.test(s) && !/[\u0000-\u001f\u007f]/.test(s)) return s;
+  // eslint-disable-next-line no-control-regex -- refusing control characters in URLs is the point of this check
+  if (/^\/(?![/\\])/.test(s) && !/[\u0000-\u001f\u007f]/.test(s)) return s;
   let u; try { u = new URL(s); } catch { throw new Error(`URL refused (unparseable): ${JSON.stringify(s)}`); }
   if (u.protocol !== 'https:' && u.protocol !== 'http:') throw new Error(`URL refused (scheme ${u.protocol})`);
   if (!allowedOrigins.has(u.origin)) throw new Error(`URL refused (origin ${u.origin} not allowed)`);

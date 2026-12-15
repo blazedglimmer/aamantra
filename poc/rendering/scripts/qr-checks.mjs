@@ -20,7 +20,8 @@ const leanVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/lea
 
 const ZX = path.join(ROOT, 'node_modules/zxing-wasm');
 const zx = await import('zxing-wasm/reader');
-zx.prepareZXingModule({ overrides: { wasmBinary: fs.readFileSync(path.join(ZX, 'dist/reader/zxing_reader.wasm')) }, fireImmediately: true });
+const wasm = fs.readFileSync(path.join(ZX, 'dist/reader/zxing_reader.wasm'));
+zx.prepareZXingModule({ overrides: { wasmBinary: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, fireImmediately: true });
 const decoderVersion = JSON.parse(fs.readFileSync(path.join(ZX, 'package.json'), 'utf8')).version;
 const decode = async (buf) => (await zx.readBarcodes(new Uint8Array(buf), { formats: ['QRCode'], tryHarder: true })).map((r) => ({ text: r.text, ecLevel: r.ecLevel, version: r.version, position: r.position }));
 
@@ -77,3 +78,5 @@ console.log('lean-qr', leanVersion, '| decoder', R.decoder);
 console.log('models:', R.models.map((m) => `v${m.version} ${m.symbolMm}mm(+qz ${m.totalMm}) det=${m.deterministic}`).join(' | '));
 console.log('print:', R.print.map((r) => `${r.fx}-${r.l}-${r.s} raster=${r.rasterImagesInPdf} ${decode ? Object.entries(r.decodes).map(([d, v]) => `${d}:${v.ok ? 'ok' : 'FAIL'}`).join(',') + ` size=${r.symbolMm} qz=${r.quietZoneDarkPixels}` : ''} ${r.ok ? 'PASS' : 'FAIL'}`).join('\n  '));
 console.log('ok', R.ok);
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+process.exitCode = R.ok ? 0 : 1;

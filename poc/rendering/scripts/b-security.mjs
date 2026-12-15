@@ -62,7 +62,7 @@ const deepMap = (o, f, parentIsLocaleMap = false) => {
 const summarise = (markup) => page.evaluate((m) => {
   const d = new DOMParser().parseFromString(`<!DOCTYPE html><html><head></head><body>${m}</body></html>`, 'text/html');
   const els = [...d.body.querySelectorAll('*')];
-  const texts = []; const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) texts.push(w.currentNode.data);
+  const texts = []; const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) texts.push(/** @type {Text} */ (w.currentNode).data);
   return { shape: els.map((e) => `${e.tagName}[${[...e.attributes].map((a) => a.name).join(',')}]`).join(' '), scripts: d.querySelectorAll('script,style,iframe,svg:not(.qr-code),math,noscript,textarea,title,a').length + d.querySelectorAll('svg.qr-code *:not(rect):not(path)').length,
     onAttrs: els.reduce((n, e) => n + [...e.attributes].filter((a) => /^on/i.test(a.name)).length, 0), styleAttrs: d.querySelectorAll('[style]').length,
     alts: [...d.querySelectorAll('img')].map((i) => i.getAttribute('alt')), texts };
@@ -76,6 +76,7 @@ for (const surface of ['web', 'a5', 'og']) {
     const s = await summarise(got);
     // Composed strings (e.g. "date · time", "bride & groom") contain the payload; plain ones equal it.
     // The HTML parser normalises CR and CRLF to LF and NUL to U+FFFD or nothing (HTML spec); compare after that.
+    // eslint-disable-next-line no-control-regex -- hostile payloads contain NUL; matching it is the point of the test
     const norm = (x) => x.replace(/\r\n?/g, '\n'); const exp = [norm(p).replace(/\u0000/g, '\uFFFD'), norm(p).replace(/\u0000/g, '')];
     const textsOk = s.texts.filter((t) => t !== '&' && t !== '·').every((t) => exp.some((e) => t.includes(e)));
     const fail = [];
@@ -95,6 +96,7 @@ for (const surface of ['a5', 'a4']) for (const p of PAYLOADS) {
   const idoc = { ...fx, shareUrl: p }; const got = b({ idoc, locales: ['mr'], surface, assetUrl: asset });
   const parsed = await (async () => { const pg = await (await browserForHead()).newPage(); const r = await pg.evaluate((m) => { const d = new DOMParser().parseFromString(`<!DOCTYPE html><body>${m}`, 'text/html'); const q = d.querySelector('svg.qr-code');
     return { bad: d.querySelectorAll('script,style,iframe,svg:not(.qr-code),math,noscript,textarea,a').length + d.querySelectorAll('[style]').length + [...d.querySelectorAll('*')].reduce((n, e) => n + [...e.attributes].filter((a) => /^on/i.test(a.name)).length, 0), label: q?.getAttribute('aria-label') }; }, got); await pg.close(); return r; })();
+  // eslint-disable-next-line no-control-regex -- hostile payloads contain NUL; matching it is the point of the test
   const ok = parsed.bad === 0 && (parsed.label === p.replace(/\r\n?/g, '\n').replace(/\u0000/g, '\uFFFD') || parsed.label === p.replace(/\r\n?/g, '\n').replace(/\u0000/g, '') || parsed.label === p);
   R.hostileQr.push({ surface, payload: p, ...parsed, ok });
 }
@@ -106,9 +108,10 @@ for (const p of PAYLOADS) {
   const pg = await (await browserForHead()).newPage();
   const r = await pg.evaluate((m) => { const d = new DOMParser().parseFromString(m, 'text/html'); const all = [...d.querySelectorAll('*')];
     return { scripts: d.querySelectorAll('script').length, moduleScriptOk: d.querySelectorAll('script[type=module][src="/assets/islands.x.js"]').length === 1, inline: d.querySelectorAll('script:not([src])').length,
-      styles: d.querySelectorAll('style,[style]').length, on: all.reduce((n, e) => n + [...e.attributes].filter((a) => /^on/i.test(a.name)).length, 0), headEls: d.head.children.length, title: d.title, desc: d.querySelector('meta[name=description]')?.content }; }, html);
+      styles: d.querySelectorAll('style,[style]').length, on: all.reduce((n, e) => n + [...e.attributes].filter((a) => /^on/i.test(a.name)).length, 0), headEls: d.head.children.length, title: d.title, desc: d.querySelector('meta[name=description]')?.getAttribute('content') }; }, html);
   await pg.close();
   const norm = (x) => x.replace(/\r\n?/g, '\n');
+  // eslint-disable-next-line no-control-regex -- hostile payloads contain NUL; matching it is the point of the test
   const ok = r.scripts === 1 && r.moduleScriptOk && !r.inline && !r.styles && !r.on && r.headEls === 15 && (r.title.includes(norm(p).trim().replace(/\s+/g, ' ')) || /[\u0000\uD800]/.test(p)) && r.desc.includes(norm(p).replace(/\u0000/g, '\uFFFD').replace(/\n/g, '\n').slice(0, 3)) ;
   R.hostileHead.push({ payload: p, ...r, ok });
 }
@@ -167,3 +170,5 @@ R.summary = {
 R.ok = !R.equivalence.mismatches.length && !R.hostile.failures.length && !R.urls.wronglyAccepted.length && !R.urls.wronglyRefused.length && R.policy.every((p) => p.ok) && R.forgery.every((p) => p.ok) && R.hostileQr.every((r) => r.ok) && R.hostileHead.every((r) => r.ok);
 fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify(R, null, 1));
 console.log(JSON.stringify({ ok: R.ok, ...R.summary, viaComposition: R.urls.viaComposition, hostileFailures: R.hostile.failures.slice(0, 5), mismatches: R.equivalence.mismatches.slice(0, 5), wronglyAccepted: R.urls.wronglyAccepted, policyFails: R.policy.filter((p) => !p.ok), forgery: R.forgery, qrFails: R.hostileQr.filter((r) => !r.ok).slice(0, 3), headFails: R.hostileHead.filter((r) => !r.ok).slice(0, 3) }, null, 1));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+process.exitCode = R.ok ? 0 : 1;

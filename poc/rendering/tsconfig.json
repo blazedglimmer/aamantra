@@ -1,0 +1,21 @@
+{
+  // Type check for the rendering PoC (JavaScript checked by TypeScript; nothing is emitted).
+  // Uses the TypeScript and @types/node already installed at the repository root: no PoC dependency is added.
+  // Not strict: the PoC is plain JavaScript; this catches undefined names, wrong calls and bad property access.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2024",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "jsx": "preserve",
+    "types": ["node"],
+    "typeRoots": ["../../node_modules/@types"],
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src/**/*", "scripts/**/*", "fixtures/**/*", "test/**/*"],
+  "exclude": ["node_modules", "out", "experiments", "guest-app"]
+}

@@ -25,13 +25,14 @@ function calibrationPage(surface) {
   // Corner ticks: two separate lines per corner (1 mm gap at the corner so each can be measured alone).
   // The edge of each line that faces the page edge lies on the 6 mm safe-zone line.
   // [id, x, y, w, h, safe-line edge: which edge of the line is the safe-zone line, expected position in mm]
+  /** @type {Array<[id: string, x: number, y: number, w: number, h: number, edge?: string, expect?: number]>} */
   const marks = [
     ['tl-h', S + 1, S, L, T, 'top', S], ['tl-v', S, S + 1, T, L, 'left', S],
     ['tr-h', W - S - 1 - L, S, L, T, 'top', S], ['tr-v', W - S - T, S + 1, T, L, 'right', W - S],
     ['bl-h', S + 1, H - S - T, L, T, 'bottom', H - S], ['bl-v', S, H - S - 1 - L, T, L, 'left', S],
     ['br-h', W - S - 1 - L, H - S - T, L, T, 'bottom', H - S], ['br-v', W - S - T, H - S - 1 - L, T, L, 'right', W - S],
     ['bar-h', (W - 100) / 2, 60, 100, 0.4], ['bar-v', 30, H / 2 - 50, 0.4, 100],
-    ...Array.from({ length: 11 }, (_, i) => [`tick-h-${i * 10}`, (W - 100) / 2 + i * 10 - T / 2, 56.5, T, 3]),
+    ...Array.from({ length: 11 }, (_, i) => /** @type {[string, number, number, number, number]} */ ([`tick-h-${i * 10}`, (W - 100) / 2 + i * 10 - T / 2, 56.5, T, 3])),
   ];
   const css = `@page calib{margin:0}.calib{page:calib;break-before:page;position:relative;width:${W}mm;height:${H - 20}mm;font-family:"Body-en";color:#000}`
     + `.calib .m{position:absolute;background:#000}.calib p{position:absolute;left:40mm;font-size:9pt;line-height:1.3;width:${W - 60}mm}`
@@ -83,3 +84,5 @@ R.ok = R.files.every((f) => f.pages === f.productPages + 1 && f.contentPagesIden
 fs.writeFileSync(path.join(ROOT, 'report/data/print-shop-files.json'), JSON.stringify(R, null, 1));
 console.log(R.files.map((f) => `${f.file}: ${f.pages}p (${f.productPages}+1) box ${f.mediaBoxPt.join('×')}pt=${f.mediaBoxMm.join('×')}mm identical=${f.contentPagesIdenticalToProduct} bars ${f.barHorizontalMm}/${f.barVerticalMm}mm safe-line worst dev ${f.safeLineWorstDeviationMm}mm`).join('\n'));
 console.log('ok', R.ok, '→', OUT);
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+process.exitCode = R.ok ? 0 : 1;

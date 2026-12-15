@@ -22,6 +22,7 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>'
 
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 4200, height: 1000 }, deviceScaleFactor: 1 });
+/** @type {any[]} */ // rows are either compared (with ok) or not-covered (reported separately, as in V1)
 const results = [];
 for (const font of FONTS.filter((f) => !only.length || only.includes(f.id))) {
   const items = [];
@@ -36,7 +37,7 @@ for (const font of FONTS.filter((f) => !only.length || only.includes(f.id))) {
     const args = [fontPath(font), s.text, `--font-size=${SIZE}`, `--language=${s.lang}`, `--script=${script}`, '--margin=8'];
     const svg = s.cat === 'mixed' ? refSvg(fontBytes(font), s.text, s.lang, script, SIZE) : (await run(HB_VECTOR, [...args, '-O', 'svg'], { maxBuffer: 1 << 26 })).stdout;
     const shape = (await run(HB_SHAPE, [fontPath(font), s.text, `--language=${s.lang}`, `--script=${script}`, '--no-glyph-names', '--no-positions', '--no-clusters'])).stdout.trim();
-    return { svg, gids: shape.replace(/[\[\]]/g, '').split('|').map(Number) };
+    return { svg, gids: shape.replace(/[[\]]/g, '').split('|').map(Number) };
   });
   for (let b = 0; b < items.length; b += 20) {
     const batch = items.slice(b, b + 20);
@@ -69,3 +70,7 @@ const file = path.join(ROOT, 'report/data', only.length ? `v1-${only.join('_')}.
 fs.mkdirSync(path.dirname(file), { recursive: true });
 fs.writeFileSync(file, JSON.stringify({ chromium: 'local', size: SIZE, results }, null, 1));
 console.log('wrote', path.relative(ROOT, file));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+const failed = results.filter((r) => r.status !== 'not-covered' && !r.ok);
+console.log('ok', !failed.length, failed.length ? JSON.stringify(failed.slice(0, 5).map((r) => [r.font, r.id, r.status])) : '');
+process.exitCode = failed.length ? 1 : 0;

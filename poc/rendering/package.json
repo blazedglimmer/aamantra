@@ -8,7 +8,17 @@
   },
   "scripts": {
     "fonts": "node scripts/fetch-fonts.mjs",
-    "env": "node scripts/env-manifest.mjs"
+    "env": "node scripts/env-manifest.mjs",
+    "lint": "node ../../node_modules/eslint/bin/eslint.js .",
+    "typecheck": "node ../../node_modules/typescript/bin/tsc -p tsconfig.json && node scripts/prepare-guest-app.mjs && node ../../node_modules/typescript/bin/tsc -p guest-app/tsconfig.check.json",
+    "test:unit": "node --test test/",
+    "test:integration": "node scripts/prepare-guest-app.mjs && npm --prefix guest-app run build && node scripts/m-tests.mjs && node scripts/image-draft-checks.mjs",
+    "test:security": "node scripts/b-security.mjs",
+    "test:qr": "node scripts/qr-checks.mjs",
+    "test:indic": "node scripts/indic-checks.mjs",
+    "test:m4": "node scripts/m4-parity.mjs",
+    "test:pdf": "node scripts/pdf-checks.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test:unit && npm run test:security"
   },
   "devDependencies": {
     "@react-pdf/renderer": "4.9.2",

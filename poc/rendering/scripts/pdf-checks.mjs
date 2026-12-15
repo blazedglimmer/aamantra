@@ -27,7 +27,7 @@ const squash = (s) => s.normalize('NFC').replace(/\s+/g, '');
 const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
 async function pdfjsText(file) {
   const task = pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), useSystemFonts: false, disableFontFace: true, verbosity: 0 }); const doc = await task.promise;
-  let out = ''; for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); out += c.items.map((it) => it.str + (it.hasEOL ? '\n' : '')).join('') + '\n'; }
+  let out = ''; for (let i = 1; i <= doc.numPages; i++) { const c = await (await doc.getPage(i)).getTextContent(); out += c.items.map((it) => ('str' in it ? it.str + (it.hasEOL ? '\n' : '') : '')).join('') + '\n'; }
   await task.destroy(); return out;
 }
 
@@ -93,3 +93,8 @@ const agg = {}; for (const r of results.X1) { const k = `${r.l} ${r.tool}`; (agg
 const prim = results.X1.filter((r) => r.role === 'primary');
 console.log('X1 primary target (pdftotext: exact 1.000, CER 0):', `${prim.filter((r) => r.targetMet).length}/${prim.length}`, JSON.stringify(prim.filter((r) => !r.targetMet).map((r) => `${r.fx}-${r.l}-${r.s}:${r.exactRate}/${r.cer}`)));
 for (const [k, v] of Object.entries(agg)) console.log('X1', k.padEnd(14), k.endsWith('pdf.js') ? '(viewer compatibility)' : '(primary)', 'exact', (v.reduce((a, r) => a + r.exactRate, 0) / v.length).toFixed(3), 'CER', (v.reduce((a, r) => a + r.cer, 0) / v.length).toFixed(4));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+// P3 (page box, ±0.1 pt) currently FAILS by PO decision, so this script exits 1 until P3 is resolved.
+const ok = { P1: results.P1.every((r) => r.ok) && results.P1cmap.every((r) => !r.uncovered?.length), P3: results.P3.every((r) => r.ok), P4: results.P4.every((r) => r.ok), X1: results.X1.filter((r) => r.role === 'primary').every((r) => r.targetMet) };
+console.log('ok', JSON.stringify(ok));
+process.exitCode = Object.values(ok).every(Boolean) ? 0 : 1;

@@ -39,7 +39,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 119106,
+   "bytes": 119101,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -69,7 +69,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 121256,
+   "bytes": 121264,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -99,7 +99,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 125081,
+   "bytes": 125078,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -159,7 +159,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 119101,
+   "bytes": 119102,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -189,7 +189,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 121255,
+   "bytes": 121264,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -309,7 +309,7 @@
     1920
    ],
    "dimsOk": true,
-   "bytes": 121264,
+   "bytes": 121255,
    "sizeOk": true,
    "colourChunks": [
     "sRGB"
@@ -573,12 +573,12 @@
   {
    "fulfilledPrivate": 1,
    "blocked": [
-    "http://127.0.0.1:55133/x.css",
+    "http://127.0.0.1:65306/x.css",
     "https://example.com/a.png",
-    "http://127.0.0.1:55133/p.png",
-    "http://127.0.0.1:55133/img.png",
-    "http://127.0.0.1:55133/frame",
-    "http://127.0.0.1:55133/bg.png"
+    "http://127.0.0.1:65306/p.png",
+    "http://127.0.0.1:65306/img.png",
+    "http://127.0.0.1:65306/frame",
+    "http://127.0.0.1:65306/bg.png"
    ],
    "externalRequestsReceived": [],
    "ok": true

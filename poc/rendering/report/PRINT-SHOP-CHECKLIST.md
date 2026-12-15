@@ -81,23 +81,66 @@ For each shop and printer, record:
 
 Results go into the Gate 1 report under group R and P3. **P3 cannot close on these files alone.** The PO decides how to resolve the ±0.1 pt page-box failure, using this evidence.
 
-## 5. Asking for a quote (can be sent as is; no order is placed)
+## 5. Quote request (ready for the PO to send; not sent)
 
-> Hello. We would like a quote for a small **print-quality test**. Nothing will be distributed.
-> - **Files:** 12 PDF files: 6 at A5 (3 pages each, plus 1 file of 4 pages) and 6 at A4 (2 pages each, plus 1 file of 3 pages). One copy of each. They contain sample invitation text in Marathi and English, a sample photo, a QR code and one calibration page each.
-> - **Printing:** single-sided, at 100% (actual size), trimmed to A5 (148 × 210 mm) and A4 (210 × 297 mm).
-> - **Paper:** your standard invitation card, plus one set on plain 100 gsm paper if that is cheap.
-> - **Please tell us:**
->   - the price per item and in total;
->   - the paper and printer or press you would use;
->   - whether you preflight the files, and what your software reports about the page size;
->   - your trim tolerance;
->   - the turnaround time;
->   - whether we collect the prints, or the price for courier.
+**Status:** **not sent**, and no shop has been contacted.
+- The PO sends it, or approves the next step, **after confirming the city**.
+- It commits to nothing and costs nothing.
+- Attach nothing with the first message. The files are sent only after a quote is accepted (§6).
+
+> Hello. We would like a quote for a small **print-quality test**. It is not an order, and nothing will be distributed.
+>
+> **Files:** 12 PDF files, one copy of each, single-sided. In total:
+> - **A5:** 6 files, 20 pages. Four files have 3 pages and two have 4.
+> - **A4:** 6 files, 16 pages. Two files have 2 pages and four have 3.
+>
+> They contain sample invitation text in Marathi and English, a sample photo, a QR code, and a **calibration page** as the last page of each file.
+>
+> **Paper:** your standard invitation card; please name the type, gsm and finish. If cheap, add one extra set on plain 80–100 gsm paper.
+>
+> **Printing and scaling:**
+> - Print at **100% (actual size)**.
+> - **No "fit to page", no shrinking and no centring adjustments.**
+> - If your software rescales or re-centres the files, please tell us rather than correcting it.
+>
+> **Page size:**
+> - The A5 files measure **148.17 × 209.89 mm**, not exactly 148 × 210 mm. A4 measures 209.89 × 297.01 mm.
+> - There is no bleed and no trim or bleed box; all content is at least 6 mm inside the page.
+> - Please tell us **what size your preflight or RIP detects**, and quote **any warning text exactly**.
+>
+> **Trim:** to 148 × 210 mm (A5) and 210 × 297 mm (A4). Please state your trim tolerance.
+>
+> **Calibration page:**
+> - Please print it at the same settings as the other pages.
+> - It has two 100 mm bars and corner lines 6 mm from each edge. We will measure them after trimming.
+>
+> **QR code:**
+> - Please print it **sharp and in solid black**, with no screening or dithering.
+> - Keep the white margin around it clear.
+> - We will test-scan it with phones.
+>
+> **Please tell us:**
+> - the price per page or item, and the total;
+> - the paper, and the printer or press model;
+> - the size your preflight detects, and any warnings;
+> - your trim tolerance;
+> - the turnaround time;
+> - collection, or the price of courier.
 >
 > We will confirm before you print anything.
 
-The quote request carries no personal details beyond the business contact used to send it. It contains no customer, wedding or real names.
+**What the quote request leaves out:**
+- **Personal details:** none, beyond the business contact used to send it.
+- **Real content:** no customer, wedding or real names, and no real photographs. The files hold synthetic fixtures only.
+
+### 5.1 Send package (after a quote is accepted and the PO approves)
+
+| Item | Where |
+|---|---|
+| The 12 PDFs, exactly as frozen; never regenerated | `report/evidence/print-shop-2026-12-14/*.pdf` |
+| Checksums. Run `sha256sum -c SHA256SUMS` in that folder before sending; all 12 must report OK | `report/evidence/print-shop-2026-12-14/SHA256SUMS` (same hashes as `report/data/print-shop-files.json`) |
+| Instructions for the shop | §2 of this checklist |
+| What to measure on return | §3 and §4 of this checklist; recorded in [PRINT-VALIDATION-LOG.md](PRINT-VALIDATION-LOG.md) |
 
 ## 6. Budget and approval
 

@@ -9,7 +9,7 @@ import React from 'react';
 import { Document, Page, Text, Font, renderToBuffer } from '@react-pdf/renderer';
 import { FONTS, fontPath, fontBytes, missing } from '../src/fonts.mjs';
 import { launch } from '../src/browser.mjs';
-import { crop, compareWords, sideBySide } from '../src/compare.mjs';
+import { compareWords, sideBySide } from '../src/compare.mjs';
 import { refSvg } from '../src/hbref.mjs';
 import { PDFTOPPM } from '../src/tools.mjs';
 const run = promisify(execFile);
@@ -34,7 +34,7 @@ const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 4200, height: 600 } });
 async function rasterSvg(svg) {
   await page.setContent(`<body style="margin:0;background:#fff"><img id=i src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"></body>`);
-  await page.waitForFunction(() => document.getElementById('i').complete);
+  await page.waitForFunction(() => /** @type {HTMLImageElement} */ (document.getElementById('i')).complete);
   return PNG.sync.read(await page.locator('#i').screenshot());
 }
 const results = [];
@@ -44,7 +44,7 @@ for (const [fid, langs] of pick) {
     const ref = await rasterSvg(refSvg(fontBytes(font), s.text, s.lang, SCRIPT[s.lang], SIZE));
     const rec = { font: fid, id: s.id, lang: s.lang, cat: s.cat };
     try {
-      const svg = await satori({ type: 'div', props: { style: { display: 'flex', fontFamily: 'T', fontSize: SIZE, color: '#000', background: '#fff', padding: 8, whiteSpace: 'pre' }, children: s.text } },
+      const svg = await satori(/** @type {any} plain element object; satori is typed for React elements */ ({ type: 'div', props: { style: { display: 'flex', fontFamily: 'T', fontSize: SIZE, color: '#000', background: '#fff', padding: 8, whiteSpace: 'pre' }, children: s.text } }),
         { width: Math.max(400, s.text.length * 80), height: 160, fonts: [{ name: 'T', data: fontBytes(font), weight: 400, style: 'normal' }] });
       const img = await rasterSvg(svg); const c = compareWords(img, ref);
       rec.n1 = c.ok ? 'match' : 'flagged'; rec.n1detail = c.reason;
@@ -63,3 +63,8 @@ const sum = {};
 for (const r of results) for (const k of ['n1', 'n2']) { const key = `${k}:${r.lang}`; sum[key] ??= { match: 0, flagged: 0, error: 0 }; sum[key][r[k]]++; }
 console.table(sum);
 fs.writeFileSync(path.join(ROOT, 'report/data/v3-results.json'), JSON.stringify({ summary: sum, results }, null, 1));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+// The negative controls must be DETECTED on Marathi (both engines flagged), with no errors anywhere.
+const ok = sum['n1:mr'].flagged > 0 && sum['n2:mr'].flagged > 0 && Object.values(sum).every((v) => v.error === 0);
+console.log('ok', ok);
+process.exitCode = ok ? 0 : 1;

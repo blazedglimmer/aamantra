@@ -65,6 +65,25 @@ node scripts/env-manifest.mjs
   - `experiments/p3` and `experiments/pdf-extraction` still run as is. The P3 sweep now also evaluates the single-precision page-box model.
   - `experiments/indic/coverage.mjs` prints its coverage table, then stops at the Hind Vadodara probe, because that font was removed from the registry. `scripts/indic-checks.mjs` covers that failure mode now.
 
+## Quality checks (independent of the application, added 15 Dec 2026)
+
+The root ESLint config ignores `poc/**`, so the application's lint never sees the PoC. The PoC has its own checks instead.
+- **Prerequisites:** `npm ci` at the repository root and in `poc/rendering`. The lint and type-check commands use the root's ESLint and TypeScript, so the PoC adds no dependency for them.
+- **Exit codes:** every command exits non-zero if any of its checks fails.
+
+| Command | What it checks |
+|---|---|
+| `npm run lint` | ESLint core recommended rules on `src/`, `scripts/`, `fixtures/`, `test/` and the guest app's own files. Frozen `experiments/` and generated copies are excluded |
+| `npm run typecheck` | TypeScript `checkJs` on the same code; then the guest app's routes and `lib` files, with Next.js types |
+| `npm run test:unit` | `node --test test/`: the HTML builder (escaping, refusals, URL policy, forgery), the QR model and the composition invariants |
+| `npm run test:integration` | Prepares and builds the guest app, then runs M1–M3 (`m-tests`) and I1/I2 plus D1–D4 (`image-draft-checks`) |
+| `npm run test:security` | `b-security`: equivalence with React, and hostile text, QR, head and URL input |
+| `npm run test:qr` | `qr-checks`: QR policy, and decoding from the print PDFs with the pinned `zxing-wasm` |
+| `npm run test:indic` | `indic-checks`: the language rule, no OS font fallback, coverage and negative controls |
+| `npm run test:m4` | `m4-parity` levels 1–3 |
+| `npm run test:pdf` | `pdf-checks` (P1, P3, P4, X1). **Exits 1 while P3 fails** (±0.1 pt; PO decision) |
+| `npm run check` | lint + typecheck + test:unit + test:security |
+
 ## Safety rules (INVITATION-RENDERING-ENGINE §8.1)
 
 - **Internal endpoints:** `/internal/*` routes return 404 unless `POC_INTERNAL_TOKEN` (≥ 32 characters) is set and sent as a bearer token. Unset the token after the runs.

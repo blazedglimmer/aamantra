@@ -1,13 +1,12 @@
 // M4 print parity (SYSTEM-ARCHITECTURE §6.3), local Chromium. Three parts, all must pass;
 // the signed human review (designer + Marathi reviewer) is separate and mandatory.
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
 import { PNG } from 'pngjs'; import pixelmatch from 'pixelmatch';
 import { FIXTURES } from '../fixtures/fixtures.mjs';
 import { printShell } from '../src/shells.mjs';
 import { launchLocal, render } from '../src/renderer.mjs';
 import { getAsset, ensureAssets } from '../src/assets.mjs';
 import { crop, inkMask, bbox } from '../src/compare.mjs';
-import { FACES } from '../src/styles.mjs';
 import { PDFTOPPM } from '../src/tools.mjs';
 const ROOT = path.resolve(import.meta.dirname, '..'); const G = path.join(ROOT, 'guest-app'); const OUT = path.join(ROOT, 'out/m4'); fs.mkdirSync(OUT, { recursive: true });
 ensureAssets();
@@ -95,7 +94,7 @@ for (const fx of Object.values(FIXTURES)) for (const l of fx.locales) {
   page.on('request', async (q) => { const u = q.url(); if (u.startsWith('data:')) return q.continue(); if (u.startsWith('https://assets.invalid/')) { const a = await getAsset(u.split('/').pop()); return q.respond({ status: 200, contentType: a.contentType, body: a.body }); } return q.abort(); });
   await page.setContent(html, { waitUntil: 'load' }); await page.evaluate(async () => { await document.fonts.ready; });
   const pageH = (210 - 32) * MM / PT_PER_PX;
-  const rects = await page.evaluate((maxY) => [...document.querySelectorAll('[data-section]')].map((e) => { const r = e.getBoundingClientRect(); return { name: e.dataset.section, x: r.x, y: r.y, w: r.width, h: r.height }; }).filter((r) => r.y + r.h <= maxY), pageH);
+  const rects = await page.evaluate((maxY) => [...document.querySelectorAll('[data-section]')].map((e) => { const r = e.getBoundingClientRect(); return { name: e.getAttribute('data-section'), x: r.x, y: r.y, w: r.width, h: r.height }; }).filter((r) => r.y + r.h <= maxY), pageH);
   const shot = PNG.sync.read(Buffer.from(await page.screenshot({ fullPage: true, type: 'png' })));
   await ctx.close();
   const s = DPI / 96; const offX = 14 * MM, offY = 16 * MM; // page margins in pt
@@ -123,3 +122,9 @@ console.log('calibration (identical runs):', JSON.stringify(R.calibration.map((c
 console.log('env: foreign fonts', JSON.stringify(R.env.filter((e) => !e.ok).map((e) => e.slug + ':' + e.foreign)), 'fonts seen', JSON.stringify([...new Set(R.env.flatMap((e) => [...e.webFonts, ...e.printFonts]))]));
 console.log('level2:', R.level2.map((r) => `${r.slug}${r.mandatory ? '*' : ''} ${r.ok ? 'PASS' : 'FAIL'} ${r.pct ?? JSON.stringify(r.sizeMismatch)}% c${r.maxCluster ?? ''}`).join(' | '));
 console.log('level3:', R.level3.map((r) => `${r.fx}-${r.l}${r.mandatory ? '*' : ''} ${r.ok ? 'PASS' : 'FAIL'} worst ${r.worstPt}pt n=${r.sections} ${r.failing.join(',')}`).join(' | '));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+// Mandatory locales (mr, en) must pass levels 2 and 3; hi/gu are informational, as in the criterion.
+R.ok = R.calibration.every((c) => c.pct === 0) && R.env.every((r) => r.ok)
+  && R.level2.filter((r) => r.mandatory).every((r) => r.ok) && R.level3.filter((r) => r.mandatory).every((r) => r.ok);
+console.log('ok', R.ok);
+process.exitCode = R.ok ? 0 : 1;

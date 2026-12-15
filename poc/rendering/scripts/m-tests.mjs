@@ -12,9 +12,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function start(cmd, port) {
   const p = spawn(process.execPath, [path.join(G, 'node_modules/next/dist/bin/next'), cmd, '-p', String(port)], { cwd: G, env, stdio: ['ignore', 'pipe', 'pipe'] });
   let log = ''; p.stdout.on('data', (d) => (log += d)); p.stderr.on('data', (d) => (log += d));
-  p.log = () => log; return p;
+  return Object.assign(p, { log: () => log });
 }
-async function waitUp(url) { for (let i = 0; i < 120; i++) { try { const r = await fetch(url); if (r.status) return; } catch {} await sleep(500); } throw new Error('server did not start ' + url); }
+async function waitUp(url) { for (let i = 0; i < 120; i++) { try { const r = await fetch(url); if (r.status) return; } catch { /* server not listening yet: retry */ } await sleep(500); } throw new Error('server did not start ' + url); }
 const stop = async (p) => { p.kill(); await sleep(1500); };
 const counters = async (port) => (await fetch(`http://localhost:${port}/internal/counters`, { headers: { authorization: `Bearer ${TOKEN}` } })).json();
 const normalise = (html) => html.replace(/\/assets\/(inv|islands)\.[0-9a-f]{10}\./g, '/assets/$1.HASH.');
@@ -49,7 +49,7 @@ R.security.assetRobots = (await fetch(`${BASE}/assets/fonts/Mukta-Regular.ttf`, 
     await page.goto(`${BASE}/i/${s}`, { waitUntil: 'networkidle' });
     const other = s.endsWith('-en') ? 'mr' : 'en';
     const before = page.url(); await page.click(`nav.langs a[data-lang="${other}"]`); await sleep(300);
-    const shown = await page.evaluate(() => [...document.querySelectorAll('article.inv')].find((a) => !a.hidden)?.dataset.locale);
+    const shown = await page.evaluate(() => [...document.querySelectorAll('article.inv')].find((a) => !a.hasAttribute('hidden'))?.getAttribute('data-locale'));
     const htmlLang = await page.evaluate(() => document.documentElement.lang);
     R.M2browser.push({ slug: s, cspViolations: violations.length, violationSamples: [...new Set(violations)].slice(0, 3), scriptRequests: scripts.length, island: shown === other && htmlLang === other && page.url() !== before, ok: violations.length === 0 && shown === other });
     await ctx.close();
@@ -86,3 +86,12 @@ console.log('M3 first request (prerendered f1/f2 vs runtime f3):', JSON.stringif
 console.log('M3 local latency p50/p95 ms:', JSON.stringify(R.M3.map((r) => `${r.p50ms}/${r.p95ms}`)));
 console.log('M2 browser: CSP violations', R.M2browser.reduce((n, r) => n + r.cspViolations, 0), 'island ok', R.M2browser.filter((r) => r.island).length + '/' + R.M2browser.length);
 console.log('M3 restart', JSON.stringify(R.M3restart)); console.log('security', JSON.stringify(R.security));
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+const zero = (c) => c.db === 0 && c.renders === 0;
+R.ok = R.M1.ok && R.M1determinism.changed.length === 0 && R.M1determinism.afterRestartIdentical === R.M1determinism.of
+  && R.M2.every((r) => r.ok) && R.M2browser.every((r) => r.ok)
+  && R.M3.every((r) => zero(r.req2to50) && (!r.prerendered || zero(r.first))) && zero(R.M3restart)
+  && R.security.countersWithoutToken === 404 && R.security.countersWrongToken === 404 && R.security.unknownSlug === 404
+  && /noindex/.test(R.security.robotsHeader) && /noindex/.test(R.security.assetRobots);
+console.log('ok', R.ok);
+process.exitCode = R.ok ? 0 : 1;

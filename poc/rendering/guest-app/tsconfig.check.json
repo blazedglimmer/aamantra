@@ -1,0 +1,8 @@
+{
+  // Type check of the guest app's own sources (routes and non-generated lib files), run after
+  // scripts/prepare-guest-app.mjs. Uses the root TypeScript; Next.js types come from guest-app/node_modules.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "typeRoots": ["../../../node_modules/@types"], "module": "esnext", "moduleResolution": "bundler" },
+  "include": ["app/**/*", "lib/data.mjs", "lib/print-shell.mjs", "next.config.mjs"],
+  "exclude": ["node_modules", ".next"]
+}

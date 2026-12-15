@@ -35,7 +35,7 @@ async function inspect(html, presetName, locale) {
     const lang = await page.evaluate((loc) => {
       const bad = []; let textEls = 0;
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim()) continue; const el = n.parentElement; if (el.closest('[hidden]')) continue; textEls++;
+      while (w.nextNode()) { const n = /** @type {Text} */ (w.currentNode); if (!n.data.trim()) continue; const el = n.parentElement; if (el.closest('[hidden]')) continue; textEls++;
         const own = el.getAttribute('lang'); const inArticle = el.closest('article.inv');
         const expect = inArticle ? inArticle.getAttribute('lang') : null;
         if (!own) bad.push({ el: el.tagName, cls: el.className, text: n.data.slice(0, 20), why: 'no lang on text container' });
@@ -48,19 +48,19 @@ async function inspect(html, presetName, locale) {
     const s = await page.createCDPSession(); await s.send('DOM.enable'); await s.send('CSS.enable');
     const { root } = await s.send('DOM.getDocument', { depth: -1 });
     const { nodeIds } = await s.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'article.inv:not([hidden]) [lang]' });
-    const used = new Map();
-    for (const id of nodeIds) { try { const { fonts } = await s.send('CSS.getPlatformFontsForNode', { nodeId: id }); for (const f of fonts) { const k = `${f.familyName}|${f.isCustomFont}`; used.set(k, (used.get(k) ?? 0) + f.glyphCount); } } catch {} }
+    const used = new Map(); const queryErrors = [];
+    for (const id of nodeIds) { try { const { fonts } = await s.send('CSS.getPlatformFontsForNode', { nodeId: id }); for (const f of fonts) { const k = `${f.familyName}|${f.isCustomFont}`; used.set(k, (used.get(k) ?? 0) + f.glyphCount); } } catch (e) { queryErrors.push(String(e.message ?? e)); } }
     await s.detach();
     const fonts = [...used].map(([k, glyphs]) => { const [family, custom] = k.split('|'); return { family, custom: custom === 'true', glyphs }; });
-    return { lang, fonts };
+    return { lang, fonts, queried: nodeIds.length, queryErrors };
   } finally { await ctx.close(); }
 }
 for (const fx of Object.values(FIXTURES)) for (const l of fx.locales) {
   for (const s of SURFACES) {
-    const { lang, fonts } = await inspect(printShell({ idoc: fx, locale: l, surface: s }), s, l);
+    const { lang, fonts, queried, queryErrors } = await inspect(printShell({ idoc: fx, locale: l, surface: s }), s, l);
     const foreign = fonts.filter((f) => !f.custom || !OUR.has(f.family));
     R.lang.push({ fx: fx.id, l, s, shell: 'print', textNodes: lang.textNodes, htmlLang: lang.htmlLang, violations: lang.bad.slice(0, 5), ok: !lang.bad.length && lang.htmlLang === l && lang.textNodes > 0 });
-    R.fonts.push({ fx: fx.id, l, s, fonts, foreign, ok: fonts.length > 0 && !foreign.length });
+    R.fonts.push({ fx: fx.id, l, s, fonts, foreign, queried, queryErrors: queryErrors.slice(0, 3), ok: fonts.length > 0 && !foreign.length && queried > 0 && !queryErrors.length });
   }
   // Web shell markup (the guest page): language rule only; fonts are covered by M4's environment check.
   const idoc = { ...fx, locales: [l, ...fx.locales.filter((x) => x !== l)] };
@@ -104,3 +104,5 @@ console.log('no OS fallback:', okc(R.fonts), 'fonts seen:', JSON.stringify([...n
 console.log('coverage:', R.coverage.map((c) => `${c.l}: ${c.codePoints} code points, uncovered ${c.uncovered.length ? c.uncovered.join(' ') : 'none'}`).join(' | '));
 console.log('negative controls:', JSON.stringify(R.negativeControls));
 console.log('ok', R.ok);
+// Exit code reflects the overall result (non-zero if any check fails), so the script can gate a run.
+process.exitCode = R.ok ? 0 : 1;

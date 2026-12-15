@@ -57,6 +57,8 @@ const F3 = { ...base, id: 'F3', slug: 'f3-sample', family: [],
   ] };
 
 // Synthetic share URLs on the reserved .example domain: the canonical share URL is not decided (ADR-014).
-for (const fx of [F1, F2, F3]) fx.shareUrl = `https://share.example/i/${fx.slug}`;
+/** @typedef {typeof F1 & { shareUrl: string }} Fixture */
+for (const fx of /** @type {Fixture[]} */ ([F1, F2, F3])) fx.shareUrl = `https://share.example/i/${fx.slug}`;
 
-export const FIXTURES = { F1, F2, F3 };
+/** @type {{ F1: Fixture, F2: Fixture, F3: Fixture }} */
+export const FIXTURES = /** @type {any} */ ({ F1, F2, F3 });

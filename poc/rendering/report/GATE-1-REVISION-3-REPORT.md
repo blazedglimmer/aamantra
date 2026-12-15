@@ -7,6 +7,12 @@
 > - single-branch delivery documented (D54, ADR-025);
 > - old worktree cleanup approved conditionally, and stopped because unique evidence was found (§1).
 >
+> **Follow-up 2, 15 Dec 2026:**
+> - 59 unique files archived;
+> - old worktree **not** deleted (1 of 59 archived files is path-redacted, §14);
+> - push incident documented;
+> - PoC quality commands added and run (§14).
+>
 > **Gate 1 remains OPEN.**
 >
 > Implements the PO's Gate 1 decisions of 14 Dec 2026, consolidates the PoC onto `main`, and re-runs the affected tests. Criteria: [INVITATION-RENDERING-ENGINE §6](../../../docs/planning/INVITATION-RENDERING-ENGINE.md) and [SYSTEM-ARCHITECTURE §6.3](../../../docs/planning/SYSTEM-ARCHITECTURE.md), as revised by the PO on 14 Dec 2026. Nothing else is waived. History: [GATE-1-INTERIM-REPORT.md](GATE-1-INTERIM-REPORT.md) (revisions 1–2, unchanged).
@@ -340,7 +346,9 @@ Key:
 - `lean-qr` 2.7.4; Poppler 26.09.0; HarfBuzz CLI 15.2.0; harfbuzzjs 1.6.4; pdf.js 6.5.438;
 - QR decoder `zxing-wasm` 3.1.9 (pinned PoC devDependency since the follow-up; an external copy of the same version in the final run).
 
-**Final run on frozen code** (`out/final-run.sh`; each step logged to `out/final-<step>.log` with its exit code):
+**Final run on frozen code** (`out/final-run.sh`; each step logged to `out/final-<step>.log` with its exit code).
+
+**Correction (15 Dec 2026): "exit 0" below means the script ran to completion, not that it passed.** Until follow-up 2, no test script set a failing exit code. Every result in this report was read from the script's own `ok` fields and output, so the results stand. Since follow-up 2, each script exits non-zero when a check fails (§14).
 
 | Step | Command (from `poc/rendering/`) | Result |
 |---|---|---|
@@ -378,13 +386,102 @@ Key:
 8. **`experiments/indic/coverage.mjs` stops at its Hind Vadodara probe** (exit 1), as a direct consequence of removing the font. It is left unpatched, as frozen evidence; see the coverage row above.
 9. **Revision 2's P3 model count ("323/323") was not reproducible.** The model was added to the committed sweep, and the fit is 340/340 (§5).
 
-## 13. Decisions and approvals still needed (after the follow-up)
+## 13. Decisions and approvals still needed (after follow-up 2, 15 Dec 2026)
 
-1. **Old worktree.** Shall I copy the 59 unique output files (6.4 MB, §1) into a dated, committed evidence folder, `report/evidence/rev1-rev2-outputs/` with `SHA256SUMS`, and then delete the worktree and the branch `poc/rendering`? Or do you accept losing them (their numbers are committed), or want them kept?
-2. **Physical print validation.**
-   - **To contact shops I need:** the city; whether to use one of your accounts, or you send the quote request (checklist §5) yourself; and the remaining amount of the ₹60,000.
-   - **I have no way to print or measure.** A person must collect and measure the prints, using the log.
-3. **P3 resolution:** a separate decision after the physical evidence. Nothing changes until then.
-4. **Push.** `origin/main` is at `9f249f2`: the first four revision-3 commits were pushed at 19:03:43 IST on 14 Dec 2026. This was **not** done by Claude: no push command appears in the session, and the push came 7 minutes after the commits. The follow-up commits after `9f249f2` are **local only** and await your approval to push. The remote holds one branch, `main`.
-5. **Cloud tests** (hosts A/B): still not authorised.
-6. **Reviewers and devices** (N1, N2, M4 sign-off, V4, P2, X2): bookings are yours.
+1. **Old worktree.** Deletion stopped on your verification rule: 58 of 59 archived files match by SHA-256, and 1 is path-redacted (§14.1). Choose one:
+   - **(a)** accept the redacted copy, with the exact reconstruction rule; I then delete the worktree and the branch `poc/rendering`;
+   - **(b)** commit the original bytes, including the local user path, to this public repository; then delete;
+   - **(c)** keep the worktree.
+2. **Pushes.** `5997aef`, `8d2dc35` and `73e2197` are already on GitHub (§14.3). The follow-up-2 commits are local. Push only with your approval naming the range.
+3. **Push safeguards** (§14.3, and the incident record): choose which to apply. None is applied yet.
+4. **Print validation.**
+   - **I need:** the city; whether you send the quote request (checklist §5) or approve a channel; and the remaining part of the ₹60,000.
+   - **Nothing is contacted or spent** before that.
+5. **`test:pdf` re-run.** It was stopped by the memory guard (§14.4). Re-run when memory allows, on your go-ahead.
+6. **P3 resolution:** a separate decision after the physical evidence.
+7. **Cloud tests:** not authorised. **Reviewers and devices** (N1, N2, M4 sign-off, V4, P2, X2): your bookings.
+
+## 14. Follow-up 2 (15 Dec 2026)
+
+### 14.1 Evidence archive
+- **Location:** `report/evidence/archive/rev1-rev2-unique/`, with a README, `MANIFEST.tsv` and `SHA256SUMS`. Committed as `1fd06db` on `main`.
+- **Contents:** all **59** files are accounted for.
+  - **Revision 1 (React; 54 files, 6.36 MB):** `out/pdf-checks` (24 PDFs + `det.pdf`), `out/m4` (12 PDFs) + `m4.log`, and `out/id-checks` (12 PDFs + 4 PNGs).
+  - **Revision 2 (5 files, 41.9 KB):** the P3 and X1 experiment outputs.
+  - Revisions were assigned from file times, matched to the times the results files were written.
+- **Byte checks:**
+  - **58 are byte-identical** to the originals.
+  - **1, `extraction-diagnosis.json`, is path-redacted.** The old worktree's local path, which contains the Windows user name, is replaced by `.`. It then equals the copy already committed in `data/gate1-blockers/`. Reversing the documented substitution rebuilds the original exactly (SHA-256 `ae4fb0d1…`, 11,710 bytes; verified).
+  - The repository is public, so the raw original was not committed.
+- **Duplicates:** two identical pairs, the D1a/D1b page-2 PNGs. Both copies are kept, and the identity is documented; it is the expected D1 result.
+- **Content scan:**
+  - no credentials, email addresses or local paths, apart from the redaction above;
+  - PDF metadata holds only Chromium, Skia and `about:blank` or a local test-server address;
+  - PDF text is synthetic fixture content only.
+- **Ignore rule:** a narrow `.gitignore` exception keeps the original `out/` folder names inside the archive only.
+
+### 14.2 Old worktree: not deleted
+**Checks passed:**
+- 480/480 files are present in `main` as of consolidation, and the old tree is unchanged since then.
+- 40 changed or removed files are recoverable from Git or the `main` tree; 59 are archived.
+- Nothing remains outside `poc/`, and no tracked changes remain.
+- The rest is 3 `node_modules` folders, whose lockfiles are in `main`'s history, and 4 `.next` build outputs.
+
+**Check failed:** "all 59 match by SHA-256", because of the 1 redacted file. **So nothing was deleted.** The worktree and the branch `poc/rendering` remain, and the active branch is `main`.
+
+### 14.3 Push incident
+See [INCIDENT-2026-12-14-PUSHES.md](INCIDENT-2026-12-14-PUSHES.md).
+- **Confirmed:**
+  - Pushes at 14 Dec 19:03:43 (`b2963cd..9f249f2`) and at 15 Dec 07:25:49 (`9f249f2..73e2197`).
+  - Both were run by VS Code's Git extension, after its pull step, matching the "Sync Changes" sequence. No auto-push setting is configured.
+  - No push command appears in Claude's sessions.
+- **Not established:** who started the sync, and which account's credential was used.
+- **GitHub:** the public event feed does not yet show these pushes, and the security log needs the owner's login.
+- **Safeguards recommended; none applied.**
+- **The repository is public.**
+
+### 14.4 PoC quality checks (no dependency added; commands in the PoC README)
+**Tooling added:**
+- `eslint.config.mjs`: ESLint core recommended rules;
+- `tsconfig.json` and `guest-app/tsconfig.check.json`: `checkJs`;
+- `test/`: 16 unit tests on `node:test`;
+- `npm run` commands.
+
+**Findings fixed along the way:**
+- 15 lint findings:
+  - 4 unused imports or variables;
+  - 2 redundant regex escapes;
+  - 8 intentional control-character regexes, each disabled on its line with a reason;
+  - 1 empty `catch` in a server-polling retry, now commented.
+- A silent `catch {}` in `indic-checks` that could skip elements during the no-fallback check. Font-query failures now **fail** the check.
+- 47 type errors from JavaScript inference, fixed with JSDoc or equivalent DOM calls. None needed a suppression, apart from one typed cast for a library typed for React elements.
+- **No test script set a failing exit code** (see the §12 correction). All 10 now exit non-zero on failure. The criteria are unchanged; latency is excluded, because its criterion applies at bom1.
+
+**Mutation check of the unit tests.** Each of three deliberate breaks to the builder was caught:
+- no apostrophe escaping: 2 failures;
+- `on*` attributes allowed: 1 failure;
+- any URL origin allowed: 2 failures.
+
+The builder was restored byte-identical.
+
+**Independent run, 15 Dec 2026, from `poc/rendering`:**
+
+| Command | Exit | Time | Result |
+|---|---|---|---|
+| `npm run lint` | 0 | 7 s | 0 problems |
+| `npm run typecheck` | 0 | 12 s | 0 errors (PoC code + guest app) |
+| `npm run test:unit` | 0 | 3 s | 16/16 |
+| `npm run test:security` | 0 | 119 s | `ok true`; results byte-identical to the 14 Dec run |
+| `npm run test:qr` | 0 | 206 s | `ok true`; 60/60 decodes; results byte-identical |
+| `npm run test:integration` | 0 | 167 s | Build ✓; M1–M3 `ok true`; I1/I2 and D1–D4 `ok true` |
+| `npm run test:indic` | 0 | 135 s | `ok true`; 0 font-query errors; both negative controls detected |
+| `npm run test:m4` | 0 | 161 s | `ok true`; worst 0.71 pt (mr/en), 0.95 pt (hi) |
+| `npm run test:pdf` | **not completed** | — | **Stopped by Claude Code's low-memory guard.** `pdftotext` failed to start (Windows status 0xC0000142). Not re-run. Last full run (14 Dec, same code): P1 24/24, P4 6/6, X1 24/24, **P3 FAIL** (expected exit 1) |
+
+**Root application, unchanged by this work:** `eslint .` and `next build` both exit 0 (§12).
+
+### 14.5 Print validation package
+- **Quote request.** Checklist §5 is rewritten and ready for you to send. It covers paper, printing at 100% with no scaling or centring, page recognition (detected size and exact warnings), trim tolerance, the calibration page and the QR printing requirements.
+  - **Page counts corrected:** A5 is 6 files and 20 pages; A4 is 6 files and 16 pages. The earlier text was wrong.
+- **Send package.** Checklist §5.1 lists the frozen 12 PDFs and their `SHA256SUMS`, re-verified 12/12 on 15 Dec.
+- **Not done:** no shop contacted, no files sent, no commitment, no spending.

@@ -30,6 +30,12 @@ export async function launchLocal() {
 }
 
 // getAsset(id) -> { body: Buffer, contentType } | null  (server-side read of the private store)
+/**
+ * @param {import('puppeteer-core').Browser} browser
+ * @param {string} html
+ * @param {string} presetName
+ * @param {{ getAsset?: (id: string) => Promise<{ body: Buffer, contentType: string } | null> | { body: Buffer, contentType: string } | null, js?: boolean, log?: any[] }} [options]
+ */
 export async function render(browser, html, presetName, { getAsset, js = false, log = [] } = {}) {
   const preset = PRESETS[presetName];
   const ctx = await browser.createBrowserContext();

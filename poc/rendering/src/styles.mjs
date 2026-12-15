@@ -4,6 +4,7 @@
 import { FONTS, fontDataUri } from './fonts.mjs';
 import path from 'node:path';
 
+/** @type {Array<[family: string, fontId: string, weight: number]>} */
 export const FACES = [
   ['Disp-mr', 'tiro-mr', 400], ['Body-mr', 'mukta', 400], ['Body-mr', 'mukta-bold', 700],
   ['Disp-hi', 'tiro-hi', 400], ['Body-hi', 'mukta', 400], ['Body-hi', 'mukta-bold', 700],
