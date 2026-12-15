@@ -38,3 +38,6 @@ experiments/m1/*/next.config.mjs
 experiments/m1/*/app/internal/counters/route.js
 experiments/m1/logs/
 experiments/*/out/
+
+# Archived historical evidence keeps its original out/ folder names (PO decision 15 Dec 2026). Archive only.
+!/report/evidence/archive/**/out/

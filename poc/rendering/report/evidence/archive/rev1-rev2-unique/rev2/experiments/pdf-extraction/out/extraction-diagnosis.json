@@ -1,0 +1,403 @@
+{
+ "pdfjsVersion": "6.5.438",
+ "cases": {
+  "controlled mukta": {
+   "file": ".\\experiments\\pdf-extraction\\out\\controlled-mukta.pdf",
+   "words": [
+    "श्री",
+    "कि",
+    "र्थ",
+    "क्ष",
+    "ज्ञ",
+    "शाळा",
+    "मुहूर्त",
+    "द्य",
+    "ट्र",
+    "कृपा",
+    "दुःख",
+    "श्री गणेशाय नमः",
+    "Wedding"
+   ],
+   "structure": {
+    "fonts": [
+     {
+      "name": "F4",
+      "base": "AAAAAA+Mukta-Regular",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "cidSubtype": "CIDFontType2",
+      "toUnicode": true,
+      "cmapEntries": 36,
+      "oneToMany": 3
+     }
+    ],
+    "oneToManyEntries": 3,
+    "oneToManySamples": [
+     "746→द्य",
+     "705→ज्ञ",
+     "704→क्ष"
+    ],
+    "actualTextSpans": 16,
+    "glyphs": 49,
+    "glyphsCoveredByActualText": 33,
+    "unmappedGlyphs": 0,
+    "pdffonts": [
+     "AAAAAA+Mukta-Regular CID TrueType Identity-H yes yes yes 4 0"
+    ]
+   },
+   "extraction": {
+    "pdftotext": {
+     "found": "13/13",
+     "missing": []
+    },
+    "pdftotext -raw": {
+     "found": "13/13",
+     "missing": []
+    },
+    "pdf.js": {
+     "found": "6/13",
+     "missing": [
+      "श्री",
+      "कि",
+      "र्थ",
+      "शाळा",
+      "मुहूर्त",
+      "ट्र",
+      "श्री गणेशाय नमः"
+     ]
+    },
+    "pdf.js includeMarkedContent": {
+     "found": "6/13",
+     "missing": [
+      "श्री",
+      "कि",
+      "र्थ",
+      "शाळा",
+      "मुहूर्त",
+      "ट्र",
+      "श्री गणेशाय नमः"
+     ]
+    },
+    "ToUnicode only (drawing order)": {
+     "found": "6/13",
+     "missing": [
+      "श्री",
+      "कि",
+      "र्थ",
+      "शाळा",
+      "मुहूर्त",
+      "ट्र",
+      "श्री गणेशाय नमः"
+     ]
+    },
+    "ActualText-aware": {
+     "found": "13/13",
+     "missing": []
+    }
+   },
+   "samples": {
+    "pdftotext": "श्री कि र्थ क्ष ज्ञ शाळा मुहूर्त द्य ट्र कृ पा दुःख श्री गणेशाय नमः Wedding",
+    "pdftotext -raw": "श्री कि र्थ क्ष ज्ञ शाळा मुहूर्त द्य ट्र कृ पा दुःख श्री गणेशाय नमः Wedding",
+    "pdf.js": "\u0000ी िक थ\u0000 क्ष ज्ञ \u0000ाळा मुहूत\u0000 द्य ट\u0000 कृपा दुःख \u0000ी गणे\u0000ाय नमः Wedding",
+    "pdf.js includeMarkedContent": "\u0000ी िक थ\u0000 क्ष ज्ञ \u0000ाळा मुहूत\u0000 द्य ट\u0000 कृपा दुःख \u0000ी गणे\u0000ाय नमः Wedding",
+    "ToUnicode only (drawing order)": "\u0000ीिकथ\u0000क्षज्ञ\u0000ाळामुहूत\u0000द्यट\u0000कृपादुःख\u0000ी गणे\u0000ाय नमःWedding",
+    "ActualText-aware": "श्रीकिर्थक्षज्ञशाळामुहूर्तद्यट्रकृपादुःखश्री गणेशाय नमःWedding"
+   }
+  },
+  "controlled tiro-mr": {
+   "file": ".\\experiments\\pdf-extraction\\out\\controlled-tiro-mr.pdf",
+   "words": [
+    "श्री",
+    "कि",
+    "र्थ",
+    "क्ष",
+    "ज्ञ",
+    "शाळा",
+    "मुहूर्त",
+    "द्य",
+    "ट्र",
+    "कृपा",
+    "दुःख",
+    "श्री गणेशाय नमः",
+    "Wedding"
+   ],
+   "structure": {
+    "fonts": [
+     {
+      "name": "F4",
+      "base": "AAAAAA+TiroDevaMarathi-Regular",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "cidSubtype": "CIDFontType2",
+      "toUnicode": true,
+      "cmapEntries": 35,
+      "oneToMany": 4
+     }
+    ],
+    "oneToManyEntries": 4,
+    "oneToManySamples": [
+     "895→क्ष",
+     "1062→द्य",
+     "867→हू",
+     "962→ज्ञ"
+    ],
+    "actualTextSpans": 15,
+    "glyphs": 48,
+    "glyphsCoveredByActualText": 31,
+    "unmappedGlyphs": 0,
+    "pdffonts": [
+     "AAAAAA+TiroDevaMarathi-Regular CID TrueType Identity-H yes yes yes 4 0"
+    ]
+   },
+   "extraction": {
+    "pdftotext": {
+     "found": "13/13",
+     "missing": []
+    },
+    "pdftotext -raw": {
+     "found": "13/13",
+     "missing": []
+    },
+    "pdf.js": {
+     "found": "7/13",
+     "missing": [
+      "श्री",
+      "कि",
+      "र्थ",
+      "मुहूर्त",
+      "ट्र",
+      "श्री गणेशाय नमः"
+     ]
+    },
+    "pdf.js includeMarkedContent": {
+     "found": "7/13",
+     "missing": [
+      "श्री",
+      "कि",
+      "र्थ",
+      "मुहूर्त",
+      "ट्र",
+      "श्री गणेशाय नमः"
+     ]
+    },
+    "ToUnicode only (drawing order)": {
+     "found": "7/13",
+     "missing": [
+      "श्री",
+      "कि",
+      "र्थ",
+      "मुहूर्त",
+      "ट्र",
+      "श्री गणेशाय नमः"
+     ]
+    },
+    "ActualText-aware": {
+     "found": "13/13",
+     "missing": []
+    }
+   },
+   "samples": {
+    "pdftotext": "श्री कि र्थ क्ष ज्ञ शाळा मुहूर्त द्य ट्र कृ पा दुः ख श्री गणेशाय नमः Wedding",
+    "pdftotext -raw": "श्री कि र्थ क्ष ज्ञ शाळा मुहूर्त द्य ट्र कृ पा दुः ख श्री गणेशाय नमः Wedding",
+    "pdf.js": "\u0000ी िक थ\u0000 क्ष ज्ञ शाळा मुहूत\u0000 द्य ट\u0000 कृपा दुः ख \u0000ी गणेशाय नमः Wedding",
+    "pdf.js includeMarkedContent": "\u0000ी िक थ\u0000 क्ष ज्ञ शाळा मुहूत\u0000 द्य ट\u0000 कृपा दुः ख \u0000ी गणेशाय नमः Wedding",
+    "ToUnicode only (drawing order)": "\u0000ीिकथ\u0000क्षज्ञशाळामुहूत\u0000द्यट\u0000कृपादुःख\u0000ी गणेशाय नमःWedding",
+    "ActualText-aware": "श्रीकिर्थक्षज्ञशाळामुहूर्तद्यट्रकृपादुःखश्री गणेशाय नमःWedding"
+   }
+  },
+  "fixture F1-mr A5": {
+   "file": ".\\out\\pdf-checks\\F1-mr-a5.pdf",
+   "words": null,
+   "structure": {
+    "fonts": [
+     {
+      "name": "F4",
+      "base": "AAAAAA+TiroDevaMarathi-Regular",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "cidSubtype": "CIDFontType2",
+      "toUnicode": true,
+      "cmapEntries": 31,
+      "oneToMany": 0
+     },
+     {
+      "name": "F7",
+      "base": "BAAAAA+Mukta-Regular",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "cidSubtype": "CIDFontType2",
+      "toUnicode": true,
+      "cmapEntries": 71,
+      "oneToMany": 4
+     },
+     {
+      "name": "F8",
+      "base": "CAAAAA+Mukta-Bold",
+      "subtype": "Type0",
+      "encoding": "Identity-H",
+      "cidSubtype": "CIDFontType2",
+      "toUnicode": true,
+      "cmapEntries": 7,
+      "oneToMany": 0
+     }
+    ],
+    "oneToManyEntries": 4,
+    "oneToManySamples": [
+     "676→म्र",
+     "666→त्र",
+     "1060→ष्ठ",
+     "672→प्र"
+    ],
+    "actualTextSpans": 94,
+    "glyphs": 357,
+    "glyphsCoveredByActualText": 190,
+    "unmappedGlyphs": 0,
+    "pdffonts": [
+     "AAAAAA+TiroDevaMarathi-Regular CID TrueType Identity-H yes yes yes 4 0 ",
+     "BAAAAA+Mukta-Regular CID TrueType Identity-H yes yes yes 7 0 ",
+     "CAAAAA+Mukta-Bold CID TrueType Identity-H yes yes yes 8 0"
+    ]
+   },
+   "extraction": {
+    "pdftotext": {
+     "found": "70/70",
+     "missing": []
+    },
+    "pdftotext -raw": {
+     "found": "70/70",
+     "missing": []
+    },
+    "pdf.js": {
+     "found": "33/70",
+     "missing": [
+      "श्री",
+      "शुभविवाह",
+      "चि.",
+      "अनुष्का",
+      "श्री.",
+      "देशपांडे",
+      "यांची",
+      "ज्येष्ठ",
+      "कन्या,",
+      "चि.",
+      "अद्वैत",
+      "श्री.",
+      "विजय",
+      "स्मिता",
+      "लकर्णी",
+      "यांचे",
+      "नाशिक",
+      "आमच्या",
+      "कन्येच्या",
+      "शुभविवाहप्रसंगी",
+      "सहपरिवार",
+      "उपस्थित",
+      "विनंती.",
+      "शुभविवाह",
+      "रविवार,",
+      "दि.",
+      "ब्रुवारी",
+      "दुपारी",
+      "मि.",
+      "(मुहूर्त)",
+      "श्री",
+      "कार्यालय,",
+      "कर्वे",
+      "रस्ता,",
+      "संपर्क",
+      "देशपांडे",
+      "परिवार"
+     ]
+    },
+    "pdf.js includeMarkedContent": {
+     "found": "33/70",
+     "missing": [
+      "श्री",
+      "शुभविवाह",
+      "चि.",
+      "अनुष्का",
+      "श्री.",
+      "देशपांडे",
+      "यांची",
+      "ज्येष्ठ",
+      "कन्या,",
+      "चि.",
+      "अद्वैत",
+      "श्री.",
+      "विजय",
+      "स्मिता",
+      "लकर्णी",
+      "यांचे",
+      "नाशिक",
+      "आमच्या",
+      "कन्येच्या",
+      "शुभविवाहप्रसंगी",
+      "सहपरिवार",
+      "उपस्थित",
+      "विनंती.",
+      "शुभविवाह",
+      "रविवार,",
+      "दि.",
+      "ब्रुवारी",
+      "दुपारी",
+      "मि.",
+      "(मुहूर्त)",
+      "श्री",
+      "कार्यालय,",
+      "कर्वे",
+      "रस्ता,",
+      "संपर्क",
+      "देशपांडे",
+      "परिवार"
+     ]
+    },
+    "ToUnicode only (drawing order)": {
+     "found": "33/70",
+     "missing": [
+      "श्री",
+      "शुभविवाह",
+      "चि.",
+      "अनुष्का",
+      "श्री.",
+      "देशपांडे",
+      "यांची",
+      "ज्येष्ठ",
+      "कन्या,",
+      "चि.",
+      "अद्वैत",
+      "श्री.",
+      "विजय",
+      "स्मिता",
+      "लकर्णी",
+      "यांचे",
+      "नाशिक",
+      "आमच्या",
+      "कन्येच्या",
+      "शुभविवाहप्रसंगी",
+      "सहपरिवार",
+      "उपस्थित",
+      "विनंती.",
+      "शुभविवाह",
+      "रविवार,",
+      "दि.",
+      "ब्रुवारी",
+      "दुपारी",
+      "मि.",
+      "(मुहूर्त)",
+      "श्री",
+      "कार्यालय,",
+      "कर्वे",
+      "रस्ता,",
+      "संपर्क",
+      "देशपांडे",
+      "परिवार"
+     ]
+    },
+    "ActualText-aware": {
+     "found": "70/70",
+     "missing": []
+    }
+   }
+  }
+ }
+}
