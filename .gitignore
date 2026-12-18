@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Aamantra (local only)
+!.env.example
+/.data/
+/src/generated/
+/test-results/

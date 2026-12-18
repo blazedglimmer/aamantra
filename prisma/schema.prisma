@@ -1,0 +1,496 @@
+// Aamantra schema. Source: docs/planning/DATABASE-DESIGN.md §5 (Revision 2.2).
+// The connection URL lives in prisma.config.ts (Prisma 7); the runtime uses the pg driver adapter.
+// Objects Prisma cannot express (triggers, CHECKs, partial indexes, role grants) are SQL appended to
+// the migrations; see prisma/migrations/*/migration.sql and prisma/sql/grants.sql.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  runtime             = "nodejs"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  en
+  mr
+  hi
+  gu
+}
+
+enum CelebrationType {
+  WEDDING
+  ENGAGEMENT
+  CUSTOM
+}
+
+enum MemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum VenueKind {
+  VENUE
+  HOME
+  ONLINE
+  OTHER
+}
+
+enum VenuePrecision {
+  EXACT
+  AREA
+  CITY
+  HIDDEN
+}
+
+enum InvitationStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  TAKEN_DOWN
+}
+
+enum SlugStatus {
+  ACTIVE
+  REDIRECT
+  RETIRED
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum MediaStatus {
+  UPLOADING
+  UPLOADED
+  READY
+  FAILED
+  REJECTED
+  HELD
+}
+
+enum ReviewState {
+  NONE
+  PENDING
+  REJECTED
+}
+
+enum ExportKind {
+  PDF_A5
+  PDF_A4
+  PNG_STORY
+  PNG_PORTRAIT
+  OG
+}
+
+enum JobStatus {
+  PENDING
+  RENDERING
+  READY
+  FAILED
+}
+
+enum ConsentPurpose {
+  TERMS
+  PRIVACY_NOTICE
+  AGE_ATTESTATION
+  PUBLISH_ATTESTATION
+  MARKETING_EMAIL
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+model Celebration {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  type           CelebrationType
+  typeLabel      Json? // LocalizedText; required for CUSTOM (app rule)
+  traditionPack  String // repo pack key, e.g. "mr-wedding@1"
+  contentLocales Locale[] // CHECK: >= 1
+  primaryLocale  Locale // CHECK: one of contentLocales
+  designKey      String?
+  designOptions  Json            @default("{}") // palette, voice, numerals, section order and visibility
+  content        Json            @default("{}") // free-text sections, LocalizedText
+  revision       Int             @default(0) // optimistic concurrency for section saves
+  policyVersion  Int
+  clientDraftId  String?         @unique @db.Uuid // (2.2) browser draft imported at sign-in (D44)
+  createdById    String? // informational; no FK
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+  legalHoldUntil DateTime?
+
+  memberships  Membership[]
+  familyGroups FamilyGroup[]
+  people       Person[]
+  venues       Venue[]
+  events       Event[]
+  media        MediaAsset[]
+  invitation   Invitation?
+}
+
+model Membership {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  celebrationId String     @db.Uuid
+  userId        String
+  role          MemberRole @default(OWNER)
+  createdAt     DateTime   @default(now())
+
+  celebration Celebration @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([celebrationId, userId])
+  @@index([userId])
+}
+
+model FamilyGroup {
+  id            String @id @default(uuid(7)) @db.Uuid
+  celebrationId String @db.Uuid
+  label         Json // LocalizedText
+  sortKey       Int
+
+  celebration Celebration @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  members     Person[]
+
+  @@index([celebrationId, sortKey])
+}
+
+model Person {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  celebrationId  String   @db.Uuid
+  name           Json // LocalizedText
+  honorific      Json?
+  roleLabel      Json?
+  principalOrder Int?
+  kinLabel       Json?
+  groupId        String?  @db.Uuid
+  relativeOfId   String?  @db.Uuid
+  partnerId      String?  @unique @db.Uuid
+  photoId        String?  @db.Uuid
+  isMemorial     Boolean  @default(false)
+  withFamily     Boolean  @default(false)
+  sortKey        Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  celebration Celebration  @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  group       FamilyGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  relativeOf  Person?      @relation("RelativeOf", fields: [relativeOfId], references: [id], onDelete: SetNull)
+  relatives   Person[]     @relation("RelativeOf")
+  partner     Person?      @relation("Partner", fields: [partnerId], references: [id], onDelete: SetNull)
+  partnerOf   Person?      @relation("Partner")
+  photo       MediaAsset?  @relation(fields: [photoId], references: [id], onDelete: SetNull)
+
+  @@index([celebrationId, sortKey])
+  @@index([groupId])
+  @@index([relativeOfId])
+  @@index([photoId])
+}
+
+model Venue {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  celebrationId String         @db.Uuid
+  kind          VenueKind
+  name          Json
+  address       Json?
+  city          Json?
+  mapsUrl       String?
+  precision     VenuePrecision // no DB default: the app sets EXACT for venues, AREA for homes
+  note          Json?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  celebration Celebration @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  events      Event[]
+
+  @@index([celebrationId])
+}
+
+model Event {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  celebrationId   String    @db.Uuid
+  name            Json
+  packKey         String?
+  date            DateTime? @db.Date
+  startTime       DateTime? @db.Time(0)
+  endTime         DateTime? @db.Time(0)
+  timePhrase      Json?
+  traditionalDate Json?
+  timezone        String    @default("Asia/Kolkata")
+  venueId         String?   @db.Uuid
+  note            Json?
+  sortKey         Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  celebration Celebration @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  venue       Venue?      @relation(fields: [venueId], references: [id], onDelete: SetNull)
+
+  @@index([celebrationId, date])
+  @@index([venueId])
+}
+
+model MediaAsset {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  celebrationId  String      @db.Uuid
+  kind           MediaKind   @default(IMAGE)
+  status         MediaStatus @default(UPLOADING)
+  uploadKey      String?
+  masterKey      String?
+  variants       Json?
+  publicVariants Json?
+  width          Int?
+  height         Int?
+  bytes          Int?
+  sha256         String?
+  blurhash       String?
+  focalPoint     Json?
+  alt            Json?
+  galleryOrder   Int?
+  isCover        Boolean     @default(false)
+  failureCode    String?
+  removedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  celebration Celebration @relation(fields: [celebrationId], references: [id], onDelete: Restrict)
+  people      Person[]
+
+  @@index([celebrationId, status])
+}
+
+model Invitation {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  celebrationId      String           @unique @db.Uuid
+  status             InvitationStatus @default(DRAFT)
+  liveVersionId      String?          @unique @db.Uuid
+  firstPublishedAt   DateTime?
+  availableUntil     DateTime?
+  keepsakeAt         DateTime?
+  reviewTokenVersion Int              @default(1)
+  ogStatus           JobStatus?
+  takenDownAt        DateTime?
+  takedownReason     String?
+  pendingVersionId   String?          @unique @db.Uuid
+  reviewState        ReviewState      @default(NONE)
+  reviewReason       String?
+  reviewedAt         DateTime?
+  reviewedById       String?
+  updatedAt          DateTime         @updatedAt
+
+  celebration    Celebration            @relation(fields: [celebrationId], references: [id], onDelete: Cascade)
+  liveVersion    InvitationVersion?     @relation("LiveVersion", fields: [liveVersionId], references: [id], onDelete: NoAction)
+  pendingVersion InvitationVersion?     @relation("PendingVersion", fields: [pendingVersionId], references: [id], onDelete: NoAction)
+  versions       InvitationVersion[]    @relation("Versions")
+  slugs          Slug[]
+  reports        AbuseReport[]
+  dailyStats     DailyInvitationStats[]
+
+  @@index([status, keepsakeAt])
+  @@index([status, availableUntil])
+  @@index([reviewState, updatedAt])
+}
+
+model InvitationVersion {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  invitationId    String   @db.Uuid
+  versionNo       Int
+  idocSchema      Int
+  idoc            Json
+  designKey       String
+  rendererVersion String
+  mediaAssetIds   String[] @db.Uuid
+  publishedById   String?
+  createdAt       DateTime @default(now())
+
+  invitation Invitation       @relation("Versions", fields: [invitationId], references: [id], onDelete: Cascade)
+  liveFor    Invitation?      @relation("LiveVersion")
+  pendingFor Invitation?      @relation("PendingVersion")
+  exports    ExportArtifact[]
+
+  @@unique([invitationId, versionNo])
+  @@index([mediaAssetIds], type: Gin)
+}
+
+model Slug {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  slug         String?    @unique
+  slugHash     String     @unique
+  invitationId String?    @db.Uuid
+  status       SlugStatus
+  createdAt    DateTime   @default(now())
+  retiredAt    DateTime?
+
+  invitation Invitation? @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+
+  @@index([invitationId])
+}
+
+model ExportArtifact {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  versionId       String     @db.Uuid
+  kind            ExportKind
+  locale          Locale
+  rendererVersion String
+  status          JobStatus  @default(PENDING)
+  storageKey      String?
+  bytes           Int?
+  attempts        Int        @default(0)
+  error           String?
+  expiresAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  version InvitationVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@unique([versionId, kind, locale, rendererVersion])
+  @@index([status, updatedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  at         DateTime @default(now())
+  actorType  String // USER | ADMIN | SYSTEM
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  meta       Json? // IDs and codes only, never content
+
+  @@index([targetType, targetId, at])
+  @@index([actorId, at])
+  @@index([at])
+}
+
+model AbuseReport {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  invitationId  String?      @db.Uuid
+  slugHash      String
+  category      String
+  details       String?
+  reporterEmail String?
+  status        ReportStatus @default(OPEN)
+  createdAt     DateTime     @default(now())
+  resolvedAt    DateTime?
+  resolvedById  String?
+
+  invitation Invitation? @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([invitationId])
+}
+
+model ConsentRecord {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  userId        String
+  purpose       ConsentPurpose
+  noticeVersion String
+  granted       Boolean
+  celebrationId String?        @db.Uuid
+  at            DateTime       @default(now())
+
+  @@index([userId, purpose, at])
+}
+
+model DailyInvitationStats {
+  invitationId String   @db.Uuid
+  day          DateTime @db.Date
+  views        Int      @default(0)
+  sessions     Int      @default(0)
+  shares       Int      @default(0)
+  downloads    Int      @default(0)
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+
+  @@id([invitationId, day])
+}
+
+// ---- Better Auth (core + twoFactor plugin). Two fields are ours: memberships, deletionRequestedAt.
+model User {
+  id                  String       @id
+  email               String       @unique
+  emailVerified       Boolean      @default(false)
+  name                String
+  image               String?
+  twoFactorEnabled    Boolean?     @default(false)
+  deletionRequestedAt DateTime? // ours: 30-day account-deletion grace
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  sessions            Session[]
+  accounts            Account[]
+  twoFactors          TwoFactor[]
+  memberships         Membership[] // ours
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id          String  @id
+  secret      String
+  backupCodes String
+  userId      String
+  verified    Boolean? @default(true)
+  failedVerificationCount Int? @default(0)
+  lockedUntil DateTime?
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([secret])
+  @@map("twoFactor")
+}
