@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aamantra
 
-## Getting Started
+Wedding and celebration invitations in Marathi and English, shared by link, QR code and print.
 
-First, run the development server:
+**Status: closed-beta implementation running locally only. Not production-ready.** Gate 1 is open,
+and the A4/A5 PDF page-size requirement (P3) currently fails. Nothing is deployed.
+
+- What is built and what is missing: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
+- Latest test results: [docs/TEST-REPORT.md](docs/TEST-REPORT.md)
+- Product and architecture plans: [docs/planning/](docs/planning/README.md)
+- Rendering proof of concept and its evidence: `poc/rendering/`
+
+## Running it locally
+
+Requirements: Node 26, and a local Chrome or Chromium for PDF and image output. The Playwright
+Chrome for Testing cache is detected automatically; you can also set `CHROMIUM_PATH`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local        # fill in the local secrets as described in the file
+npm run db:start                  # local PostgreSQL 17 (leave it running)
+npm run db:migrate
+npm run db:seed                   # synthetic accounts and invitations
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign in as `creator@example.test` or `admin@example.test`. Codes are not emailed in local
+development: they appear at <http://localhost:3000/dev/outbox>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run typecheck && npm run lint
+npm run test:unit
+npm run test:integration          # needs npm run db:start
+npm run test:pdf                  # exits 1 while P3 fails; this is intended
+npm run build && npm start        # then, in another terminal:
+npm run test:e2e
+```
 
-## Learn More
+## Rules for this repository
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- There is one branch, `main`. Commits are local until the product owner authorises a push.
+- Use synthetic data only. Never commit `.env.local` or anything under `.data/`.

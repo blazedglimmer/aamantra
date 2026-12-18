@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local runtime data (database, outbox, blobs, scratch output); git-ignored.
+    ".data/**",
     // Rendering PoC: experimental code kept separate from the application by directory (single-branch policy).
     "poc/**",
   ]),
