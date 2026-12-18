@@ -44,7 +44,9 @@ for (const c of document.querySelectorAll(".countdown[data-countdown]")) {
   const [y, m, d] = c.dataset.countdown.split("-").map(Number);
   const target = new Date(y, m - 1, d);
   const days = Math.round((target - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
-  if (days > 0) { c.textContent = days + " " + c.dataset.lDays; c.hidden = false; }
+  // Digits follow the invitation's numeral choice (data-digits holds 0-9 in that script).
+  const dg = c.dataset.digits || "0123456789";
+  if (days > 0) { c.textContent = String(days).replace(/[0-9]/g, (x) => dg[+x]) + " " + c.dataset.lDays; c.hidden = false; }
   else if (days === 0) { c.textContent = c.dataset.lToday; c.hidden = false; }
 }
 for (const comp of document.querySelectorAll(".companion")) {
@@ -81,7 +83,7 @@ if (body.dataset.mode === "guest" && slug) {
 `;
 
 function build() {
-  const css = `${fontFaceCss(FACES, (f) => `${FONT_URL_BASE}${f}`)}\n${COMPOSITION_CSS}\n${CHROME_CSS}`;
+  const css = `${fontFaceCss(FACES, (f) => `${FONT_URL_BASE}${f}`, "swap")}\n${COMPOSITION_CSS}\n${CHROME_CSS}`;
   const hash = (s: string) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 16);
   const cssName = `guest.${hash(css)}.css`;
   const jsName = `island.${hash(ISLAND)}.js`;

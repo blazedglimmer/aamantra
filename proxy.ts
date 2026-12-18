@@ -2,7 +2,25 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Strict CSP with a per-request nonce for the application pages (SECURITY-AND-PRIVACY §4).
 // Guest pages, guest assets, review previews and media set their own headers in their handlers.
+//
+// Signed-out visitors to private pages get a real 307 to sign-in here. With Cache Components the
+// page shell is sent before a request-time redirect() runs, so a redirect from the page itself
+// would arrive as a 200 with a client-side redirect (Next docs: loading.md, Status codes). This is
+// only a cookie-presence check; the page still verifies the session in full.
+const PRIVATE = /^\/(dashboard|settings|welcome|admin|c)(\/|$)/;
+const OWN_HEADERS = /^\/c\/[^/]+\/(frame|download)$/;
+const SESSION_COOKIES = ["aam.session_token", "__Secure-aam.session_token"];
+
 export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if ((request.method === "GET" || request.method === "HEAD") && PRIVATE.test(pathname) && !SESSION_COOKIES.some((c) => request.cookies.has(c))) {
+    const to = new URL("/sign-in", request.url);
+    to.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(to, 307);
+  }
+  // Route handlers under /c/ that set their own security headers (the framed builder preview, with
+  // frame-ancestors 'self'; downloads) must not receive the app CSP, which forbids framing.
+  if (OWN_HEADERS.test(pathname)) return NextResponse.next();
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
   const csp = [

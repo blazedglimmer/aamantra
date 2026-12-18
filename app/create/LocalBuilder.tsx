@@ -58,7 +58,7 @@ export function LocalBuilder({ cssHref, available, opts, designs }: { cssHref: s
       </div>
       <aside>
         <div className="sticky top-24 mx-auto h-[640px] w-[340px] overflow-hidden rounded-[2.2rem] border-[10px] border-ink bg-white shadow-lift">
-          <iframe title="Live preview" srcDoc={preview} sandbox="" className="h-full w-full border-0" />
+          <iframe title="Live preview" srcDoc={preview} sandbox="allow-same-origin" className="h-full w-full border-0" />
         </div>
       </aside>
     </div>

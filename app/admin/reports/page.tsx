@@ -21,7 +21,7 @@ export default async function Reports() {
             {rows.map((r) => (
               <li key={r.id} className="space-y-2 px-5 py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm"><span className="chip chip-alert">{r.category}</span> <span className="text-ink-3">{r.createdAt.toLocaleString("en-IN")}</span></span>
+                  <span className="text-sm"><span className="chip chip-alert">{r.category}</span> <span className="text-ink-3">{r.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</span></span>
                   <span className="flex gap-2">{r.invitationId && <Link className="btn btn-secondary btn-sm" href={`/admin/review/${r.invitationId}`}>Open invitation</Link>}<ResolveButtons id={r.id} /></span>
                 </div>
                 {r.details && <p className="whitespace-pre-wrap text-sm text-ink-2">{r.details}</p>}

@@ -25,7 +25,7 @@ export default async function Audit({ searchParams }: PageProps<"/admin/audit">)
             <thead className="border-b border-line text-xs uppercase text-ink-3"><tr><th className="px-4 py-2">When</th><th className="px-4 py-2">Actor</th><th className="px-4 py-2">Action</th><th className="px-4 py-2">Target</th><th className="px-4 py-2">Meta</th></tr></thead>
             <tbody className="divide-y divide-line">
               {rows.map((r) => (
-                <tr key={r.id}><td className="whitespace-nowrap px-4 py-2">{r.at.toLocaleString("en-IN")}</td><td className="px-4 py-2">{r.actorType} <span className="font-mono text-xs text-ink-3">{r.actorId?.slice(0, 8)}</span></td><td className="px-4 py-2 font-mono">{r.action}</td><td className="px-4 py-2">{r.targetType} <span className="font-mono text-xs text-ink-3">{r.targetId.slice(0, 8)}</span></td><td className="px-4 py-2 font-mono text-xs">{r.meta ? JSON.stringify(r.meta) : ""}</td></tr>
+                <tr key={r.id}><td className="whitespace-nowrap px-4 py-2">{r.at.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</td><td className="px-4 py-2">{r.actorType} <span className="font-mono text-xs text-ink-3">{r.actorId?.slice(0, 8)}</span></td><td className="px-4 py-2 font-mono">{r.action}</td><td className="px-4 py-2">{r.targetType} <span className="font-mono text-xs text-ink-3">{r.targetId.slice(0, 8)}</span></td><td className="px-4 py-2 font-mono text-xs">{r.meta ? JSON.stringify(r.meta) : ""}</td></tr>
               ))}
             </tbody>
           </table>

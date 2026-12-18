@@ -1,6 +1,7 @@
 // Design candidate A, "Akshar": the names are the art (UX §2.A; the typography-led experience of
 // D42). Candidate only: the two MVP designs are chosen at Gate 2 (PENDING PRODUCT OWNER DECISION #20).
 // The headline thread runs from the names to the date and through every panel.
+import { localDigits } from "../../content/format.ts";
 import type { IDoc } from "../idoc.ts";
 import type { SafeHtml } from "../html.ts";
 import { type ComposeCtx, article, names, parentLines, eventItem, families, paragraph, photo, gallery, qrBlock, mainEvent, has, txt, ui } from "./common.ts";
@@ -35,7 +36,7 @@ export function composeAkshar(idoc: IDoc, ctx: ComposeCtx): SafeHtml {
       h("div", { className: "lockup" }, names(ctx, idoc)),
       h("span", { className: "thread", "aria-hidden": "true" }),
       heroDate,
-      web ? h("p", { className: "countdown", lang: l, hidden: true, "data-countdown": main?.date ?? undefined, "data-l-days": ui("daysLeft", l), "data-l-today": ui("today", l) }) : null),
+      web ? h("p", { className: "countdown", lang: l, hidden: true, "data-countdown": main?.date ?? undefined, "data-digits": localDigits("0123456789", l, idoc.numerals), "data-l-days": ui("daysLeft", l), "data-l-today": ui("today", l) }) : null),
     has(idoc, "hero") ? parentLines(ctx, idoc) : null,
     has(idoc, "gallery") && s !== "a5" ? photo(ctx, idoc.photos.cover, "cover") : null,
     has(idoc, "intro") ? paragraph(ctx, "panel intro", "intro", txt(idoc.intro, l)) : null,

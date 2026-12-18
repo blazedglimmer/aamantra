@@ -1,6 +1,7 @@
 // Design candidate C, "Utsav Line": time and place are the hero (UX §2.C; the itinerary-led
 // experience of D42). Candidate only, chosen or not at Gate 2 (PENDING PRODUCT OWNER DECISION #20).
 // The celebration is drawn as one route line; each event is a stop.
+import { localDigits } from "../../content/format.ts";
 import type { IDoc } from "../idoc.ts";
 import type { SafeHtml } from "../html.ts";
 import { type ComposeCtx, article, names, parentLines, eventItem, families, paragraph, photo, gallery, qrBlock, mainEvent, has, txt, ui } from "./common.ts";
@@ -38,7 +39,7 @@ export function composeUtsav(idoc: IDoc, ctx: ComposeCtx): SafeHtml {
   return article(ctx, idoc, "d-utsav", [
     h("header", { className: "hero", "data-section": "hero" },
       invocation, label, dateBlock(ctx, idoc), names(ctx, idoc),
-      web ? h("p", { className: "countdown", lang: l, hidden: true, "data-countdown": main?.date ?? undefined, "data-l-days": ui("daysLeft", l), "data-l-today": ui("today", l) }) : null,
+      web ? h("p", { className: "countdown", lang: l, hidden: true, "data-countdown": main?.date ?? undefined, "data-digits": localDigits("0123456789", l, idoc.numerals), "data-l-days": ui("daysLeft", l), "data-l-today": ui("today", l) }) : null,
       web ? h("p", { className: "companion", lang: l, hidden: true, "data-l-now": ui("now", l), "data-l-next": ui("next", l) }) : null),
     has(idoc, "hero") ? parentLines(ctx, idoc) : null,
     has(idoc, "intro") ? paragraph(ctx, "intro", "intro", txt(idoc.intro, l)) : null,

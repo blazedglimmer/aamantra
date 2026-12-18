@@ -39,8 +39,10 @@ export function facesFor(locales: Locale[]): Face[] {
   return FACES.filter((f) => fams.has(f.family));
 }
 
-export function fontFaceCss(faces: Face[], src: (file: string) => string) {
-  return faces.map((f) => `@font-face{font-family:"${f.family}";src:url("${src(f.file)}") format("truetype");font-weight:${f.weight};font-style:normal;font-display:block}`).join("\n");
+// display: "block" for print and image renders (the renderer waits for fonts anyway); "swap" for the
+// guest web page, so slow mobile connections show readable fallback text instead of a blank page.
+export function fontFaceCss(faces: Face[], src: (file: string) => string, display: "block" | "swap" = "block") {
+  return faces.map((f) => `@font-face{font-family:"${f.family}";src:url("${src(f.file)}") format("truetype");font-weight:${f.weight};font-style:normal;font-display:${display}}`).join("\n");
 }
 
 export const FONT_URL_BASE = "/fonts/";

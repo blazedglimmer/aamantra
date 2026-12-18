@@ -17,7 +17,7 @@ export default async function RestorePage() {
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="card space-y-4 p-8">
           <h1 className="text-2xl font-bold">Your account is scheduled for deletion</h1>
-          <p className="text-ink-2">It will be deleted on {until.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}. Restore it to keep your invitations (they stay offline until you put them back online).</p>
+          <p className="text-ink-2">It will be deleted on {until.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}. Restore it to keep your invitations (they stay offline until you put them back online).</p>
           <RestoreAccount />
         </div>
       </div>

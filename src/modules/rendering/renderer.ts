@@ -32,7 +32,7 @@ export type RenderLog = { url: string; action: "fulfilled" | "missing" | "blocke
 
 const ARGS = ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-sync", "--metrics-recording-only", "--mute-audio"];
 
-function findLocalChrome() {
+export function findLocalChrome() {
   const configured = env().CHROMIUM_PATH;
   if (configured) return configured;
   const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, path.join(process.env.LOCALAPPDATA ?? "", "ms-playwright"), path.join(os.homedir(), ".cache", "ms-playwright"), path.join(os.homedir(), "Library", "Caches", "ms-playwright")].filter(Boolean) as string[];

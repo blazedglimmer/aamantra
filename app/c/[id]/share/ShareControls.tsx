@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { changeSlugAction, republishAction, resubmitVersionAction, reviewLinkAction, revokeReviewLinksAction, submitAction, unpublishAction, withdrawAction } from "../../../_actions/publishing";
 import { ErrorNote, Spinner, useAction } from "../../../_components/ui";
 
@@ -40,8 +40,11 @@ export function CopyLink({ url }: { url: string }) {
   );
 }
 
+// Browser capability read through useSyncExternalStore: the server snapshot (false) is used for the
+// server render and hydration, so the markup matches; the client then re-renders with the real value.
+const noSubscribe = () => () => {};
 export function NativeShare({ url, title }: { url: string; title: string }) {
-  const [can] = useState(() => typeof navigator !== "undefined" && !!navigator.share);
+  const can = useSyncExternalStore(noSubscribe, () => typeof navigator.share === "function", () => false);
   if (!can) return null;
   return <button className="btn btn-secondary" onClick={() => navigator.share({ title, url }).catch(() => {})}>More sharing options</button>;
 }
@@ -72,7 +75,7 @@ export function OwnerControls({ id, status, versions }: { id: string; status: st
           <ul className="mt-3 divide-y divide-line text-sm">
             {versions.map((v) => (
               <li key={v.id} className="flex items-center justify-between py-2">
-                <span>Version {v.versionNo} · {new Date(v.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} {v.live && <span className="chip chip-live ml-2">Live</span>}{v.pending && <span className="chip chip-pending ml-2">In review</span>}</span>
+                <span>Version {v.versionNo} · {new Date(v.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })} {v.live && <span className="chip chip-live ml-2">Live</span>}{v.pending && <span className="chip chip-pending ml-2">In review</span>}</span>
                 {!v.live && !v.pending && <button className="btn btn-ghost btn-sm" disabled={rv.pending} onClick={async () => { const r = await rv.run(id, v.id); if (r.ok) router.refresh(); }}>Bring back</button>}
               </li>
             ))}
