@@ -143,3 +143,13 @@ export const LocalDraftInput = z.object({
   voice: z.enum(["classical", "contemporary"]).nullable(),
 });
 export type LocalDraft = z.infer<typeof LocalDraftInput>;
+
+// Parses input and turns a validation failure into a typed INVALID error carrying the first issue
+// (field path and message), so Server Actions return a usable message instead of a generic failure.
+import { invalid } from "../../lib/errors.ts";
+export function parseInput<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
+  const r = schema.safeParse(input);
+  if (r.success) return r.data;
+  const i = r.error.issues[0];
+  throw invalid(i?.message ?? "Please check the form.", { path: i?.path.join(".") ?? "" });
+}

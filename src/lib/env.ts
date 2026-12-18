@@ -52,6 +52,7 @@ export function env(): Env {
     if (e.EMAIL_TRANSPORT === "outbox") throw new Error("EMAIL_TRANSPORT=outbox is local-only");
     if (e.STORAGE_DRIVER === "local") throw new Error("STORAGE_DRIVER=local is local-only");
     if (!e.BETA_ALLOWLIST_ENABLED && e.APP_ENV === "production") throw new Error("The closed beta requires BETA_ALLOWLIST_ENABLED=true");
+    if (!e.PUBLICATION_REQUIRES_APPROVAL) throw new Error("Publication without admin approval is local-only (D52)");
   }
   if (e.EMAIL_TRANSPORT === "resend" && !e.RESEND_API_KEY) throw new Error("RESEND_API_KEY is required for EMAIL_TRANSPORT=resend");
   cached = e;

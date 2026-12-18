@@ -1,0 +1,51 @@
+"use client";
+import { useState, useTransition, type ReactNode } from "react";
+import type { ActionResult } from "@/src/lib/errors.ts";
+
+export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<ActionResult<T>>) {
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [conflict, setConflict] = useState(false);
+  const run = (...a: A) => new Promise<ActionResult<T>>((resolve) => {
+    setError(null); setConflict(false);
+    start(async () => {
+      const r = await fn(...a);
+      if (!r.ok) { setError(r.message); setConflict(r.code === "CONFLICT"); }
+      resolve(r);
+    });
+  });
+  return { run, pending, error, conflict, setError };
+}
+
+export function ErrorNote({ error, conflict }: { error: string | null; conflict?: boolean }) {
+  if (!error) return null;
+  return (
+    <div role="alert" className="notice notice-error flex items-center justify-between gap-3">
+      <span>{error}</span>
+      {conflict && <button type="button" className="btn btn-secondary btn-sm" onClick={() => location.reload()}>Reload latest</button>}
+    </div>
+  );
+}
+
+export function Field({ label, hint, children, htmlFor }: { label: ReactNode; hint?: ReactNode; children: ReactNode; htmlFor?: string }) {
+  return (
+    <div>
+      <label className="label" htmlFor={htmlFor}>{label}</label>
+      {children}
+      {hint && <p className="hint">{hint}</p>}
+    </div>
+  );
+}
+
+export function Spinner() {
+  return <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" />;
+}
+
+export function SaveBar({ pending, dirty, saved, onSave, label = "Save" }: { pending: boolean; dirty: boolean; saved: boolean; onSave: () => void; label?: string }) {
+  return (
+    <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex items-center justify-end gap-3 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <span className="text-sm text-ink-3" aria-live="polite">{pending ? "Saving…" : dirty ? "Unsaved changes" : saved ? "All changes saved" : ""}</span>
+      <button type="button" className="btn btn-primary" disabled={pending || !dirty} onClick={onSave}>{pending && <Spinner />}{label}</button>
+    </div>
+  );
+}

@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { guestAssets } from "@/src/modules/rendering/guest-assets.ts";
+import { PACKS } from "@/src/modules/content/packs.ts";
+import { DESIGNS } from "@/src/modules/rendering/designs/registry.ts";
+import { customerLocales } from "@/src/modules/celebrations/service.ts";
+import { SiteHeader } from "../_components/SiteHeader";
+import { LocalBuilder } from "./LocalBuilder";
+
+export const metadata: Metadata = { title: "Try the builder" };
+
+export default function CreatePage() {
+  const opts = Object.fromEntries(Object.values(PACKS).map((p) => [p.key, { roles: p.principalRoles, honorifics: p.honorifics, parentKin: p.parentKin }]));
+  return (
+    <>
+      <SiteHeader variant="marketing" />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
+        <p className="eyebrow">No account needed</p>
+        <h1 className="mt-2 text-3xl font-bold">Start your invitation</h1>
+        <div className="mt-8"><LocalBuilder cssHref={guestAssets().cssHref} available={customerLocales()} opts={opts} designs={Object.values(DESIGNS).map((d) => ({ key: d.key, name: d.name }))} /></div>
+      </main>
+    </>
+  );
+}

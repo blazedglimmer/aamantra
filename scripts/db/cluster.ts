@@ -13,7 +13,7 @@ export type Roles = { migratePassword: string; appPassword: string; database: st
 
 export async function startCluster(o: ClusterOptions) {
   const fresh = !fs.existsSync(path.join(o.dir, "PG_VERSION"));
-  const cluster = new EmbeddedPostgres({ databaseDir: o.dir, user: "postgres", password: o.superPassword, port: o.port, persistent: o.persistent, onLog: () => {}, onError: () => {} });
+  const cluster = new EmbeddedPostgres({ databaseDir: o.dir, user: "postgres", password: o.superPassword, port: o.port, persistent: o.persistent, initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog: () => {}, onError: () => {} });
   if (fresh) await cluster.initialise();
   await cluster.start();
   return cluster;
@@ -30,7 +30,10 @@ export async function ensureDatabase(port: number, superPassword: string, r: Rol
       await admin.query(`${exists.rowCount ? "ALTER" : "CREATE"} ROLE ${role} LOGIN PASSWORD ${q(pw)} NOSUPERUSER NOCREATEROLE NOCREATEDB`);
     }
     const db = await admin.query("SELECT 1 FROM pg_database WHERE datname = $1", [r.database]);
-    if (!db.rowCount) await admin.query(`CREATE DATABASE "${r.database}" OWNER aamantra_migrate`);
+    // UTF-8 explicitly: on Windows the cluster default can be WIN1252, which cannot store Devanagari.
+    if (!db.rowCount) await admin.query(`CREATE DATABASE "${r.database}" OWNER aamantra_migrate ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C' TEMPLATE template0`);
+    const enc = await admin.query("SELECT pg_encoding_to_char(encoding) AS e FROM pg_database WHERE datname = $1", [r.database]);
+    if (enc.rows[0]?.e !== "UTF8") throw new Error(`Database ${r.database} is ${enc.rows[0]?.e}, not UTF8: drop it and run again`);
   } finally {
     await admin.end();
   }

@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Aamantra design system: warm paper, ink, and one festive accent per surface.
+   Tokens are CSS variables so the builder chrome and marketing pages stay consistent. */
+@theme {
+  --color-paper: #fbf7f1;
+  --color-paper-2: #f4ece1;
+  --color-card: #ffffff;
+  --color-ink: #2a1a16;
+  --color-ink-2: #5b4840;
+  --color-ink-3: #8a7a72;
+  --color-line: #e7dccf;
+  --color-line-2: #d8c8b6;
+  --color-accent: #7a1f5c;      /* paithani plum */
+  --color-accent-2: #a3307a;
+  --color-accent-soft: #f6e6ef;
+  --color-gold: #b8862f;
+  --color-gold-soft: #f7ecd6;
+  --color-leaf: #2f6b4f;
+  --color-leaf-soft: #e4f1ea;
+  --color-danger: #a12b2b;
+  --color-danger-soft: #fbe9e7;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fff4d6;
+  --font-sans: var(--font-ui), "Noto Sans", system-ui, sans-serif;
+  --font-serif: var(--font-display), "Noto Serif", Georgia, serif;
+  --font-deva: var(--font-deva), "Mukta", sans-serif;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(42 26 22 / 0.04), 0 8px 24px -12px rgb(42 26 22 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(42 26 22 / 0.05), 0 18px 40px -18px rgb(42 26 22 / 0.28);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif text-ink; letter-spacing: -0.01em; }
+  :lang(mr), :lang(hi) { font-family: var(--font-deva), "Mukta", sans-serif; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: var(--color-accent-soft); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-accent text-white hover:bg-accent-2 shadow-soft; }
+  .btn-secondary { @apply border border-line-2 bg-card text-ink hover:border-accent hover:text-accent; }
+  .btn-ghost { @apply text-ink-2 hover:bg-paper-2 hover:text-ink; }
+  .btn-danger { @apply border border-danger/30 bg-card text-danger hover:bg-danger-soft; }
+  .btn-sm { @apply px-3.5 py-1.5 text-xs; }
+  .card { @apply rounded-2xl border border-line bg-card shadow-soft; }
+  .field { @apply block w-full rounded-xl border border-line-2 bg-card px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-3 transition focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-ink; }
+  .hint { @apply mt-1 text-xs text-ink-3; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.18em] text-accent; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+  .chip-draft { @apply bg-paper-2 text-ink-2; }
+  .chip-live { @apply bg-leaf-soft text-leaf; }
+  .chip-pending { @apply bg-gold-soft text-warn; }
+  .chip-alert { @apply bg-danger-soft text-danger; }
+  .notice { @apply rounded-xl border px-4 py-3 text-sm; }
+  .notice-warn { @apply border-gold/40 bg-warn-soft text-warn; }
+  .notice-info { @apply border-line bg-paper-2 text-ink-2; }
+  .notice-error { @apply border-danger/30 bg-danger-soft text-danger; }
+  .notice-ok { @apply border-leaf/30 bg-leaf-soft text-leaf; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* A subtle woven-border motif used on hero areas. */
+.motif { background-image: radial-gradient(circle at 1px 1px, rgb(122 31 92 / 0.09) 1px, transparent 0); background-size: 14px 14px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

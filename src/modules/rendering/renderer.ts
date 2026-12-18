@@ -37,10 +37,10 @@ function findLocalChrome() {
   if (configured) return configured;
   const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, path.join(process.env.LOCALAPPDATA ?? "", "ms-playwright"), path.join(os.homedir(), ".cache", "ms-playwright"), path.join(os.homedir(), "Library", "Caches", "ms-playwright")].filter(Boolean) as string[];
   for (const root of roots) {
-    if (!fs.existsSync(root)) continue;
-    const dirs = fs.readdirSync(root).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse();
+    if (!fs.existsSync(/*turbopackIgnore: true*/ root)) continue;
+    const dirs = fs.readdirSync(/*turbopackIgnore: true*/ root).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse();
     for (const d of dirs) for (const rel of ["chrome-win64/chrome.exe", "chrome-win/chrome.exe", "chrome-linux64/chrome", "chrome-linux/chrome", "chrome-mac/Chromium.app/Contents/MacOS/Chromium", "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"]) {
-      const p = path.join(root, d, rel);
+      const p = path.join(/*turbopackIgnore: true*/ root, d, rel);
       if (fs.existsSync(p)) return p;
     }
   }

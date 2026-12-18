@@ -94,7 +94,7 @@ export type PrintShellOptions = { idoc: IDoc; locale: Locale; surface: Exclude<S
 
 export function printShell(o: PrintShellOptions): string {
   const fonts = fontFaceCss(facesFor([o.locale, "en"]), o.fontSrc);
-  const body = composeHtml(o.idoc, { surface: o.surface, locales: [o.locale], asset: (id) => `${INTERNAL_ASSET_ORIGIN}/${id}` });
+  const body = composeHtml(o.idoc, { surface: o.surface, locales: [o.locale], asset: (id) => `${INTERNAL_ASSET_ORIGIN}/${id}/1600` });
   const page = PAGE_CSS[o.surface] ?? "";
   return `<!DOCTYPE html><html lang="${esc(o.locale)}" dir="ltr"><head><meta charset="utf-8"><style>${fonts}\n${COMPOSITION_CSS}\n${page}\nhtml,body{margin:0;background:#fff}</style></head><body class="p-body">${body}</body></html>`;
 }

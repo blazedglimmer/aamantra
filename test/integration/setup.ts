@@ -1,0 +1,49 @@
+// Integration-test harness: a fresh database `aamantra_test` on the local embedded PostgreSQL
+// cluster (npm run db:start), migrated with the real migration and grants, used through the
+// runtime role (aamantra_app) exactly as the application uses it. Files go to a temp directory.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import pg from "pg";
+import "../../scripts/load-env.ts";
+import { ensureDatabase, migrate, url } from "../../scripts/db/cluster.ts";
+
+const DB = "aamantra_test";
+const need = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} is not set (copy .env.example to .env.local)`); return v; };
+
+export async function setupTestDb() {
+  const port = Number(process.env.LOCAL_PG_PORT ?? 54329);
+  const superPw = need("LOCAL_PG_SUPER_PASSWORD");
+  const admin = new pg.Client({ host: "127.0.0.1", port, user: "postgres", password: superPw, database: "postgres" });
+  try { await admin.connect(); } catch { throw new Error("Local PostgreSQL is not running: start it with `npm run db:start`."); }
+  try {
+    await admin.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`, [DB]);
+    await admin.query(`DROP DATABASE IF EXISTS "${DB}"`);
+  } finally { await admin.end(); }
+  await ensureDatabase(port, superPw, { migratePassword: need("LOCAL_PG_MIGRATE_PASSWORD"), appPassword: need("LOCAL_PG_APP_PASSWORD"), database: DB });
+  const migrateUrl = url("aamantra_migrate", need("LOCAL_PG_MIGRATE_PASSWORD"), port, DB);
+  const devnull = process.stdout.write.bind(process.stdout);
+  process.stdout.write = (() => true) as never; // keep Prisma's migrate output out of the TAP stream
+  try { await migrate(migrateUrl); } finally { process.stdout.write = devnull; }
+  process.env.DATABASE_URL = url("aamantra_app", need("LOCAL_PG_APP_PASSWORD"), port, DB);
+  process.env.LOCAL_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "aam-test-"));
+  process.env.PUBLICATION_REQUIRES_APPROVAL = "true";
+  process.env.PHOTO_UPLOADS_ENABLED = "true";
+  process.env.SHARE_BASE_URL = "";
+  process.env.APP_ENV = "local";
+  const { resetEnvForTests } = await import("../../src/lib/env.ts");
+  resetEnvForTests();
+  return { superUrl: url("postgres", superPw, port, DB), appUrl: process.env.DATABASE_URL, migrateUrl };
+}
+
+export async function teardown() {
+  const { db } = await import("../../src/lib/db.ts");
+  await db().$disconnect();
+  if (process.env.LOCAL_DATA_DIR?.includes("aam-test-")) fs.rmSync(process.env.LOCAL_DATA_DIR, { recursive: true, force: true });
+}
+
+// Creates a user row directly (the auth flow itself is covered by the HTTP smoke test).
+export async function makeUser(email: string) {
+  const { db } = await import("../../src/lib/db.ts");
+  return db().user.create({ data: { id: crypto.randomUUID(), email, name: email.split("@")[0], emailVerified: true } });
+}

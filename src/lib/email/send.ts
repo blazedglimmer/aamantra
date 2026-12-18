@@ -9,14 +9,14 @@ import { env } from "../env.ts";
 import { logError, logInfo } from "../logger.ts";
 import type { Email } from "./templates.ts";
 
-export const OUTBOX_DIR = path.join(process.cwd(), ".data", "outbox");
+const outboxDir = () => path.join(process.env.LOCAL_DATA_DIR || path.join(process.cwd(), ".data"), "outbox");
 
 export async function sendEmail(e: Email): Promise<void> {
   const cfg = env();
   if (cfg.EMAIL_TRANSPORT === "outbox") {
-    fs.mkdirSync(OUTBOX_DIR, { recursive: true });
+    fs.mkdirSync(outboxDir(), { recursive: true });
     const id = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
-    fs.writeFileSync(path.join(OUTBOX_DIR, `${id}.json`), JSON.stringify({ id, at: new Date().toISOString(), from: cfg.EMAIL_FROM, ...e }, null, 2));
+    fs.writeFileSync(path.join(outboxDir(), `${id}.json`), JSON.stringify({ id, at: new Date().toISOString(), from: cfg.EMAIL_FROM, ...e }, null, 2));
     logInfo("email.outbox", { tag: e.tag });
     return;
   }
@@ -31,7 +31,7 @@ export async function sendEmail(e: Email): Promise<void> {
 }
 
 export function readOutbox(limit = 50) {
-  if (!fs.existsSync(OUTBOX_DIR)) return [];
-  return fs.readdirSync(OUTBOX_DIR).filter((f) => f.endsWith(".json")).sort().reverse().slice(0, limit)
-    .map((f) => JSON.parse(fs.readFileSync(path.join(OUTBOX_DIR, f), "utf8")) as Email & { id: string; at: string; from: string });
+  if (!fs.existsSync(outboxDir())) return [];
+  return fs.readdirSync(outboxDir()).filter((f) => f.endsWith(".json")).sort().reverse().slice(0, limit)
+    .map((f) => JSON.parse(fs.readFileSync(path.join(outboxDir(), f), "utf8")) as Email & { id: string; at: string; from: string });
 }

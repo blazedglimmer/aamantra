@@ -9,11 +9,11 @@ import { AppError, invalid } from "../../lib/errors.ts";
 import { LIMITS, POLICY_VERSION } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
 import { env } from "../../lib/env.ts";
-import { requireRole } from "../auth/session.ts";
+import { requireRole } from "../auth/access.ts";
 import type { Locale, LocalizedText } from "../content/locales.ts";
 import { getPack } from "../content/packs.ts";
 import type { Source } from "../rendering/idoc.ts";
-import { BasicsInput, PrincipalsInput, FamiliesInput, EventsInput, WordsInput, DesignInput, LocalDraftInput } from "./schemas.ts";
+import { parseInput, BasicsInput, PrincipalsInput, FamiliesInput, EventsInput, WordsInput, DesignInput, LocalDraftInput } from "./schemas.ts";
 
 type J = LocalizedText | null;
 const asLT = (v: unknown): J => (v && typeof v === "object" ? (v as LocalizedText) : null);
@@ -36,7 +36,7 @@ async function bumpRevision(tx: Tx, id: string, baseRevision: number) {
 // ---- Create, import, list ---------------------------------------------------------------------
 
 export async function createCelebration(userId: string, input: z.input<typeof BasicsInput>) {
-  const b = BasicsInput.parse(input);
+  const b = parseInput(BasicsInput, input);
   const allowed = customerLocales();
   if (!b.contentLocales.every((l) => allowed.includes(l))) throw invalid("That language is not available yet.");
   const count = await db().membership.count({ where: { userId, celebration: { deletedAt: null } } });
@@ -56,7 +56,7 @@ export async function createCelebration(userId: string, input: z.input<typeof Ba
 
 // One-time, idempotent import of the browser-only draft (D44): always a NEW celebration, never a merge.
 export async function importLocalDraft(userId: string, input: z.input<typeof LocalDraftInput>) {
-  const d = LocalDraftInput.parse(input);
+  const d = parseInput(LocalDraftInput, input);
   const existing = await db().celebration.findUnique({ where: { clientDraftId: d.clientDraftId }, include: { memberships: true } });
   if (existing) {
     if (!existing.memberships.some((m) => m.userId === userId)) throw new AppError("CONFLICT", "This draft was already saved to another account.");
@@ -172,7 +172,7 @@ async function editable(userId: string, id: string) {
 
 export async function saveBasics(userId: string, id: string, baseRevision: number, input: z.input<typeof BasicsInput>) {
   await requireRole(userId, id, ["OWNER", "EDITOR"]);
-  const b = BasicsInput.parse(input);
+  const b = parseInput(BasicsInput, input);
   const allowed = customerLocales();
   if (!b.contentLocales.every((l) => allowed.includes(l))) throw invalid("That language is not available yet.");
   assertLocales(b.contentLocales, b.typeLabel);
@@ -224,14 +224,14 @@ async function writePrincipals(tx: Tx, celebrationId: string, principals: (Omit<
 
 export async function savePrincipals(userId: string, id: string, baseRevision: number, input: z.input<typeof PrincipalsInput>) {
   const c = await editable(userId, id);
-  const { principals } = PrincipalsInput.parse(input);
+  const { principals } = parseInput(PrincipalsInput, input);
   for (const p of principals) assertLocales(c.contentLocales, p.name, p.honorific, p.roleLabel, p.parentName, p.parentKin);
   return db().$transaction(async (tx) => { const rev = await bumpRevision(tx, id, baseRevision); await writePrincipals(tx, id, principals); return rev; });
 }
 
 export async function saveFamilies(userId: string, id: string, baseRevision: number, input: z.input<typeof FamiliesInput>) {
   const c = await editable(userId, id);
-  const { groups } = FamiliesInput.parse(input);
+  const { groups } = parseInput(FamiliesInput, input);
   for (const g of groups) { assertLocales(c.contentLocales, g.label); for (const m of g.members) assertLocales(c.contentLocales, m.name, m.honorific, m.kinLabel); }
   return db().$transaction(async (tx) => {
     const rev = await bumpRevision(tx, id, baseRevision);
@@ -261,7 +261,7 @@ export async function saveFamilies(userId: string, id: string, baseRevision: num
 
 export async function saveEvents(userId: string, id: string, baseRevision: number, input: z.input<typeof EventsInput>) {
   const c = await editable(userId, id);
-  const x = EventsInput.parse(input);
+  const x = parseInput(EventsInput, input);
   for (const v of x.venues) assertLocales(c.contentLocales, v.name, v.address, v.city, v.note);
   for (const e of x.events) assertLocales(c.contentLocales, e.name, e.timePhrase, e.traditionalDate, e.note);
   return db().$transaction(async (tx) => {
@@ -298,7 +298,7 @@ export async function saveEvents(userId: string, id: string, baseRevision: numbe
 
 export async function saveWords(userId: string, id: string, baseRevision: number, input: z.input<typeof WordsInput>) {
   const c = await editable(userId, id);
-  const w = WordsInput.parse(input);
+  const w = parseInput(WordsInput, input);
   assertLocales(c.contentLocales, w.invocation, w.title, w.intro, w.blessing, w.letter, w.rsvpNote, w.contact);
   return db().$transaction(async (tx) => {
     const rev = await bumpRevision(tx, id, baseRevision);
@@ -311,7 +311,7 @@ export async function saveWords(userId: string, id: string, baseRevision: number
 
 export async function saveDesign(userId: string, id: string, baseRevision: number, input: z.input<typeof DesignInput>) {
   await editable(userId, id);
-  const d = DesignInput.parse(input);
+  const d = parseInput(DesignInput, input);
   return db().$transaction(async (tx) => {
     const rev = await bumpRevision(tx, id, baseRevision);
     const cur = await tx.celebration.findUniqueOrThrow({ where: { id }, select: { designOptions: true } });
