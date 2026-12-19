@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/src/lib/safe-next.ts";
 import { getSession } from "@/src/modules/auth/session.ts";
 import { Logo } from "../_components/Logo";
 import { SignInForm } from "./SignInForm";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-const safeNext = (n: unknown) => (typeof n === "string" && /^\/(?![/\\])[\w\-/?=&.%]*$/.test(n) ? n : "/dashboard");
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const next = safeNext((await searchParams).next);

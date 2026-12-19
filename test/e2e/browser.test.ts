@@ -187,6 +187,10 @@ test("admin: TOTP enrolment, then a step-up unlocks the console and is audited",
   const ctx = await browser.createBrowserContext();
   const p = await ctx.newPage();
   p.on("pageerror", (e) => problems.push(`pageerror: ${(e as Error).message}`));
+  // Outstanding requests, reported if the page never goes network-idle.
+  const pending = new Map<string, number>();
+  p.on("request", (r) => pending.set(r.url(), Date.now()));
+  for (const ev of ["requestfinished", "requestfailed"] as const) p.on(ev, (r) => pending.delete(r.url()));
   let secret = "";
   p.on("response", async (r) => { if (r.url().includes("/api/auth/two-factor/enable") && r.ok()) secret = new URL((await r.json()).totpURI).searchParams.get("secret") ?? ""; });
   try {
@@ -198,6 +202,9 @@ test("admin: TOTP enrolment, then a step-up unlocks the console and is audited",
     await p.type("#code", /\b(\d{6})\b/.exec(latestCode("admin@example.test").text)![1]);
     await p.click("main form button.btn-primary");
     await passWelcome(p);
+    // Let the dashboard's link prefetches finish first: requests abandoned by a navigation are never
+    // reported to Puppeteer, which then waits forever for "network idle" on the next page.
+    await p.waitForNetworkIdle({ idleTime: 300 });
     await p.goto(BASE + "/admin", { waitUntil: "networkidle0" });
     await p.waitForFunction(() => location.pathname === "/admin/verify", { timeout: 15_000 });
     for (const b of await p.$$("button")) if (/Set up two-step verification/.test(await b.evaluate((e) => e.textContent ?? ""))) { await b.click(); break; }
@@ -214,11 +221,15 @@ test("admin: TOTP enrolment, then a step-up unlocks the console and is audited",
     await clearAndType(p, 'input[autocomplete="one-time-code"]', totp(secret));
     await p.click("main form button.btn-primary");
     await p.waitForFunction(() => location.pathname === "/admin", { timeout: 20_000 });
-    await p.waitForNetworkIdle({ idleTime: 300 });
+    await p.waitForNetworkIdle({ idleTime: 300 }).catch((e) => { throw new Error(`not idle; pending: ${[...pending].map(([u, t]) => `${u.replace(BASE, "")} (${Date.now() - t} ms)`).join(", ")}`, { cause: e }); });
     await p.screenshot({ path: path.join(SHOTS, "09-admin.png") as `${string}.png`, fullPage: true });
     assert.doesNotMatch(await p.evaluate(() => document.body.innerText), /Page not found/);
     const audit = await dbc.query(`SELECT count(*)::int AS n FROM "AuditLog" WHERE action = 'admin.stepup'`);
     assert.ok(audit.rows[0].n >= 1, "step-up recorded in the audit log");
     assert.deepEqual(problems, []);
+  } catch (e) {
+    // Leave evidence for a person: where the journey stopped and what the page showed.
+    await p.screenshot({ path: path.join(SHOTS, "admin-failure.png") as `${string}.png` }).catch(() => {});
+    throw new Error(`admin journey stopped at ${p.url()}: ${(e as Error).message}`, { cause: e });
   } finally { await ctx.close(); }
 });

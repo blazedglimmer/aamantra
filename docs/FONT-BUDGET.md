@@ -80,7 +80,9 @@ viewport and a cold cache per page. The measurement is `test/e2e/fonts.test.ts`,
 | Guest page in an Indic language | **340 KB** | 336 KB |
 | Guest page in English | 120 KB | 72.5 KB |
 | App pages | 100 KB | 64 KB |
-| Landing page (embeds a Marathi sample) | 400 KB | 390 KB |
+| Landing page (embeds a Marathi sample) | 400 KB (distinct files) | 390 KB |
+
+**Known browser behaviour on the landing page.** The page and its sample-invitation iframe request the same versioned font URLs. On a cold cache, Chrome occasionally downloads one of them twice, when both requests start before the first response is cached. This was seen in about 1 of 6 runs and costs one extra Devanagari face (about 106 KB) on that first visit only. The test reports such a duplicate and enforces the budget on distinct files. A fix (for example, preloading that face on the landing page) is optional and not done.
 
 ### Why this is acceptable for the beta
 

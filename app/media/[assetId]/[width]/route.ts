@@ -12,7 +12,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/media/[assetId]/[wi
   try {
     const v = await readVariantForUser(s.user.id, assetId, w);
     if (!v) return new Response("Not found", { status: 404 });
-    return new Response(new Uint8Array(v.body), { headers: { "Content-Type": v.contentType, "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin" } });
+    return new Response(new Uint8Array(v.body), { headers: { "Content-Type": v.contentType, "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": "default-src 'none'; sandbox" } });
   } catch (e) {
     if (e instanceof AppError) return new Response("Not found", { status: 404 });
     throw e;

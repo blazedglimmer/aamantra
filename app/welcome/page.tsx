@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireUserPage } from "@/src/modules/auth/session.ts";
 import { hasCurrentConsents } from "@/src/modules/auth/account.ts";
+import { safeNext } from "@/src/lib/safe-next.ts";
 import { Logo } from "../_components/Logo";
 import { WelcomeFlow } from "./WelcomeFlow";
 
@@ -8,8 +9,7 @@ export const metadata: Metadata = { title: "Welcome" };
 
 export default async function WelcomePage({ searchParams }: PageProps<"/welcome">) {
   const s = await requireUserPage("/welcome");
-  const n = (await searchParams).next;
-  const next = typeof n === "string" && /^\/(?![/\\])/.test(n) ? n : "/dashboard";
+  const next = safeNext((await searchParams).next);
   const needsConsent = !(await hasCurrentConsents(s.user.id));
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">

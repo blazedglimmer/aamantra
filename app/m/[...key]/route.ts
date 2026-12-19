@@ -8,5 +8,5 @@ export async function GET(_req: Request, ctx: RouteContext<"/m/[...key]">) {
   let obj;
   try { obj = await store("public").get(key.join("/")); } catch { obj = null; }
   if (!obj) return new Response("Not found", { status: 404 });
-  return new Response(new Uint8Array(obj.body), { headers: { "Content-Type": obj.contentType, "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "cross-origin" } });
+  return new Response(new Uint8Array(obj.body), { headers: { "Content-Type": obj.contentType, "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "cross-origin", "Content-Security-Policy": "default-src 'none'; sandbox" } });
 }
