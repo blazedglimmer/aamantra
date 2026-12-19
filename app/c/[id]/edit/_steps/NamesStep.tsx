@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Locale } from "@/src/modules/content/locales.ts";
 import type { PackOption } from "@/src/modules/content/packs.ts";
 import { savePrincipalsAction } from "../../../../_actions/celebrations";
-import { ErrorNote, SaveBar } from "../../../../_components/ui";
+import { ErrorNote, SaveBar, RestoreNote } from "../../../../_components/ui";
 import { LTInput, move, newId, RowTools, type LT } from "./common";
 import { useSave } from "./useSave";
 
@@ -33,7 +33,7 @@ export function PrincipalEditor({ p, set, locales, opts, n }: { p: Principal; se
 
 export function NamesStep({ id, revision, initial, locales, opts, next, imported }: { id: string; revision: number; initial: Principal[]; locales: Locale[]; opts: Opts; next: string; imported?: boolean }) {
   const [list, setList] = useState<Principal[]>(initial.length ? initial : [{ id: newId(), name: {}, honorific: null, roleLabel: null, parentName: null, parentKin: null, photoId: null }]);
-  const s = useSave(id, revision, savePrincipalsAction);
+  const s = useSave(id, revision, savePrincipalsAction, { step: "names", input: { principals: list }, restore: (x) => setList(x.principals) });
   const set = (l: Principal[]) => { setList(l); s.touch(); };
   return (
     <div>
@@ -48,7 +48,8 @@ export function NamesStep({ id, revision, initial, locales, opts, next, imported
       </ol>
       {list.length < 6 && <button type="button" className="btn btn-secondary mt-4" onClick={() => set([...list, { id: newId(), name: {}, honorific: null, roleLabel: null, parentName: null, parentKin: null, photoId: null }])}>+ Add another name</button>}
       <div className="mt-6"><ErrorNote error={s.error} conflict={s.conflict} /></div>
-      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save({ principals: list }, next)} label="Save and continue" />
+      <RestoreNote backup={s.backup} />
+      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save({ principals: list }, next)} status={s.status} label="Save and continue" />
     </div>
   );
 }

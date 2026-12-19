@@ -2,7 +2,7 @@
 // IDoc that return SafeHtml from the Aamantra HTML builder. Language rule (PO decision
 // 14 Dec 2026): every element that holds text carries `lang`, on every surface.
 import type { H, SafeHtml, Child } from "../html.ts";
-import type { IDoc, SectionKey } from "../idoc.ts";
+import type { IDoc, SectionKey, MovableSection } from "../idoc.ts";
 import type { Locale } from "../../content/locales.ts";
 import { qrModel } from "../qr.ts";
 
@@ -39,6 +39,13 @@ export const UI: Record<string, Record<Locale, string>> = {
 export const ui = (k: string, l: Locale) => UI[k]?.[l] ?? UI[k]?.en ?? k;
 
 export const has = (idoc: IDoc, s: SectionKey) => idoc.design.sections.includes(s);
+
+// The movable sections (family, gallery, letter, blessing), visible ones only, in the creator's order
+// if they chose one, otherwise in the design's own order (defaultOrder).
+export function movable(idoc: IDoc, defaultOrder: MovableSection[], render: Record<MovableSection, () => Child>): Child[] {
+  const order = idoc.design.order?.length ? idoc.design.order : defaultOrder;
+  return order.filter((k) => has(idoc, k)).map((k) => render[k]());
+}
 export const txt = (v: Partial<Record<Locale, string>> | undefined, l: Locale) => (v?.[l] ?? "").trim();
 
 // Length bucket for text-fit (shrink first, then wrap; flagged on the review step).

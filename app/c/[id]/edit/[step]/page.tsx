@@ -8,7 +8,7 @@ import { listPhotos, uploadsEnabled } from "@/src/modules/media/service.ts";
 import { getPack } from "@/src/modules/content/packs.ts";
 import { offeredDesigns } from "@/src/modules/rendering/designs/registry.ts";
 import { PALETTES } from "@/src/modules/rendering/theme.ts";
-import { completenessIssues, blockingIssues } from "@/src/modules/rendering/idoc.ts";
+import { completenessIssues, blockingIssues, DEFAULT_SECTIONS, type SectionKey, type MovableSection } from "@/src/modules/rendering/idoc.ts";
 import { LIMITS } from "@/src/lib/limits.ts";
 import { AppError } from "@/src/lib/errors.ts";
 import type { Locale } from "@/src/modules/content/locales.ts";
@@ -37,7 +37,8 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
   const locales = src.contentLocales;
   const pack = getPack(c.traditionPack);
   const next = `/c/${id}/edit/${nextStep(k)}`;
-  const opts = (c.designOptions ?? {}) as { numerals?: "native" | "latin"; palette?: string; voice?: "classical" | "contemporary"; invocation?: boolean };
+  const opts = (c.designOptions ?? {}) as { numerals?: "native" | "latin"; palette?: string; voice?: "classical" | "contemporary"; invocation?: boolean; sections?: { key: SectionKey; visible: boolean }[]; order?: MovableSection[] | null };
+  const sectionState = DEFAULT_SECTIONS.map((key) => ({ key, visible: opts.sections?.find((x) => x.key === key)?.visible ?? true }));
   const issues = completenessIssues(src);
   const blocking = blockingIssues(issues);
   const chip = statusChip(c.invitation?.status ?? "DRAFT", c.invitation?.reviewState ?? "NONE");
@@ -63,7 +64,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
       break;
     }
     case "design":
-      body = <DesignStep id={id} revision={c.revision} next={next} designs={offeredDesigns(env().DESIGN_STUDY_ENABLED).map(({ key, name, lead, description }) => ({ key, name, lead, description }))} palettes={PALETTES.map(({ key, name, inspiration, paper, accent, accent2, ink }) => ({ key, name, inspiration, paper, accent, accent2, ink }))} initial={{ designKey: c.designKey ?? "akshar", palette: opts.palette ?? "paithani", voice: opts.voice ?? "classical" }} />;
+      body = <DesignStep id={id} revision={c.revision} next={next} designs={offeredDesigns(env().DESIGN_STUDY_ENABLED).map(({ key, name, lead, description }) => ({ key, name, lead, description }))} palettes={PALETTES.map(({ key, name, inspiration, paper, accent, accent2, ink }) => ({ key, name, inspiration, paper, accent, accent2, ink }))} initial={{ designKey: c.designKey ?? "akshar", palette: opts.palette ?? "paithani", voice: opts.voice ?? "classical", sections: sectionState, order: opts.order ?? null }} />;
       break;
     case "photos": {
       const photos = await listPhotos(session.user.id, id);

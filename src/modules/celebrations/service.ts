@@ -315,7 +315,7 @@ export async function saveDesign(userId: string, id: string, baseRevision: numbe
   return db().$transaction(async (tx) => {
     const rev = await bumpRevision(tx, id, baseRevision);
     const cur = await tx.celebration.findUniqueOrThrow({ where: { id }, select: { designOptions: true } });
-    await tx.celebration.update({ where: { id }, data: { designKey: d.designKey, designOptions: { ...(cur.designOptions as object), palette: d.palette, voice: d.voice, ...(d.sections ? { sections: d.sections } : {}) } } });
+    await tx.celebration.update({ where: { id }, data: { designKey: d.designKey, designOptions: { ...(cur.designOptions as object), palette: d.palette, voice: d.voice, ...(d.sections ? { sections: d.sections } : {}), ...(d.order !== undefined ? { order: d.order } : {}) } } });
     return rev;
   });
 }

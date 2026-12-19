@@ -4,6 +4,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { COMPOSITION_CSS } from "./styles.ts";
 import { webFontFaceCss } from "./fonts.ts";
+import { IST_SOURCE } from "./ist.ts";
 
 // Chrome stacks follow the page (or element) language, so whitespace and punctuation are drawn by a
 // font the page already needs: a Marathi page never fetches Latin files, an English page never
@@ -43,12 +44,12 @@ function show(l) {
 for (const a of document.querySelectorAll(".g-langs a")) {
   a.addEventListener("click", (ev) => { if (show(a.dataset.lang)) { ev.preventDefault(); history.replaceState(null, "", a.href); } });
 }
-const today = new Date();
-const ymd = (d) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+// Event dates and times are IST wall clock; count and compare on the IST calendar, whatever the
+// device's zone (src/modules/rendering/ist.ts, tested in test/unit/ist.test.ts).
+${IST_SOURCE}
+const nowMs = Date.now();
 for (const c of document.querySelectorAll(".countdown[data-countdown]")) {
-  const [y, m, d] = c.dataset.countdown.split("-").map(Number);
-  const target = new Date(y, m - 1, d);
-  const days = Math.round((target - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5);
+  const days = daysUntil(c.dataset.countdown, nowMs);
   // Digits follow the invitation's numeral choice (data-digits holds 0-9 in that script).
   const dg = c.dataset.digits || "0123456789";
   if (days > 0) { c.textContent = String(days).replace(/[0-9]/g, (x) => dg[+x]) + " " + c.dataset.lDays; c.hidden = false; }
@@ -56,17 +57,10 @@ for (const c of document.querySelectorAll(".countdown[data-countdown]")) {
 }
 for (const comp of document.querySelectorAll(".companion")) {
   const art = comp.closest("article");
-  const evs = [...art.querySelectorAll(".event[data-start]")];
-  const now = Date.now();
-  let cur = null, next = null;
-  for (const e of evs) {
-    const s = new Date(e.dataset.start).getTime();
-    const end = e.dataset.end ? new Date(e.dataset.end).getTime() : s + 3 * 3600e3;
-    if (s <= now && now < end) cur = e;
-    else if (s > now && (!next || s < new Date(next.dataset.start).getTime()) && ymd(new Date(s)) === ymd(today)) next = next ?? e;
-  }
-  const name = (e) => e.querySelector(".ev-name")?.textContent ?? "";
-  if (cur) { cur.classList.add("is-now"); comp.textContent = comp.dataset.lNow + ": " + name(cur); comp.hidden = false; }
+  const evs = [...art.querySelectorAll(".event[data-start]")].map((el) => ({ el, start: el.dataset.start, end: el.dataset.end }));
+  const { cur, next } = nowNext(evs, nowMs);
+  const name = (e) => e.el.querySelector(".ev-name")?.textContent ?? "";
+  if (cur) { cur.el.classList.add("is-now"); comp.textContent = comp.dataset.lNow + ": " + name(cur); comp.hidden = false; }
   else if (next) { comp.textContent = comp.dataset.lNext + ": " + name(next); comp.hidden = false; }
 }
 for (const b of document.querySelectorAll(".g-share-btn")) {

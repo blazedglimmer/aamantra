@@ -125,6 +125,8 @@ export const DesignInput = z.object({
   palette: z.enum(PALETTES.map((p) => p.key) as [string, ...string[]]),
   voice: z.enum(["classical", "contemporary"]),
   sections: z.array(z.object({ key: SectionKeyZ, visible: z.boolean() })).max(12).optional(),
+  // Order of the movable sections (UX §6: "reordered within the design's rules"); null = the design's own order.
+  order: z.array(z.enum(["family", "gallery", "letter", "blessing"])).max(4).refine((a) => new Set(a).size === a.length, "Each section once").nullable().optional(),
 });
 
 export const PhotoMetaInput = z.object({

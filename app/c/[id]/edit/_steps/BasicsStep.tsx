@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Locale } from "@/src/modules/content/locales.ts";
 import { saveBasicsAction } from "../../../../_actions/celebrations";
-import { ErrorNote, SaveBar } from "../../../../_components/ui";
+import { ErrorNote, SaveBar, RestoreNote } from "../../../../_components/ui";
 import { LOCALE_LABEL, LTInput, type LT } from "./common";
 import { useSave } from "./useSave";
 
@@ -71,12 +71,13 @@ export function BasicsFields({ v, set, available }: { v: Basics; set: (v: Basics
 
 export function BasicsStep({ id, revision, initial, available, next }: { id: string; revision: number; initial: Basics; available: Locale[]; next: string }) {
   const [v, setV] = useState(initial);
-  const s = useSave(id, revision, saveBasicsAction);
+  const s = useSave(id, revision, saveBasicsAction, { step: "basics", input: v, restore: setV });
   return (
     <div>
       <BasicsFields v={v} set={(x) => { setV(x); s.touch(); }} available={available} />
       <div className="mt-6"><ErrorNote error={s.error} conflict={s.conflict} /></div>
-      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(v, next)} label="Save and continue" />
+      <RestoreNote backup={s.backup} />
+      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(v, next)} status={s.status} label="Save and continue" />
     </div>
   );
 }

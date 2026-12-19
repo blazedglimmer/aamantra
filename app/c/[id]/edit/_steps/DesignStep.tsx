@@ -1,12 +1,54 @@
 "use client";
 import { useState } from "react";
 import { saveDesignAction } from "../../../../_actions/celebrations";
-import { ErrorNote, SaveBar } from "../../../../_components/ui";
+import { ErrorNote, SaveBar, RestoreNote } from "../../../../_components/ui";
 import { useSave } from "./useSave";
 
 export type DesignMeta = { key: string; name: string; lead: string; description: string };
 export type PaletteMeta = { key: string; name: string; inspiration: string; paper: string; accent: string; accent2: string; ink: string };
-type Design = { designKey: string; palette: string; voice: "classical" | "contemporary" };
+type SectionKey = "hero" | "intro" | "events" | "venues" | "family" | "gallery" | "blessing" | "letter" | "rsvp" | "qr";
+type Movable = "family" | "gallery" | "letter" | "blessing";
+type Design = { designKey: string; palette: string; voice: "classical" | "contemporary"; sections: { key: SectionKey; visible: boolean }[]; order: Movable[] | null };
+
+// Sections a creator may hide (the names, date and events always show), and the ones they may reorder.
+const OPTIONAL: [SectionKey, string][] = [["intro", "Opening words"], ["family", "Family"], ["gallery", "Photos"], ["letter", "Letter"], ["blessing", "Blessing"], ["rsvp", "Contact and RSVP note"], ["qr", "QR code on the printed card"]];
+const MOVABLE_DEFAULT: Movable[] = ["family", "gallery", "letter", "blessing"];
+const LABEL = Object.fromEntries(OPTIONAL) as Record<SectionKey, string>;
+
+function Sections({ d, set }: { d: Design; set: (p: Partial<Design>) => void }) {
+  const visible = (k: SectionKey) => d.sections.find((x) => x.key === k)?.visible ?? true;
+  const toggle = (k: SectionKey, on: boolean) => set({ sections: d.sections.map((x) => (x.key === k ? { ...x, visible: on } : x)) });
+  const order = d.order ?? MOVABLE_DEFAULT;
+  const move = (i: number, by: -1 | 1) => { const o = [...order]; [o[i], o[i + by]] = [o[i + by], o[i]]; set({ order: o }); };
+  return (
+    <div className="grid gap-6 sm:grid-cols-2">
+      <fieldset>
+        <legend className="label">Sections to show</legend>
+        <p className="mb-2 text-xs text-ink-3">Names, the date and the events always show.</p>
+        <div className="space-y-2">
+          {OPTIONAL.map(([k, label]) => (
+            <label key={k} className="flex items-center gap-2 text-sm text-ink-2"><input type="checkbox" className="accent-accent" checked={visible(k)} onChange={(e) => toggle(k, e.target.checked)} />{label}</label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="label">Order after the events</legend>
+        <ol className="space-y-2" aria-label="Section order">
+          {order.map((k, i) => (
+            <li key={k} className={`flex items-center justify-between gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm ${visible(k) ? "" : "text-ink-3"}`}>
+              <span>{i + 1}. {LABEL[k]}{visible(k) ? "" : " (hidden)"}</span>
+              <span className="flex gap-1">
+                <button type="button" className="btn btn-ghost btn-sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${LABEL[k]} up`}>↑</button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${LABEL[k]} down`}>↓</button>
+              </span>
+            </li>
+          ))}
+        </ol>
+        {d.order && <button type="button" className="mt-2 text-sm font-semibold text-accent underline" onClick={() => set({ order: null })}>Use the design&apos;s order</button>}
+      </fieldset>
+    </div>
+  );
+}
 
 // Swatches are SVG fills (no inline style attributes: the app CSP forbids them).
 function Swatch({ p }: { p: PaletteMeta }) {
@@ -19,7 +61,7 @@ function Swatch({ p }: { p: PaletteMeta }) {
 
 export function DesignStep({ id, revision, initial, designs, palettes, next }: { id: string; revision: number; initial: Design; designs: DesignMeta[]; palettes: PaletteMeta[]; next: string }) {
   const [d, setD] = useState(initial);
-  const s = useSave(id, revision, saveDesignAction);
+  const s = useSave(id, revision, saveDesignAction, { step: "design", input: d, restore: setD });
   const set = (p: Partial<Design>) => { setD({ ...d, ...p }); s.touch(); };
   return (
     <div className="space-y-8">
@@ -61,8 +103,10 @@ export function DesignStep({ id, revision, initial, designs, palettes, next }: {
           ))}
         </div>
       </fieldset>
+      <Sections d={d} set={set} />
       <ErrorNote error={s.error} conflict={s.conflict} />
-      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(d, next)} label="Save and continue" />
+      <RestoreNote backup={s.backup} />
+      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(d, next)} status={s.status} label="Save and continue" />
     </div>
   );
 }

@@ -84,3 +84,26 @@ test("mudra and patrika compose on every surface; the seal key is localised and 
   const en = composeHtml(assembleIdoc({ ...F2, designKey: "mudra" }), { surface: "web", locales: ["en"], asset });
   assert.match(en, /What this seal means/);
 });
+
+test("sections: hidden ones disappear; a chosen order applies; snapshots without an order render as before", () => {
+  const SRC: Source = { ...F1, content: { ...F1.content, letter: { mr: "प्रिय आप्तेष्ट, सप्रेम नमस्कार.", en: "Dear family and friends." } } };
+  const base = assembleIdoc({ ...SRC, designKey: "akshar" });
+  assert.equal("order" in base.design, false, "no order key unless the creator chose one");
+  const pos = (html: string, sec: string) => html.indexOf(`data-section="${sec}"`);
+  const def = composeHtml(base, { surface: "web", locales: ["mr"], asset });
+  assert.ok(pos(def, "family") < pos(def, "letter") && pos(def, "letter") < pos(def, "blessing"), "design default order");
+  for (const key of DESIGN_KEYS) {
+    const idoc = assembleIdoc({ ...SRC, designKey: key, designOptions: { ...SRC.designOptions, order: ["blessing", "family"], sections: [{ key: "letter", visible: false }, ...["hero", "intro", "events", "venues", "family", "gallery", "blessing", "rsvp", "qr"].map((k) => ({ key: k as never, visible: true }))] } });
+    assert.deepEqual(idoc.design.order, ["blessing", "family", "gallery", "letter"]);
+    const html = composeHtml(idoc, { surface: "web", locales: ["mr"], asset });
+    assert.ok(pos(html, "blessing") > 0 && pos(html, "blessing") < pos(html, "family"), `${key}: chosen order`);
+    assert.equal(pos(html, "letter"), -1, `${key}: hidden section omitted`);
+  }
+});
+
+test("design input: the order lists each movable section at most once", async () => {
+  const { DesignInput } = await import("../../src/modules/celebrations/schemas.ts");
+  assert.equal(DesignInput.safeParse({ designKey: "akshar", palette: "paithani", voice: "classical", order: ["family", "family"] }).success, false);
+  assert.equal(DesignInput.safeParse({ designKey: "akshar", palette: "paithani", voice: "classical", order: ["hero"] }).success, false);
+  assert.equal(DesignInput.safeParse({ designKey: "akshar", palette: "paithani", voice: "classical", order: null }).success, true);
+});

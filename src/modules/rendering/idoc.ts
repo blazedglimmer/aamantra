@@ -13,6 +13,9 @@ export const IDOC_SCHEMA = 1;
 export const RENDERER_VERSION = "2027.01-r1";
 
 export type SectionKey = "hero" | "intro" | "events" | "venues" | "family" | "gallery" | "blessing" | "letter" | "rsvp" | "qr";
+// Sections a creator may reorder; every design keeps its own spine (hero, events, rsvp, QR) fixed.
+export const MOVABLE_SECTIONS = ["family", "gallery", "letter", "blessing"] as const;
+export type MovableSection = (typeof MOVABLE_SECTIONS)[number];
 
 export type Source = {
   type: "WEDDING" | "ENGAGEMENT" | "CUSTOM";
@@ -21,7 +24,7 @@ export type Source = {
   contentLocales: Locale[];
   primaryLocale: Locale;
   designKey: string | null;
-  designOptions: { palette?: string; voice?: string; numerals?: Numerals; sections?: { key: SectionKey; visible: boolean }[]; invocation?: boolean };
+  designOptions: { palette?: string; voice?: string; numerals?: Numerals; sections?: { key: SectionKey; visible: boolean }[]; order?: MovableSection[] | null; invocation?: boolean };
   content: { invocation?: LocalizedText; title?: LocalizedText; intro?: LocalizedText; blessing?: LocalizedText; letter?: LocalizedText; rsvpNote?: LocalizedText; contact?: LocalizedText };
   principals: { id: string; name: LocalizedText; honorific: LocalizedText | null; roleLabel: LocalizedText | null; parentName: LocalizedText | null; parentKin: LocalizedText | null; photoId: string | null }[];
   families: { id: string; label: LocalizedText; members: { id: string; name: LocalizedText; honorific: LocalizedText | null; kinLabel: LocalizedText | null; isMemorial: boolean; withFamily: boolean }[] }[];
@@ -41,7 +44,8 @@ export type IDoc = {
   locales: Locale[];
   primaryLocale: Locale;
   numerals: Numerals;
-  design: { key: string; palette: string; voice: string; sections: SectionKey[]; invocation: boolean };
+  // order: present only when the creator chose an order, so snapshots made before it render unchanged.
+  design: { key: string; palette: string; voice: string; sections: SectionKey[]; invocation: boolean; order?: MovableSection[] };
   typeLabel: T;
   invocation: T;
   title: T;
@@ -170,6 +174,7 @@ export function assembleIdoc(src: Source, opts: AssembleOptions = {}): IDoc {
       voice: src.designOptions.voice ?? "classical",
       sections,
       invocation: wantsInvocation,
+      ...(src.designOptions.order?.length ? { order: [...src.designOptions.order, ...MOVABLE_SECTIONS.filter((k) => !src.designOptions.order!.includes(k))] } : {}),
     },
     typeLabel,
     invocation,

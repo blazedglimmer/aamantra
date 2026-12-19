@@ -118,6 +118,34 @@ test("a builder edit saves, moves to the next step, and survives a reload", asyn
   assert.deepEqual(problems, []);
 });
 
+test("autosave: an edit is saved without pressing Save and survives a reload; sections can be hidden and reordered", async () => {
+  await page.goto(`${BASE}/c/${draftId}/edit/words`, { waitUntil: "networkidle0" });
+  const area = (await page.$("textarea"))!;
+  await area.click({ count: 3 });
+  await page.keyboard.press("Delete");
+  await area.type("Autosaved synthetic wording.");
+  await page.waitForFunction(() => /All changes saved/.test(document.querySelector('[role="status"]')?.textContent ?? ""), { timeout: 15_000 });
+  await page.reload({ waitUntil: "networkidle0" });
+  const values = await page.$$eval("textarea", (els) => els.map((e) => (e as HTMLTextAreaElement).value));
+  assert.ok(values.includes("Autosaved synthetic wording."), JSON.stringify(values));
+
+  await page.goto(`${BASE}/c/${draftId}/edit/design`, { waitUntil: "networkidle0" });
+  for (const l of await page.$$("label")) if (/^Blessing$/.test((await l.evaluate((e) => e.textContent ?? "")).trim())) { await l.click(); break; }
+  await page.click('button[aria-label="Move Letter up"]');
+  await page.waitForFunction(() => /All changes saved/.test(document.querySelector('[role="status"]')?.textContent ?? ""), { timeout: 15_000 });
+  await page.reload({ waitUntil: "networkidle0" });
+  const order = await page.$$eval('ol[aria-label="Section order"] li', (els) => els.map((e) => e.textContent ?? ""));
+  assert.match(order[1] ?? "", /Letter/, JSON.stringify(order));
+  assert.match(order.join("|"), /Blessing \(hidden\)/);
+  const blessingChecked = await page.evaluate(() => [...document.querySelectorAll("label")].find((l) => l.textContent?.trim() === "Blessing")?.querySelector("input")?.checked);
+  assert.equal(blessingChecked, false);
+  // Restore the defaults so later runs start from the same state.
+  for (const l of await page.$$("label")) if (/^Blessing$/.test((await l.evaluate((e) => e.textContent ?? "")).trim())) { await l.click(); break; }
+  for (const b of await page.$$("button")) if (/Use the design.s order/.test(await b.evaluate((e) => e.textContent ?? ""))) { await b.click(); break; }
+  await page.waitForFunction(() => /All changes saved/.test(document.querySelector('[role="status"]')?.textContent ?? ""), { timeout: 15_000 });
+  assert.deepEqual(problems, []);
+});
+
 test("guest page on a phone viewport: renders, no CSP violations", async () => {
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
   await page.goto(`${BASE}/i/${slug}`, { waitUntil: "networkidle0" });

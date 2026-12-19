@@ -8,7 +8,7 @@
   --color-card: #ffffff;
   --color-ink: #2a1a16;
   --color-ink-2: #5b4840;
-  --color-ink-3: #8a7a72;
+  --color-ink-3: #776861; /* WCAG AA: >= 4.5:1 on card, paper and paper-2 (was #8a7a72, 3.5-4.1:1) */
   --color-line: #e7dccf;
   --color-line-2: #d8c8b6;
   --color-accent: #7a1f5c;      /* paithani plum */

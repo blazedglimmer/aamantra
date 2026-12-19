@@ -204,3 +204,14 @@ test("shared rate limit: repeated sign-in code requests for one address get 429 
   assert.ok(Number(last!.headers.get("retry-after")) > 0, "Retry-After present");
   await dbc.query(`DELETE FROM "RateLimitBucket"`); // leave no state for later tests
 });
+
+test("CSP violation reports: app and guest policies report to /api/csp-report, which accepts both formats and stores nothing", async () => {
+  const app = await fetch(`${BASE}/sign-in`);
+  assert.match(app.headers.get("content-security-policy") ?? "", /report-uri \/api\/csp-report/);
+  assert.match(app.headers.get("reporting-endpoints") ?? "", /csp="\/api\/csp-report"/);
+  const legacy = await fetch(`${BASE}/api/csp-report`, { method: "POST", headers: { "Content-Type": "application/csp-report" }, body: JSON.stringify({ "csp-report": { "document-uri": `${BASE}/i/some-slug-k7m2pq`, "effective-directive": "script-src-elem", "blocked-uri": "inline" } }) });
+  assert.equal(legacy.status, 204);
+  const modern = await fetch(`${BASE}/api/csp-report`, { method: "POST", headers: { "Content-Type": "application/reports+json" }, body: JSON.stringify([{ type: "csp-violation", body: { documentURL: `${BASE}/sign-in`, effectiveDirective: "img-src", blockedURL: "https://x.example/a.png" } }]) });
+  assert.equal(modern.status, 204);
+  assert.equal((await fetch(`${BASE}/api/csp-report`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: "x" })).status, 415);
+});

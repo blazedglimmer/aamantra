@@ -41,11 +41,26 @@ export function Spinner() {
   return <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" />;
 }
 
-export function SaveBar({ pending, dirty, saved, onSave, label = "Save" }: { pending: boolean; dirty: boolean; saved: boolean; onSave: () => void; label?: string }) {
+// With autosave the primary button stays enabled: when everything is saved it just moves on.
+export function SaveBar({ pending, dirty, saved, onSave, label = "Save", status }: { pending: boolean; dirty: boolean; saved: boolean; onSave: () => void; label?: string; status?: string }) {
   return (
     <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex items-center justify-end gap-3 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <span className="text-sm text-ink-3" aria-live="polite">{pending ? "Saving…" : dirty ? "Unsaved changes" : saved ? "All changes saved" : ""}</span>
-      <button type="button" className="btn btn-primary" disabled={pending || !dirty} onClick={onSave}>{pending && <Spinner />}{label}</button>
+      <span className="text-sm text-ink-3" role="status" aria-live="polite">{status ?? (pending ? "Saving…" : dirty ? "Unsaved changes" : saved ? "All changes saved" : "")}</span>
+      <button type="button" className="btn btn-primary" disabled={pending || (status === undefined && !dirty)} onClick={onSave}>{pending && <Spinner />}{label}</button>
+    </div>
+  );
+}
+
+// Offer back edits that were kept on this device but never reached the server.
+export function RestoreNote({ backup }: { backup: { at: number; restore: () => void; discard: () => void } | null }) {
+  if (!backup) return null;
+  return (
+    <div role="status" className="notice notice-warn flex flex-wrap items-center justify-between gap-3">
+      <span>You have unsaved edits from {new Date(backup.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} kept on this device.</span>
+      <span className="flex gap-2">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={backup.restore}>Restore them</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={backup.discard}>Discard</button>
+      </span>
     </div>
   );
 }

@@ -8,7 +8,7 @@ import type { Locale } from "../../content/locales.ts";
 import type { IDoc } from "../idoc.ts";
 import type { SafeHtml } from "../html.ts";
 import { sealSpec, sealSvg } from "../seal.ts";
-import { type ComposeCtx, article, names, parentLines, eventItem, families, paragraph, photo, gallery, qrBlock, mainEvent, has, txt, ui } from "./common.ts";
+import { type ComposeCtx, article, names, parentLines, eventItem, families, paragraph, photo, gallery, qrBlock, mainEvent, has, txt, ui, movable } from "./common.ts";
 
 // What the seal encodes, in the guest's language. Translations PENDING NATIVE REVIEW.
 const KEY_TITLE: Record<Locale, string> = { en: "What this seal means", mr: "या मुद्रेचा अर्थ", hi: "इस मुद्रा का अर्थ", gu: "આ મુદ્રાનો અર્થ" };
@@ -61,10 +61,12 @@ export function composeMudra(idoc: IDoc, ctx: ComposeCtx): SafeHtml {
     has(idoc, "events") && idoc.events.length ? h("section", { className: "band when", "data-section": "events", id: `when-${l}` },
       h("h2", { className: "sec-title", lang: l }, ui("when", l)),
       h("ol", { className: "events" }, idoc.events.map((e, i) => eventItem(ctx, idoc, e, i, { links: web })))) : null,
-    has(idoc, "family") ? families(ctx, idoc) : null,
-    has(idoc, "gallery") && web ? gallery(ctx, idoc) : null,
-    has(idoc, "letter") ? paragraph(ctx, "band letter", "letter", txt(idoc.letter, l)) : null,
-    has(idoc, "blessing") ? paragraph(ctx, "band blessing", "blessing", txt(idoc.blessing, l)) : null,
+    ...movable(idoc, ["family", "gallery", "letter", "blessing"], {
+      family: () => families(ctx, idoc),
+      gallery: () => (web ? gallery(ctx, idoc) : null),
+      letter: () => paragraph(ctx, "band letter", "letter", txt(idoc.letter, l)),
+      blessing: () => paragraph(ctx, "band blessing", "blessing", txt(idoc.blessing, l)),
+    }),
     has(idoc, "rsvp") && (txt(idoc.rsvpNote, l) || txt(idoc.contact, l)) ? h("footer", { className: "band rsvp", "data-section": "rsvp" },
       txt(idoc.rsvpNote, l) ? h("p", { lang: l }, txt(idoc.rsvpNote, l)) : null,
       txt(idoc.contact, l) ? h("p", { className: "contact", lang: l }, txt(idoc.contact, l)) : null) : null,

@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Locale } from "@/src/modules/content/locales.ts";
 import type { PackOption } from "@/src/modules/content/packs.ts";
 import { saveWordsAction } from "../../../../_actions/celebrations";
-import { ErrorNote, SaveBar } from "../../../../_components/ui";
+import { ErrorNote, SaveBar, RestoreNote } from "../../../../_components/ui";
 import { LTInput, type LT } from "./common";
 import { useSave } from "./useSave";
 
@@ -11,7 +11,7 @@ type Words = { invocation: LT | null; title: LT | null; intro: LT | null; blessi
 
 export function WordsStep({ id, revision, initial, locales, opts, next }: { id: string; revision: number; initial: Words; locales: Locale[]; opts: { invocations: PackOption[]; intro: PackOption[]; blessing: PackOption[]; rsvpNote: PackOption[] }; next: string }) {
   const [w, setW] = useState(initial);
-  const s = useSave(id, revision, saveWordsAction);
+  const s = useSave(id, revision, saveWordsAction, { step: "words", input: w, restore: setW });
   const set = (p: Partial<Words>) => { setW({ ...w, ...p }); s.touch(); };
   return (
     <div className="space-y-7">
@@ -26,7 +26,8 @@ export function WordsStep({ id, revision, initial, locales, opts, next }: { id: 
       <LTInput label="Note for guests (optional)" multiline value={w.rsvpNote} onChange={(rsvpNote) => set({ rsvpNote })} locales={locales} max={400} options={opts.rsvpNote} />
       <LTInput label="Contact line (optional)" value={w.contact} onChange={(contact) => set({ contact })} locales={locales} max={240} hint="Anything you write here is visible to everyone with the link." />
       <ErrorNote error={s.error} conflict={s.conflict} />
-      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(w, next)} label="Save and continue" />
+      <RestoreNote backup={s.backup} />
+      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(w, next)} status={s.status} label="Save and continue" />
     </div>
   );
 }

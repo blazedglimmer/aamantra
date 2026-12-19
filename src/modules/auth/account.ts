@@ -17,11 +17,24 @@ export async function hasCurrentConsents(userId: string) {
   return (Object.entries(NOTICE_VERSIONS) as [keyof typeof NOTICE_VERSIONS, string][]).every(([p, v]) => rows.some((r) => r.purpose === p && r.noticeVersion === v));
 }
 
-export async function recordConsents(userId: string, input: { terms: boolean; privacy: boolean; age: boolean; name?: string }) {
+// Onboarding demand question (PRD §3): which languages beyond English and Marathi families want.
+// Hindi and Gujarati are not offered at beta; the answer is optional and only measures demand.
+export const LANGUAGE_INTEREST = ["hi", "gu", "other", "none"] as const;
+export type LanguageInterest = (typeof LANGUAGE_INTEREST)[number];
+export function normalizeLanguageInterest(v: unknown): LanguageInterest[] {
+  if (!Array.isArray(v)) return [];
+  const set = new Set(v.filter((x): x is LanguageInterest => (LANGUAGE_INTEREST as readonly unknown[]).includes(x)));
+  if (set.has("none")) return ["none"];
+  return LANGUAGE_INTEREST.filter((x) => set.has(x));
+}
+
+export async function recordConsents(userId: string, input: { terms: boolean; privacy: boolean; age: boolean; name?: string; languageInterest?: unknown }) {
   if (!input.terms || !input.privacy || !input.age) throw new AppError("INVALID", "Please accept all three to continue.");
+  const interest = normalizeLanguageInterest(input.languageInterest);
   await db().$transaction(async (tx) => {
     for (const [purpose, v] of Object.entries(NOTICE_VERSIONS)) await tx.consentRecord.create({ data: { userId, purpose: purpose as keyof typeof NOTICE_VERSIONS, noticeVersion: v, granted: true } });
     if (input.name !== undefined) await tx.user.update({ where: { id: userId }, data: { name: input.name.normalize("NFC").trim().slice(0, 80) } });
+    if (interest.length) await tx.user.update({ where: { id: userId }, data: { languageInterest: interest } });
     await audit({ type: "USER", id: userId }, { action: "account.consent", targetType: "User", targetId: userId });
   });
 }

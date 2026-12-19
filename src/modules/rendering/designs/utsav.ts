@@ -4,7 +4,7 @@
 import { localDigits } from "../../content/format.ts";
 import type { IDoc } from "../idoc.ts";
 import type { SafeHtml } from "../html.ts";
-import { type ComposeCtx, article, names, parentLines, eventItem, families, paragraph, photo, gallery, qrBlock, mainEvent, has, txt, ui } from "./common.ts";
+import { type ComposeCtx, article, names, parentLines, eventItem, families, paragraph, photo, gallery, qrBlock, mainEvent, has, txt, ui, movable } from "./common.ts";
 
 function dateBlock(ctx: ComposeCtx, idoc: IDoc) {
   const { h, locale: l } = ctx;
@@ -47,10 +47,12 @@ export function composeUtsav(idoc: IDoc, ctx: ComposeCtx): SafeHtml {
       h("h2", { className: "sec-title", lang: l }, s === "web" ? ui("when", l) : ui("program", l)),
       h("ol", { className: "events line" }, idoc.events.map((e, i) => eventItem(ctx, idoc, e, i, { links: web, dot: true })))) : null,
     has(idoc, "gallery") && s !== "a5" ? photo(ctx, idoc.photos.cover, "cover") : null,
-    has(idoc, "family") ? families(ctx, idoc) : null,
-    has(idoc, "gallery") && web ? gallery(ctx, idoc) : null,
-    has(idoc, "letter") ? paragraph(ctx, "letter", "letter", txt(idoc.letter, l)) : null,
-    has(idoc, "blessing") ? paragraph(ctx, "blessing", "blessing", txt(idoc.blessing, l)) : null,
+    ...movable(idoc, ["family", "gallery", "letter", "blessing"], {
+      family: () => families(ctx, idoc),
+      gallery: () => (web ? gallery(ctx, idoc) : null),
+      letter: () => paragraph(ctx, "letter", "letter", txt(idoc.letter, l)),
+      blessing: () => paragraph(ctx, "blessing", "blessing", txt(idoc.blessing, l)),
+    }),
     has(idoc, "rsvp") && (txt(idoc.rsvpNote, l) || txt(idoc.contact, l)) ? h("footer", { className: "rsvp", "data-section": "rsvp" },
       txt(idoc.rsvpNote, l) ? h("p", { lang: l }, txt(idoc.rsvpNote, l)) : null,
       txt(idoc.contact, l) ? h("p", { className: "contact", lang: l }, txt(idoc.contact, l)) : null) : null,

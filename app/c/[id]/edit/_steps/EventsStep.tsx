@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Locale } from "@/src/modules/content/locales.ts";
 import type { PackOption } from "@/src/modules/content/packs.ts";
 import { saveEventsAction } from "../../../../_actions/celebrations";
-import { ErrorNote, Field, SaveBar } from "../../../../_components/ui";
+import { ErrorNote, Field, SaveBar, RestoreNote } from "../../../../_components/ui";
 import { LTInput, move, newId, RowTools, type LT } from "./common";
 import { useSave } from "./useSave";
 
@@ -20,7 +20,7 @@ const PRECISION = [
 export function EventsStep({ id, revision, initial, locales, ceremonies, next }: { id: string; revision: number; initial: { venues: Venue[]; events: Ev[] }; locales: Locale[]; ceremonies: PackOption[]; next: string }) {
   const [venues, setVenues] = useState<Venue[]>(initial.venues);
   const [events, setEvents] = useState<Ev[]>(initial.events.length ? initial.events : [{ id: newId(), name: {}, packKey: null, date: null, startTime: null, endTime: null, timePhrase: null, traditionalDate: null, venueId: null, note: null }]);
-  const s = useSave(id, revision, saveEventsAction);
+  const s = useSave(id, revision, saveEventsAction, { step: "events", input: { venues, events }, restore: (x) => { setVenues(x.venues); setEvents(x.events); } });
   const setV = (v: Venue[]) => { setVenues(v); s.touch(); };
   const setE = (e: Ev[]) => { setEvents(e); s.touch(); };
   const upd = (i: number, p: Partial<Ev>) => setE(events.map((e, j) => (j === i ? { ...e, ...p } : e)));
@@ -97,7 +97,8 @@ export function EventsStep({ id, revision, initial, locales, ceremonies, next }:
         {events.length < 20 && <button type="button" className="btn btn-secondary mt-4" onClick={() => setE([...events, { id: newId(), name: {}, packKey: null, date: null, startTime: null, endTime: null, timePhrase: null, traditionalDate: null, venueId: null, note: null }])}>+ Add an event</button>}
       </section>
       <ErrorNote error={s.error} conflict={s.conflict} />
-      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save({ venues, events }, next)} label="Save and continue" />
+      <RestoreNote backup={s.backup} />
+      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save({ venues, events }, next)} status={s.status} label="Save and continue" />
     </div>
   );
 }

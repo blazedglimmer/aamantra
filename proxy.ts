@@ -37,12 +37,15 @@ export function proxy(request: NextRequest) {
     "form-action 'self'",
     "frame-ancestors 'none'",
     ...(dev ? [] : ["upgrade-insecure-requests"]),
+    "report-uri /api/csp-report",
+    "report-to csp",
   ].join("; ");
   const req = new Headers(request.headers);
   req.set("x-nonce", nonce);
   req.set("Content-Security-Policy", csp);
   const res = NextResponse.next({ request: { headers: req } });
   res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("Reporting-Endpoints", 'csp="/api/csp-report"');
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");

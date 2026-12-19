@@ -4,10 +4,10 @@ import { getSession, requireUser } from "@/src/modules/auth/session.ts";
 import * as account from "@/src/modules/auth/account.ts";
 import { toActionError, type ActionResult } from "@/src/lib/errors.ts";
 
-export async function consentAction(input: { terms: boolean; privacy: boolean; age: boolean; name?: string }): Promise<ActionResult> {
+export async function consentAction(input: { terms: boolean; privacy: boolean; age: boolean; name?: string; languageInterest?: string[] }): Promise<ActionResult> {
   try {
     const s = await requireUser();
-    await account.recordConsents(s.user.id, { terms: !!input.terms, privacy: !!input.privacy, age: !!input.age, name: typeof input.name === "string" ? input.name : undefined });
+    await account.recordConsents(s.user.id, { terms: !!input.terms, privacy: !!input.privacy, age: !!input.age, name: typeof input.name === "string" ? input.name : undefined, languageInterest: input.languageInterest });
     return { ok: true, data: undefined };
   } catch (e) { return toActionError(e); }
 }

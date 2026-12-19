@@ -7,7 +7,7 @@ import { assembleIdoc } from "../rendering/idoc.ts";
 import { webShell } from "../rendering/shells.ts";
 import { guestAssets } from "../rendering/guest-assets.ts";
 
-export const PREVIEW_CSP = "default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'";
+export const PREVIEW_CSP = "default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; report-uri /api/csp-report";
 
 export async function previewHtml(celebrationId: string, lang: string | null, mediaBase: string) {
   const c = await loadCelebration(celebrationId);

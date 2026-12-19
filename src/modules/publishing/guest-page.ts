@@ -19,6 +19,7 @@ export function guestCsp() {
     "default-src 'none'", "script-src 'self'", "style-src 'self'", `img-src 'self' data:${media ? ` ${media}` : ""}`, "font-src 'self'",
     "connect-src 'self'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'",
     ...(env().APP_URL.startsWith("https://") ? ["upgrade-insecure-requests"] : []),
+    "report-uri /api/csp-report",
   ].join("; ");
 }
 
