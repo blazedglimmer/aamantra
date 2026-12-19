@@ -7,10 +7,11 @@ import * as admin from "@/src/modules/admin/service.ts";
 import { renderOg } from "@/src/modules/exports/service.ts";
 import { audit } from "@/src/lib/audit.ts";
 import { AppError, toActionError, type ActionResult } from "@/src/lib/errors.ts";
-import { logError } from "@/src/lib/logger.ts";
+import { captureError } from "@/src/lib/observability.ts";
+import { enforce, POLICIES } from "@/src/lib/rate-limit.ts";
 
 async function run<T>(fn: (adminId: string) => Promise<T>): Promise<ActionResult<T>> {
-  try { const s = await requireAdmin(); return { ok: true, data: await fn(s.user.id) }; } catch (e) { return toActionError(e); }
+  try { const s = await requireAdmin(); await enforce(POLICIES.adminActionUser, s.user.id); return { ok: true, data: await fn(s.user.id) }; } catch (e) { return toActionError(e); }
 }
 
 // TOTP step-up: verified server-side against the signed-in session, then a 12-hour cookie bound to it.
@@ -18,6 +19,7 @@ export async function stepUpAction(code: string): Promise<ActionResult> {
   try {
     const s = await getSession();
     if (!s?.user.isAdmin) throw new AppError("FORBIDDEN", "Not allowed.");
+    await enforce(POLICIES.totpVerifyUser, s.user.id);
     if (!/^\d{6}$/.test(String(code ?? ""))) throw new AppError("INVALID", "Enter the 6-digit code.");
     try { await auth().api.verifyTOTP({ body: { code: String(code) }, headers: await headers() }); }
     catch { throw new AppError("INVALID", "That code didn't work. Check your authenticator app and try again."); }
@@ -29,7 +31,7 @@ export async function stepUpAction(code: string): Promise<ActionResult> {
 
 export const approveAction = async (invitationId: string) => run(async (a) => {
   const r = await pub.approve({ type: "ADMIN", id: a }, invitationId);
-  await renderOg(invitationId).catch((e) => logError("og", e));
+  await renderOg(invitationId).catch((e) => captureError(e, { area: "render", op: "og" }));
   return r.slug;
 });
 export const rejectAction = async (invitationId: string, reason: string) => run((a) => pub.reject(a, invitationId, String(reason ?? "")));

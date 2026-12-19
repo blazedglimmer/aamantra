@@ -423,6 +423,7 @@ model User {
   image               String?
   twoFactorEnabled    Boolean?     @default(false)
   deletionRequestedAt DateTime? // ours: 30-day account-deletion grace
+  languageInterest    String[]     @default([]) // ours: onboarding demand question (PRD §3); locale codes only
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
   sessions            Session[]
@@ -493,4 +494,72 @@ model TwoFactor {
   @@index([userId])
   @@index([secret])
   @@map("twoFactor")
+}
+
+// ---- Hardening (migration 0002) ----------------------------------------------------------------
+
+// Shared fixed-window rate-limit counters (SECURITY-AND-PRIVACY §3; D13 keeps Redis out until its
+// trigger fires). `key` is an HMAC of policy + identifier: no raw IP address or email is stored.
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// One holder per scheduled job at a time (D12: status rows instead of a workflow engine).
+model JobLease {
+  job       String   @id
+  holder    String
+  expiresAt DateTime
+}
+
+enum JobRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  SKIPPED
+}
+
+// Every scheduled-job run, for health visibility and failure reporting. Error text is scrubbed.
+model JobRun {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  job        String
+  status     JobRunStatus @default(RUNNING)
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  result     Json?
+  error      String?
+
+  @@index([job, startedAt])
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// Transactional email outbox: idempotent on `idempotencyKey`, retried with backoff. Sign-in code
+// emails are never stored with their body (bodyStored = false): they are not retried, the user asks
+// for a new code instead. Bodies are cleared once sent; rows are pruned after 30 days.
+model EmailMessage {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  idempotencyKey String      @unique
+  tag            String
+  to             String
+  subject        String
+  html           String?
+  text           String?
+  status         EmailStatus @default(PENDING)
+  attempts       Int         @default(0)
+  nextAttemptAt  DateTime?
+  lastError      String?
+  providerId     String?
+  createdAt      DateTime    @default(now())
+  sentAt         DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([createdAt])
 }

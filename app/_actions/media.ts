@@ -12,3 +12,5 @@ export const setPhotoMetaAction = async (input: unknown) => run(async (u) => { c
 export const setCoverAction = async (celebrationId: string, assetId: string | null) => run((u) => media.setCover(u, assetId, celebrationId));
 export const reorderAction = async (celebrationId: string, ids: string[]) => run((u) => media.reorderGallery(u, celebrationId, Array.isArray(ids) ? ids.map(String) : []));
 export const removePhotoAction = async (assetId: string) => run(async (u) => { await media.removePhoto(u, assetId); });
+export const initiateUploadAction = async (celebrationId: string, declared: { size: number; type: string }) => run((u) => media.initiateUpload(u, String(celebrationId), { size: Number(declared?.size), type: String(declared?.type ?? "") }));
+export const completeUploadAction = async (assetId: string) => run(async (u) => { const a = await media.completeUpload(u, String(assetId)); return { id: a.id, status: a.status, failureCode: a.failureCode }; });

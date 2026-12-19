@@ -34,6 +34,9 @@ const Schema = z.object({
   CUSTOMER_LOCALES: list,
   RENDERER: z.enum(["local", "sparticuz"]).default("local"),
   CHROMIUM_PATH: z.string().default(""),
+  // Error tracking (optional): a Sentry-compatible DSN. Empty means events stay in the logs only.
+  SENTRY_DSN: z.string().default(""),
+  SENTRY_ENVIRONMENT: z.string().default(""),
 });
 
 export type Env = z.infer<typeof Schema>;

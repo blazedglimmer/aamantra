@@ -29,7 +29,8 @@ export function proxy(request: NextRequest) {
     `style-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-inline'" : ""}`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    // Direct-to-Blob photo uploads go to the Blob API from the browser (provider origin unverified).
+    `connect-src 'self'${process.env.STORAGE_DRIVER === "vercel-blob" ? " https://vercel.com https://*.blob.vercel-storage.com" : ""}`,
     "frame-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",

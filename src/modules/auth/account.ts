@@ -6,7 +6,7 @@ import { env } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { sendEmail } from "../../lib/email/send.ts";
 import { accountDeletionScheduled } from "../../lib/email/templates.ts";
-import { logError } from "../../lib/logger.ts";
+import { captureError } from "../../lib/observability.ts";
 import { invalidate, tags } from "../../lib/cache-tags.ts";
 import { withdrawMediaCopies } from "../media/service.ts";
 
@@ -32,9 +32,10 @@ export async function updateName(userId: string, name: string) {
 
 // Deletion request: invitations go offline at once; data is purged after 30 days unless restored.
 export async function requestDeletion(userId: string, email: string) {
+  const requestedAt = new Date();
   const owned = await db().membership.findMany({ where: { userId, role: "OWNER" }, select: { celebrationId: true, celebration: { select: { invitation: { select: { id: true, status: true, liveVersion: { select: { mediaAssetIds: true } }, slugs: { where: { status: "ACTIVE" }, select: { slug: true } } } } } } } });
   await db().$transaction(async (tx) => {
-    await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: new Date() } });
+    await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: requestedAt } });
     for (const m of owned) {
       const inv = m.celebration.invitation;
       if (inv?.status === "PUBLISHED") await tx.invitation.update({ where: { id: inv.id }, data: { status: "UNPUBLISHED" } });
@@ -48,7 +49,7 @@ export async function requestDeletion(userId: string, email: string) {
     if (inv.liveVersion) await withdrawMediaCopies(inv.liveVersion.mediaAssetIds);
     await invalidate(tags.invitation(inv.id), ...inv.slugs.map((s) => tags.slug(s.slug!)));
   }
-  await sendEmail(accountDeletionScheduled(email, `${env().APP_URL}/sign-in`)).catch((e) => logError("email.delete", e));
+  await sendEmail(accountDeletionScheduled(email, `${env().APP_URL}/sign-in`), { key: `${userId}:${requestedAt.getTime()}` }).catch((e) => captureError(e, { area: "email", op: "account.delete" }));
 }
 
 export async function restoreAccount(userId: string) {

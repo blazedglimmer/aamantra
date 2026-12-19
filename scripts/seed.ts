@@ -8,6 +8,9 @@ const { db } = await import("../src/lib/db.ts");
 const svc = await import("../src/modules/celebrations/service.ts");
 const pub = await import("../src/modules/publishing/service.ts");
 
+// Local test runs (e2e) start with fresh shared rate-limit counters.
+await db().rateLimitBucket.deleteMany({});
+
 async function user(email: string, name: string) {
   return (await db().user.findUnique({ where: { email } })) ?? db().user.create({ data: { id: crypto.randomUUID(), email, name, emailVerified: true } });
 }

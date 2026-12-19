@@ -66,7 +66,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
       break;
     case "photos": {
       const photos = await listPhotos(session.user.id, id);
-      body = <PhotosStep id={id} enabled={uploadsEnabled()} max={LIMITS.photosPerCelebration} initial={photos.map((p) => ({ id: p.id, status: p.status, failureCode: p.failureCode, isCover: p.isCover, focal: (p.focalPoint as { x: number; y: number } | null) ?? { x: 0.5, y: 0.5 } }))} />;
+      body = <PhotosStep id={id} enabled={uploadsEnabled()} max={LIMITS.photosPerCelebration} initial={photos.map((p) => ({ id: p.id, status: p.status, failureCode: p.failureCode, isCover: p.isCover, focal: (p.focalPoint as { x: number; y: number } | null) ?? { x: 0.5, y: 0.5 }, alt: (p.alt as Record<string, string> | null) ?? null }))} locales={locales} />;
       break;
     }
     case "review":

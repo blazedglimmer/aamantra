@@ -63,3 +63,19 @@ export function accountDeletionScheduled(to: string, restoreUrl: string): Email 
     text: `Your Aamantra account will be deleted in 30 days. Sign in within 30 days to restore it: ${restoreUrl}`,
   };
 }
+
+export function submissionReceived(to: string, shareUrl: string): Email {
+  return {
+    to, tag: "publish.submitted", subject: "We received your invitation for review",
+    html: layout("Submitted for review", `<h1 style="font:400 22px Georgia,serif;margin:0 0 12px">We received your invitation</h1><p>Our team checks every invitation before guests can open it. We will email you when it is live, usually within a day.</p><p>Your draft downloads keep working in the meantime.</p>${btn(shareUrl, "See its status")}`),
+    text: `We received your invitation for review. We will email you when it is live, usually within a day.\nSee its status: ${shareUrl}`,
+  };
+}
+
+export function invitationRestored(to: string, shareUrl: string): Email {
+  return {
+    to, tag: "admin.takedown_lift", subject: "Your invitation can be published again",
+    html: layout("Invitation restored", `<h1 style="font:400 22px Georgia,serif;margin:0 0 12px">Your invitation can be published again</h1><p>Our team reviewed it again and lifted the restriction. It is offline until you choose to bring it back.</p>${btn(shareUrl, "Open your invitation")}`),
+    text: `Your invitation can be published again. It is offline until you bring it back: ${shareUrl}`,
+  };
+}

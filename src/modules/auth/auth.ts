@@ -50,7 +50,7 @@ function create() {
           if (type !== "sign-in") return;
           // Not allowlisted: send nothing, but answer like a success (no enumeration of invitees).
           if (!isAllowlisted(email)) { logInfo("auth.otp_not_allowlisted"); return; }
-          await sendEmail(signInCode(email, otp));
+          await sendEmail(signInCode(email, otp), { key: crypto.randomUUID(), retry: false });
         },
       }),
       twoFactor({ issuer: "Aamantra", allowPasswordless: true, skipVerificationOnEnable: false }),

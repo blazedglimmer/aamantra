@@ -1,8 +1,8 @@
-// Server error reporting hook. Errors are logged as scrubbed JSON lines (no emails, tokens or
-// content). An external error tracker (e.g. Sentry) is an integration point, not installed.
+// Server error reporting hook: every unhandled request error goes through the observability
+// abstraction (scrubbed log line; Sentry-compatible event only when SENTRY_DSN is configured).
 export async function register() {}
 
 export async function onRequestError(err: unknown, request: { path: string; method: string }, context: { routerKind: string; routeType: string; routePath?: string }) {
-  const { logError } = await import("./src/lib/logger.ts");
-  logError("request.error", err, { method: request.method, route: context.routePath ?? "unknown", kind: context.routeType });
+  const { captureError } = await import("./src/lib/observability.ts");
+  captureError(err, { area: "request", method: request.method, route: context.routePath ?? "unknown", kind: context.routeType });
 }

@@ -11,8 +11,9 @@ import { db } from "../../lib/db.ts";
 import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
-import { logError } from "../../lib/logger.ts";
+import { captureError } from "../../lib/observability.ts";
 import { zipStore } from "../../lib/zip.ts";
+import { enforce, POLICIES } from "../../lib/rate-limit.ts";
 import { requireRole } from "../auth/access.ts";
 import { loadCelebration, toSource } from "../celebrations/service.ts";
 import { assembleIdoc, RENDERER_VERSION, type IDoc } from "../rendering/idoc.ts";
@@ -44,10 +45,8 @@ async function renderIdoc(idoc: IDoc, kind: ExportKind, locale: Locale) {
   return render(html, preset, { getAsset });
 }
 
-async function rateLimit(userId: string) {
-  const n = await db().auditLog.count({ where: { actorId: userId, action: { startsWith: "export." }, at: { gt: new Date(Date.now() - 3600_000) } } });
-  if (n >= LIMITS.rendersPerUserPerHour) throw new AppError("RATE_LIMITED", "You have made a lot of downloads in the last hour. Please try again later.");
-}
+// Shared, atomic per-user render limit (draft and published downloads together).
+const rateLimit = (userId: string) => enforce(POLICIES.renderUser, userId, "You have made a lot of downloads in the last hour. Please try again later.");
 
 function fileName(base: string, kind: ExportKind, locale: Locale, draft: boolean) {
   const p = EXT[PRESET[kind]];
@@ -114,26 +113,29 @@ export async function qrDownload(userId: string, celebrationId: string, format: 
   return { body, contentType: "image/png", filename: `${slug}-qr.png` };
 }
 
-// Link-preview image (WhatsApp/OG), rendered after approval into the PUBLIC store.
+// Link-preview image (WhatsApp/OG), rendered after approval into the PUBLIC store. On failure the
+// approval stands (a static fallback applies) and the sweeper retries, up to OG_MAX_ATTEMPTS.
+export const OG_MAX_ATTEMPTS = 5;
 export async function renderOg(invitationId: string) {
   const inv = await db().invitation.findUnique({ where: { id: invitationId }, include: { liveVersion: true } });
   if (!inv?.liveVersion) return;
   const idoc = inv.liveVersion.idoc as unknown as IDoc;
   const locale = idoc.primaryLocale;
+  const art = await db().exportArtifact.upsert({
+    where: { versionId_kind_locale_rendererVersion: { versionId: inv.liveVersion.id, kind: "OG", locale, rendererVersion: RENDERER_VERSION } },
+    create: { versionId: inv.liveVersion.id, kind: "OG", locale, rendererVersion: RENDERER_VERSION }, update: {},
+  });
   try {
-    const art = await db().exportArtifact.upsert({
-      where: { versionId_kind_locale_rendererVersion: { versionId: inv.liveVersion.id, kind: "OG", locale, rendererVersion: RENDERER_VERSION } },
-      create: { versionId: inv.liveVersion.id, kind: "OG", locale, rendererVersion: RENDERER_VERSION }, update: {},
-    });
     if (art.status !== "READY") {
       const body = await renderIdoc(idoc, "OG", locale);
       const key = `og/${inv.liveVersion.id}-${locale}.jpg`;
       await store("public").put(key, body, "image/jpeg", 31536000);
-      await db().exportArtifact.update({ where: { id: art.id }, data: { status: "READY", storageKey: key, bytes: body.length, attempts: { increment: 1 } } });
+      await db().exportArtifact.update({ where: { id: art.id }, data: { status: "READY", storageKey: key, bytes: body.length, attempts: { increment: 1 }, error: null } });
     }
     await db().invitation.update({ where: { id: invitationId }, data: { ogStatus: "READY" } });
   } catch (e) {
-    logError("og.render_failed", e);
+    captureError(e, { area: "render", op: "og", attempt: art.attempts + 1 });
+    await db().exportArtifact.update({ where: { id: art.id }, data: { status: "FAILED", attempts: { increment: 1 }, error: "RENDER_FAILED" } });
     await db().invitation.update({ where: { id: invitationId }, data: { ogStatus: "FAILED" } });
   }
 }

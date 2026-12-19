@@ -1,31 +1,137 @@
-// Scheduled jobs (DATABASE-DESIGN §4), called by /api/cron/* with CRON_SECRET. Idempotent and
-// bounded per run. Production scheduling (Vercel Cron) is NOT configured: deployment is not authorised.
+// Scheduled jobs (DATABASE-DESIGN §4; D12: status rows and idempotent handlers, no workflow engine).
+// Called by /api/cron/[job] with CRON_SECRET; the schedule is declared in vercel.json (not deployed:
+// deployment is not authorised). Every run goes through runJob():
+//   - a lease (JobLease) so overlapping invocations of one job never run concurrently;
+//   - a JobRun record (status, timings, counts, scrubbed error) for health visibility;
+//   - unexpected failures are reported through the observability layer.
+// Each job is idempotent and bounded per run, so a retry (the next tick, or a manual call) is safe.
 import "server-only";
+import crypto from "node:crypto";
 import { db } from "../../lib/db.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
-import { logError, logInfo } from "../../lib/logger.ts";
+import { logInfo } from "../../lib/logger.ts";
+import { captureError, scrubValue } from "../../lib/observability.ts";
+import { pruneRateLimitBuckets } from "../../lib/rate-limit.ts";
+import { pruneEmails, retryDueEmails } from "../../lib/email/send.ts";
 import { store } from "../media/storage.ts";
 import { finalizeUpload, withdrawMediaCopies } from "../media/service.ts";
+import { OG_MAX_ATTEMPTS, renderOg } from "../exports/service.ts";
+import { RENDERER_VERSION } from "../rendering/idoc.ts";
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
 const daysAgo = (d: number) => new Date(Date.now() - d * 864e5);
 const keysOf = (v: unknown) => Object.values((v as Record<string, string> | null) ?? {}).filter((x): x is string => typeof x === "string");
+const fail = (op: string) => (e: unknown) => { captureError(e, { area: "job", op }); };
 
-// Uploads stuck mid-pipeline.
-export async function sweeper() {
-  let finalized = 0, failed = 0;
+// ---- Runner -------------------------------------------------------------------------------------------
+
+export type JobResult = Record<string, number>;
+export type JobRunOutcome = { job: string; status: "SUCCEEDED" | "FAILED" | "SKIPPED"; runId: string; result?: JobResult; error?: string };
+
+async function acquireLease(job: string, holder: string, ttlMinutes: number) {
+  const rows = await db().$queryRaw<{ holder: string }[]>`
+    INSERT INTO "JobLease" ("job", "holder", "expiresAt") VALUES (${job}, ${holder}, timezone('utc', now()) + make_interval(mins => ${ttlMinutes}))
+    ON CONFLICT ("job") DO UPDATE SET "holder" = EXCLUDED."holder", "expiresAt" = EXCLUDED."expiresAt"
+      WHERE "JobLease"."expiresAt" < timezone('utc', now())
+    RETURNING "holder"`;
+  return rows[0]?.holder === holder;
+}
+
+export async function runJob(job: string, fn: () => Promise<JobResult>, opts: { leaseMinutes?: number } = {}): Promise<JobRunOutcome> {
+  const holder = crypto.randomUUID();
+  if (!(await acquireLease(job, holder, opts.leaseMinutes ?? 15))) {
+    const r = await db().jobRun.create({ data: { job, status: "SKIPPED", finishedAt: new Date(), result: { reason: "another run holds the lease" } } });
+    return { job, status: "SKIPPED", runId: r.id };
+  }
+  const run = await db().jobRun.create({ data: { job } });
+  try {
+    const result = await fn();
+    await db().jobRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), result } });
+    logInfo(`job.${job}`, result);
+    return { job, status: "SUCCEEDED", runId: run.id, result };
+  } catch (e) {
+    const error = scrubValue(e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 500);
+    captureError(e, { area: "job", job });
+    await db().jobRun.update({ where: { id: run.id }, data: { status: "FAILED", finishedAt: new Date(), error } });
+    return { job, status: "FAILED", runId: run.id, error };
+  } finally {
+    await db().jobLease.deleteMany({ where: { job, holder } }).catch(fail("lease-release"));
+  }
+}
+
+// Expected cadence, for health. A job is unhealthy if its last run failed or it has not succeeded
+// within twice its interval.
+export const SCHEDULE = {
+  sweeper: { cron: "*/10 * * * *", everyMinutes: 10 },
+  purge: { cron: "30 21 * * *", everyMinutes: 1440 }, // 03:00 IST
+  prune: { cron: "0 22 * * *", everyMinutes: 1440 }, // 03:30 IST
+} as const;
+
+export async function jobHealth() {
+  return Promise.all(Object.entries(SCHEDULE).map(async ([job, s]) => {
+    const [last, lastOk, failures24h] = await Promise.all([
+      db().jobRun.findFirst({ where: { job, status: { not: "SKIPPED" } }, orderBy: { startedAt: "desc" } }),
+      db().jobRun.findFirst({ where: { job, status: "SUCCEEDED" }, orderBy: { startedAt: "desc" }, select: { startedAt: true } }),
+      db().jobRun.count({ where: { job, status: "FAILED", startedAt: { gt: daysAgo(1) } } }),
+    ]);
+    const stuck = last?.status === "RUNNING" && last.startedAt < minutesAgo(30);
+    const healthy = !!lastOk && lastOk.startedAt > minutesAgo(s.everyMinutes * 2) && last?.status !== "FAILED" && !stuck;
+    return { job, cron: s.cron, healthy, lastStatus: stuck ? "STUCK" : last?.status ?? "NEVER", lastStartedAt: last?.startedAt ?? null, lastSuccessAt: lastOk?.startedAt ?? null, lastError: last?.status === "FAILED" ? last.error : null, failures24h };
+  }));
+}
+
+// ---- Sweeper (every 10 minutes) ---------------------------------------------------------------------
+
+// Raw objects with no live upload row (abandoned uploads, rows already processed or deleted). Only
+// objects older than the stale window are touched, so in-flight uploads are never removed.
+export async function sweepOrphanRawObjects(maxPages = 4) {
+  let deleted = 0, cursor: string | undefined, pages = 0;
+  const cutoff = minutesAgo(LIMITS.rawUploadStaleMinutes);
+  do {
+    const page = await store("private").list("raw/", cursor);
+    const old = page.items.filter((o) => o.uploadedAt < cutoff);
+    if (old.length) {
+      const live = new Set((await db().mediaAsset.findMany({ where: { uploadKey: { in: old.map((o) => o.key) }, status: { in: ["UPLOADING", "UPLOADED"] } }, select: { uploadKey: true } })).map((a) => a.uploadKey));
+      const orphans = old.filter((o) => !live.has(o.key)).map((o) => o.key);
+      if (orphans.length) { await store("private").del(orphans); deleted += orphans.length; }
+    }
+    cursor = page.cursor;
+  } while (cursor && ++pages < maxPages);
+  return deleted;
+}
+
+export async function retryOgImages() {
+  let retried = 0;
+  const due = await db().invitation.findMany({ where: { status: "PUBLISHED", ogStatus: { in: ["PENDING", "FAILED"] }, updatedAt: { lt: minutesAgo(5) }, liveVersionId: { not: null } }, take: 5, select: { id: true, liveVersionId: true } });
+  for (const inv of due) {
+    const art = await db().exportArtifact.findFirst({ where: { versionId: inv.liveVersionId!, kind: "OG", rendererVersion: RENDERER_VERSION }, select: { attempts: true } });
+    if ((art?.attempts ?? 0) >= OG_MAX_ATTEMPTS) continue; // stays FAILED; the static fallback image applies
+    await renderOg(inv.id);
+    retried++;
+  }
+  return retried;
+}
+
+async function sweeperJob(): Promise<JobResult> {
+  let finalized = 0, failed = 0, errors = 0;
   for (const a of await db().mediaAsset.findMany({ where: { status: "UPLOADED", updatedAt: { lt: minutesAgo(LIMITS.uploadedSweepMinutes) } }, take: 50, select: { id: true } })) {
-    try { await finalizeUpload(a.id); finalized++; } catch (e) { logError("sweeper.finalize", e); }
+    try { await finalizeUpload(a.id); finalized++; } catch (e) { errors++; fail("sweeper.finalize")(e); }
   }
   for (const a of await db().mediaAsset.findMany({ where: { status: "UPLOADING", updatedAt: { lt: minutesAgo(LIMITS.rawUploadStaleMinutes) } }, take: 200, select: { id: true, uploadKey: true } })) {
-    if (a.uploadKey) await store("private").del([a.uploadKey]);
-    await db().mediaAsset.update({ where: { id: a.id }, data: { status: "FAILED", failureCode: "STALE_UPLOAD", uploadKey: null } });
-    failed++;
+    try {
+      if (a.uploadKey) await store("private").del([a.uploadKey]);
+      await db().mediaAsset.updateMany({ where: { id: a.id, status: "UPLOADING" }, data: { status: "FAILED", failureCode: "STALE_UPLOAD", uploadKey: null } });
+      failed++;
+    } catch (e) { errors++; fail("sweeper.stale")(e); }
   }
-  logInfo("job.sweeper", { finalized, failed });
-  return { finalized, failed };
+  const orphanRaw = await sweepOrphanRawObjects().catch((e) => { errors++; fail("sweeper.orphans")(e); return 0; });
+  const og = await retryOgImages().catch((e) => { errors++; fail("sweeper.og")(e); return 0; });
+  const email = await retryDueEmails().catch((e) => { errors++; fail("sweeper.email")(e); return { sent: 0, failed: 0, rescheduled: 0 }; });
+  const buckets = (await pruneRateLimitBuckets().catch((e) => { errors++; fail("sweeper.buckets")(e); return { count: 0 }; })).count;
+  return { finalized, failed, orphanRaw, ogRetried: og, emailSent: email.sent, emailFailed: email.failed, emailRescheduled: email.rescheduled, rateLimitBucketsPruned: buckets, errors };
 }
+export const sweeper = () => runJob("sweeper", sweeperJob);
 
 async function deleteAssetFiles(a: { id: string; variants: unknown; publicVariants: unknown; uploadKey: string | null }) {
   await withdrawMediaCopies([a.id], { exceptLiveVersions: false });
@@ -52,11 +158,11 @@ async function purgeCelebration(id: string) {
 }
 
 // Deleted celebrations and accounts past the 30-day window (unless on legal hold); removed photos.
-export async function purge() {
+async function purgeJob(): Promise<JobResult> {
   const now = new Date();
-  let celebrations = 0, users = 0, photos = 0;
+  let celebrations = 0, users = 0, photos = 0, errors = 0;
   const due = await db().celebration.findMany({ where: { deletedAt: { lt: daysAgo(LIMITS.restoreWindowDays) }, OR: [{ legalHoldUntil: null }, { legalHoldUntil: { lt: now } }] }, take: 20, select: { id: true } });
-  for (const c of due) { try { await purgeCelebration(c.id); celebrations++; } catch (e) { logError("purge.celebration", e); } }
+  for (const c of due) { try { await purgeCelebration(c.id); celebrations++; } catch (e) { errors++; fail("purge.celebration")(e); } }
 
   const gone = await db().user.findMany({ where: { deletionRequestedAt: { lt: daysAgo(30) } }, take: 20, select: { id: true, memberships: { select: { celebrationId: true, role: true, celebration: { select: { legalHoldUntil: true } } } } } });
   for (const u of gone) {
@@ -71,23 +177,27 @@ export async function purge() {
         await audit({ type: "SYSTEM" }, { action: "purge.user", targetType: "User", targetId: u.id }, tx);
       });
       users++;
-    } catch (e) { logError("purge.user", e); }
+    } catch (e) { errors++; fail("purge.user")(e); }
   }
 
   const removed = await db().mediaAsset.findMany({ where: { OR: [{ removedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }, { status: { in: ["REJECTED", "FAILED"] }, updatedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }] }, take: 100 });
   for (const a of removed) {
     const referenced = await db().invitationVersion.count({ where: { mediaAssetIds: { has: a.id } } });
     if (referenced) continue; // kept while a retained version uses it; prune() releases it later
-    await deleteAssetFiles(a);
-    await db().mediaAsset.delete({ where: { id: a.id } });
-    photos++;
+    if (a.status === "HELD") continue; // held by moderation: never purged automatically
+    try {
+      await deleteAssetFiles(a);
+      await db().$transaction([db().person.updateMany({ where: { photoId: a.id }, data: { photoId: null } }), db().mediaAsset.delete({ where: { id: a.id } })]);
+      photos++;
+    } catch (e) { errors++; fail("purge.photo")(e); }
   }
-  logInfo("job.purge", { celebrations, users, photos });
-  return { celebrations, users, photos };
+  return { celebrations, users, photos, errors };
 }
+export const purge = () => runJob("purge", purgeJob, { leaseMinutes: 30 });
 
-// Old versions beyond the retention policy and expired export files.
-export async function prune() {
+// Old versions beyond the retention policy, expired export files, old outbox rows and job records,
+// and public objects no row refers to.
+async function pruneJob(): Promise<JobResult> {
   let versions = 0, exportsDeleted = 0;
   const expired = await db().exportArtifact.findMany({ where: { expiresAt: { lt: new Date() } }, take: 200 });
   for (const e of expired) {
@@ -106,6 +216,24 @@ export async function prune() {
       versions++;
     }
   }
-  logInfo("job.prune", { versions, exports: exportsDeleted });
-  return { versions, exports: exportsDeleted };
+  const emails = (await pruneEmails()).pruned;
+  const jobRuns = (await db().jobRun.deleteMany({ where: { startedAt: { lt: daysAgo(90) } } })).count;
+  const orphanPublic = await sweepOrphanPublicObjects();
+  return { versions, exports: exportsDeleted, emails, jobRuns, orphanPublic };
+}
+export const prune = () => runJob("prune", pruneJob, { leaseMinutes: 30 });
+
+// Public photo copies (p/<token>/...) that no MediaAsset.publicVariants refers to, e.g. after a
+// failed withdrawal. Older than one hour only, to avoid racing an approval in progress.
+export async function sweepOrphanPublicObjects(maxPages = 4) {
+  let deleted = 0, cursor: string | undefined, pages = 0;
+  const cutoff = minutesAgo(60);
+  const referenced = new Set((await db().$queryRaw<{ publicVariants: unknown }[]>`SELECT "publicVariants" FROM "MediaAsset" WHERE "publicVariants" IS NOT NULL`).flatMap((a) => keysOf(a.publicVariants)));
+  do {
+    const page = await store("public").list("p/", cursor);
+    const orphans = page.items.filter((o) => o.uploadedAt < cutoff && !referenced.has(o.key)).map((o) => o.key);
+    if (orphans.length) { await store("public").del(orphans); deleted += orphans.length; }
+    cursor = page.cursor;
+  } while (cursor && ++pages < maxPages);
+  return deleted;
 }

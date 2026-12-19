@@ -265,7 +265,8 @@ test("jobs: purge retires slugs (never deletes them) and removes the data of lon
   await db().celebration.update({ where: { id }, data: { deletedAt: new Date(Date.now() - 31 * 864e5) } });
   const { purge } = await import("../../src/modules/maintenance/jobs.ts");
   const r = await purge();
-  assert.ok(r.celebrations >= 1);
+  assert.equal(r.status, "SUCCEEDED");
+  assert.ok((r.result?.celebrations ?? 0) >= 1);
   assert.equal(await db().celebration.findUnique({ where: { id } }), null);
   const s = await db().slug.findUnique({ where: { slugHash: pub.slugHash(slug) } });
   assert.equal(s?.status, "RETIRED");
