@@ -36,7 +36,7 @@ const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input"
 const TAG = /^[a-z][a-z0-9]*$/;
 const ATTR = /^[a-z][a-z0-9-]*$/;
 const RENAME: Record<string, string> = { className: "class", htmlFor: "for" };
-const CASED = new Set(["viewBox", "preserveAspectRatio"]);
+const CASED = new Set(["viewBox", "preserveAspectRatio", "pathLength"]);
 const BOOLEAN = new Set(["hidden", "disabled", "checked", "selected", "open", "required", "readonly", "multiple", "autofocus", "download", "async", "defer"]);
 const URL_ATTRS = new Set(["src", "href", "poster", "action", "formaction", "cite", "data", "srcset", "background", "ping", "xlink:href"]);
 // Elements a composition may never contain, even though they are not inline code.

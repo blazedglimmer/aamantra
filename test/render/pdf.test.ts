@@ -107,3 +107,30 @@ test("the renderer blocks every network request except internal assets and data:
   assert.ok(log.some((l) => l.action === "missing"));
   assert.ok(!log.some((l) => l.action === "fulfilled" && l.url.includes("example.com")));
 });
+
+// Every candidate design (Gate 2 study) prints in Marathi and English with embedded fonts, and its text
+// extracts (X1 as defined at Gate 1: pdftotext, NFC, whitespace-insensitive; Latin compared without case
+// because the English type label is uppercased by CSS). Known and reported, not hidden: pdftotext also
+// inserts word spaces after some Devanagari vowel signs (for example "कु लकर्णी"), so copy/paste may show
+// extra spaces; X2 (copy/paste in the four viewers) still needs a person.
+const PDFTOTEXT = process.env.PDFTOTEXT || [path.join(process.env.USERPROFILE ?? process.env.HOME ?? "", ".aamantra-poc-tools/dl-poppler/x/poppler-26.09.0/Library/bin/pdftotext.exe")].find((p) => fs.existsSync(p)) || "pdftotext";
+const squash = (s: string) => s.normalize("NFC").replace(/\s+/g, "").toLowerCase();
+for (const key of ["akshar", "utsav", "mudra", "patrika"]) for (const [src, locale] of [[F1, "mr"], [F2, "en"]] as const) {
+  test(`design ${key} (${locale}): A5 prints with embedded fonts and every name, event, date and venue extracts`, async (t) => {
+    const { execFileSync } = await import("node:child_process");
+    const idoc = assembleIdoc({ ...src, designKey: key }, { shareUrl: SHARE });
+    const pdf = await render(printShell({ idoc, locale, surface: "a5", fontSrc: fontDataUri }), "a5");
+    assert.ok(!baseFonts(pdf).some((f) => /Arial|Times|Helvetica|Nirmala|Mangal|Shruti|Segoe/i.test(f)), "no system fallback fonts");
+    const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    assert.ok(pages >= 1 && pages <= 3, `A5 pages ${pages}`);
+    const file = path.join(process.env.TEMP ?? process.env.TMPDIR ?? ".", `x1-${key}-${locale}.pdf`);
+    fs.writeFileSync(file, pdf);
+    let text: string;
+    try { text = execFileSync(PDFTOTEXT, ["-enc", "UTF-8", file, "-"]).toString("utf8"); } catch { t.skip("pdftotext not available (set PDFTOTEXT)"); return; } finally { fs.rmSync(file, { force: true }); }
+    const sq = squash(text);
+    const want = [idoc.intro, ...idoc.principals.map((p) => p.name), ...idoc.events.flatMap((e) => [e.name, e.dateText, e.timeText, e.venue?.name ?? {}]), ...idoc.families.flatMap((g) => g.members.map((m) => m.text))]
+      .map((v) => (v as Record<string, string>)[locale]).filter(Boolean);
+    const missing = want.filter((w) => !sq.includes(squash(w)));
+    assert.deepEqual(missing, [], `extracted ${want.length - missing.length}/${want.length}`);
+  });
+}

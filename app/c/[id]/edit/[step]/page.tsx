@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { env } from "@/src/lib/env.ts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUserPage } from "@/src/modules/auth/session.ts";
 import { getForEdit, customerLocales } from "@/src/modules/celebrations/service.ts";
 import { listPhotos, uploadsEnabled } from "@/src/modules/media/service.ts";
 import { getPack } from "@/src/modules/content/packs.ts";
-import { DESIGNS } from "@/src/modules/rendering/designs/registry.ts";
+import { offeredDesigns } from "@/src/modules/rendering/designs/registry.ts";
 import { PALETTES } from "@/src/modules/rendering/theme.ts";
 import { completenessIssues, blockingIssues } from "@/src/modules/rendering/idoc.ts";
 import { LIMITS } from "@/src/lib/limits.ts";
@@ -62,7 +63,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
       break;
     }
     case "design":
-      body = <DesignStep id={id} revision={c.revision} next={next} designs={Object.values(DESIGNS).map(({ key, name, lead, description }) => ({ key, name, lead, description }))} palettes={PALETTES.map(({ key, name, inspiration, paper, accent, accent2, ink }) => ({ key, name, inspiration, paper, accent, accent2, ink }))} initial={{ designKey: c.designKey ?? "akshar", palette: opts.palette ?? "paithani", voice: opts.voice ?? "classical" }} />;
+      body = <DesignStep id={id} revision={c.revision} next={next} designs={offeredDesigns(env().DESIGN_STUDY_ENABLED).map(({ key, name, lead, description }) => ({ key, name, lead, description }))} palettes={PALETTES.map(({ key, name, inspiration, paper, accent, accent2, ink }) => ({ key, name, inspiration, paper, accent, accent2, ink }))} initial={{ designKey: c.designKey ?? "akshar", palette: opts.palette ?? "paithani", voice: opts.voice ?? "classical" }} />;
       break;
     case "photos": {
       const photos = await listPhotos(session.user.id, id);

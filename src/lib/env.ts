@@ -31,6 +31,8 @@ const Schema = z.object({
   SHARE_BASE_URL: z.string().default(""),
   PUBLICATION_REQUIRES_APPROVAL: bool(true),
   PHOTO_UPLOADS_ENABLED: bool(false),
+  // Offer the Gate 2 study candidates (Mudra, Patrika control) in the builder. Off by default.
+  DESIGN_STUDY_ENABLED: bool(false),
   CUSTOMER_LOCALES: list,
   RENDERER: z.enum(["local", "sparticuz"]).default("local"),
   CHROMIUM_PATH: z.string().default(""),

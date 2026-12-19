@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { env } from "@/src/lib/env.ts";
 import { guestAssets } from "@/src/modules/rendering/guest-assets.ts";
 import { PACKS } from "@/src/modules/content/packs.ts";
-import { DESIGNS } from "@/src/modules/rendering/designs/registry.ts";
+import { offeredDesigns } from "@/src/modules/rendering/designs/registry.ts";
 import { customerLocales } from "@/src/modules/celebrations/service.ts";
 import { SiteHeader } from "../_components/SiteHeader";
 import { LocalBuilder } from "./LocalBuilder";
@@ -16,7 +17,7 @@ export default function CreatePage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
         <p className="eyebrow">No account needed</p>
         <h1 className="mt-2 text-3xl font-bold">Start your invitation</h1>
-        <div className="mt-8"><LocalBuilder cssHref={guestAssets().cssHref} available={customerLocales()} opts={opts} designs={Object.values(DESIGNS).map((d) => ({ key: d.key, name: d.name }))} /></div>
+        <div className="mt-8"><LocalBuilder cssHref={guestAssets().cssHref} available={customerLocales()} opts={opts} designs={offeredDesigns(env().DESIGN_STUDY_ENABLED).map((d) => ({ key: d.key, name: d.name }))} /></div>
       </main>
     </>
   );

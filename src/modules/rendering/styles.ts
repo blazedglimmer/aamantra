@@ -81,6 +81,45 @@ const UTSAV = `
 .d-utsav .family,.d-utsav .blessing,.d-utsav .letter,.d-utsav .rsvp{margin-top:1.6em}
 `;
 
+// Candidate D, Mudra: the seal is single-colour (accent), stroke-only; details sit in quiet bands.
+const MUDRA = `
+.d-mudra{text-align:center}
+.seal{display:block;width:100%;height:100%;color:var(--accent);overflow:visible}
+.seal .st{stroke-width:1.6}.seal .thin{stroke-width:1}
+.seal .dotted{stroke-dasharray:0 .025;stroke-width:2.4}
+.seal .sd{fill:currentColor;stroke:none}
+.seal circle.sd[r="1.3"]{fill:var(--line)}
+.d-mudra .seal-wrap{margin:0 auto}
+.d-mudra .hero-date{font-weight:700;letter-spacing:.02em}
+.d-mudra .hero-venue{color:var(--muted)}
+.d-mudra .band{border-top:.75pt solid color-mix(in srgb,var(--line) 55%,transparent);padding-top:1.2em;margin-top:1.4em}
+.d-mudra .events .event{padding:.7em 0}
+.d-mudra .family{margin-top:1.4em}
+.d-mudra .fg-list{display:grid;gap:.35em}
+.d-mudra .seal-key{margin-top:14px;font-size:14px;color:var(--muted)}
+.d-mudra .seal-key summary{cursor:pointer;color:var(--accent);font-weight:700;list-style-position:inside}
+.d-mudra .seal-key p{margin-top:6px;max-width:34em;margin-inline:auto}
+`;
+
+// G, the control: the familiar patrika. Double border and corner marks are CSS only.
+const PATRIKA = `
+.d-patrika{text-align:center}
+.d-patrika .frame{position:relative;border:2px solid var(--accent);outline:1px solid var(--line);outline-offset:-7px;padding:1.6em 1.2em}
+.d-patrika .corner{position:absolute;width:14px;height:14px;border:2px solid var(--accent2)}
+.d-patrika .c1{top:10px;left:10px;border-right:0;border-bottom:0}.d-patrika .c2{top:10px;right:10px;border-left:0;border-bottom:0}
+.d-patrika .c3{bottom:10px;left:10px;border-right:0;border-top:0}.d-patrika .c4{bottom:10px;right:10px;border-left:0;border-top:0}
+.d-patrika .rule{display:block;width:40%;height:0;margin:.7em auto;border-top:1px solid var(--line)}
+.d-patrika .invocation{color:var(--accent)}
+.d-patrika .intro{margin:.6em 0 .8em}
+.d-patrika .hero-date{font-weight:700;color:var(--accent)}
+.d-patrika .sec-title{color:var(--accent)}
+.d-patrika .muhurta,.d-patrika .family,.d-patrika .letter,.d-patrika .blessing,.d-patrika .rsvp{margin-top:1.4em}
+.d-patrika .events .event{padding:.6em 0}
+.d-patrika .events .event+.event{border-top:1px dotted var(--line)}
+.d-patrika .fg-list{display:grid;gap:.3em}
+.d-patrika .parents{margin-top:.4em}
+`;
+
 const WEB = `
 .s-web{min-height:100svh;max-width:560px;margin:0 auto;padding:clamp(28px,8vw,56px) 22px 40px;font-size:17px}
 .s-web .invocation{font-size:15px;margin-bottom:14px}
@@ -193,7 +232,44 @@ const IMAGE = `
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `;
 
-export const COMPOSITION_CSS = [BASE, AKSHAR, UTSAV, WEB, PRINT, IMAGE].join("\n");
+// Surface sizes for the study candidates (kept together so the two original designs stay untouched).
+const STUDY_SURFACES = `
+.s-web.d-mudra .seal-wrap{width:min(62vw,240px);height:min(62vw,240px);margin-bottom:22px}
+.s-web.d-mudra .hero{min-height:calc(88svh - 40px);display:flex;flex-direction:column;justify-content:center;gap:4px}
+.s-web.d-mudra .hero-venue{font-size:15px;margin-top:2px}
+.s-a5.d-mudra .seal-wrap{width:30mm;height:30mm;margin-bottom:4mm}.s-a4.d-mudra .seal-wrap{width:44mm;height:44mm;margin-bottom:6mm}
+.s-a5.d-mudra .band,.s-a4.d-mudra .band{margin-top:4mm;padding-top:3mm;border-top-width:.5pt}
+.s-a5 .hero-venue,.s-a4 .hero-venue{font-size:9.5pt;color:var(--muted)}
+.s-story.d-mudra .seal-wrap{width:300px;height:300px;margin-bottom:30px}.s-portrait.d-mudra .seal-wrap{width:190px;height:190px;margin-bottom:18px}
+.s-og.d-mudra .og-wrap{flex-direction:row;gap:64px;text-align:left;justify-content:flex-start}
+.s-og.d-mudra .seal-wrap{flex:none;width:420px;height:420px;margin:0}
+.s-og.d-mudra .names{font-size:62px}.s-og.d-mudra .names .pname{display:block}
+.s-web.d-patrika{padding-top:22px}
+.s-web.d-patrika .frame{padding:40px 22px 32px}
+.s-web.d-patrika .names{font-size:clamp(34px,10vw,50px)}
+.s-a5.d-patrika .frame,.s-a4.d-patrika .frame{border-width:1.2pt;outline-width:.5pt;outline-offset:-2.2mm;padding:6mm 5mm}
+.s-a5.d-patrika .corner,.s-a4.d-patrika .corner{width:4mm;height:4mm;border-width:1pt}
+.s-a5.d-patrika .c1,.s-a5.d-patrika .c2,.s-a4.d-patrika .c1,.s-a4.d-patrika .c2{top:3.2mm}
+.s-a5.d-patrika .c3,.s-a5.d-patrika .c4,.s-a4.d-patrika .c3,.s-a4.d-patrika .c4{bottom:3.2mm}
+.s-a5.d-patrika .c1,.s-a5.d-patrika .c3,.s-a4.d-patrika .c1,.s-a4.d-patrika .c3{left:3.2mm}
+.s-a5.d-patrika .c2,.s-a5.d-patrika .c4,.s-a4.d-patrika .c2,.s-a4.d-patrika .c4{right:3.2mm}
+.s-a5.d-patrika .names{font-size:26pt}.s-a4.d-patrika .names{font-size:34pt}
+.s-a5.d-patrika .frame,.s-a4.d-patrika .frame{box-decoration-break:clone;margin:0 1mm}
+.s-story.d-patrika .frame,.s-portrait.d-patrika .frame{width:100%}
+.s-story.d-patrika .frame,.s-portrait.d-patrika .frame{padding:44px 28px}
+.s-og.d-patrika{padding:28px 40px}.s-og.d-patrika .frame{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.s-og.d-patrika .names{font-size:66px}
+@media (prefers-reduced-motion:no-preference){
+  .s-web.d-mudra .seal .st:not(.dotted){stroke-dasharray:1;stroke-dashoffset:1;animation:aam-draw 1.8s cubic-bezier(.4,.1,.2,1) .1s forwards}
+  .s-web.d-mudra .seal .thin{animation-delay:.5s}
+  .s-web.d-mudra .seal .sd{opacity:0;animation:aam-fade .6s ease-out .9s forwards}
+  .s-web.d-patrika .hero>*{animation:aam-rise .7s ease-out both}
+}
+@keyframes aam-draw{to{stroke-dashoffset:0}}
+@keyframes aam-fade{to{opacity:1}}
+`;
+
+export const COMPOSITION_CSS = [BASE, AKSHAR, UTSAV, MUDRA, PATRIKA, WEB, PRINT, IMAGE, STUDY_SURFACES].join("\n");
 
 // Page boxes for the print shell. Chromium quantises these (Gate 1 P3: A5 420 x 594.96 pt,
 // A4 594.96 x 841.92 pt against ±0.1 pt): P3 remains FAIL and is tracked, never post-processed.

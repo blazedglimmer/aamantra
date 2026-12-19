@@ -23,7 +23,7 @@ export function DesignStep({ id, revision, initial, designs, palettes, next }: {
   const set = (p: Partial<Design>) => { setD({ ...d, ...p }); s.touch(); };
   return (
     <div className="space-y-8">
-      <p className="notice notice-warn">Both designs are beta candidates. The final design set is being chosen with families and designers; your invitation will keep working if designs change.</p>
+      <p className="notice notice-warn">These designs are beta candidates. The final design set is being chosen with families and designers; your invitation will keep working if designs change.</p>
       <fieldset>
         <legend className="label">Layout</legend>
         <div className="grid gap-3 sm:grid-cols-2">
