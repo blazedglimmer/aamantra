@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { ui, display, deva } from "./fonts";
+import { guestAssets } from "@/src/modules/rendering/guest-assets.ts";
+import { WEB_FONT_FILES, WEB_FONT_URL_BASE } from "@/src/modules/rendering/fonts.ts";
 import "./globals.css";
 
 // Every app page is rendered per request: the CSP nonce set by proxy.ts must reach Next's scripts,
@@ -18,8 +19,15 @@ export const viewport: Viewport = { themeColor: "#fbf7f1", width: "device-width"
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await headers(); // opt into dynamic rendering (nonce)
+  const a = guestAssets();
+  // UI text is English (L3): preload only the Latin body faces. Others load on demand (unicode-range).
+  const preload = WEB_FONT_FILES.filter((f) => f.family === "Aam Sans" && f.subset === "latin");
   return (
-    <html lang="en" className={`${ui.variable} ${display.variable} ${deva.variable} h-full`}>
+    <html lang="en" className="h-full">
+      <head>
+        <link rel="stylesheet" href={a.fontsHref} />
+        {preload.map((f) => <link key={f.file} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={`${WEB_FONT_URL_BASE}${f.file}?v=${f.sha256.slice(0, 10)}`} />)}
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

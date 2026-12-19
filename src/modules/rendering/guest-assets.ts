@@ -3,20 +3,25 @@
 import "server-only";
 import crypto from "node:crypto";
 import { COMPOSITION_CSS } from "./styles.ts";
-import { FACES, fontFaceCss, FONT_URL_BASE } from "./fonts.ts";
+import { webFontFaceCss } from "./fonts.ts";
 
+// Chrome stacks follow the page (or element) language, so whitespace and punctuation are drawn by a
+// font the page already needs: a Marathi page never fetches Latin files, an English page never
+// fetches Devanagari ones (verified by test/e2e/fonts.test.ts).
 const CHROME_CSS = `
 html{background:#fbf6ee}
-.g-body{margin:0;background:var(--paper,#fbf6ee);color:var(--ink,#2a1a16);font-family:"Aam Sans","Aam Mukta";-webkit-tap-highlight-color:transparent}
+:root{--g-font:"Aam Sans","Aam Mukta"}:root:lang(mr),:root:lang(hi){--g-font:"Aam Mukta","Aam Sans"}:root:lang(gu){--g-font:"Aam Sans Gu","Aam Sans"}
+.g-body{margin:0;background:var(--paper,#fbf6ee);color:var(--ink,#2a1a16);font-family:var(--g-font);-webkit-tap-highlight-color:transparent}
 .g-langs{position:sticky;top:0;z-index:2;display:flex;justify-content:center;gap:6px;padding:10px;background:color-mix(in srgb,var(--paper,#fbf6ee) 88%,transparent);backdrop-filter:blur(6px)}
-.g-langs a{padding:6px 14px;border-radius:999px;border:1px solid var(--line,#b78a3f);color:var(--ink,#2a1a16);text-decoration:none;font:700 14px/1.6 "Aam Mukta","Aam Sans";min-height:36px}
+.g-langs a{padding:6px 14px;border-radius:999px;border:1px solid var(--line,#b78a3f);color:var(--ink,#2a1a16);text-decoration:none;font:700 14px/1.6 "Aam Label",sans-serif;min-height:36px}
 .g-langs a[aria-current="true"]{background:var(--accent,#7a1f5c);border-color:var(--accent,#7a1f5c);color:#fff}
 .g-share{position:sticky;bottom:0;display:flex;justify-content:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper,#fbf6ee) 70%,transparent)}
-.g-share-btn{display:inline-flex;align-items:center;justify-content:center;min-width:180px;min-height:48px;padding:0 24px;border-radius:999px;background:var(--accent,#7a1f5c);color:#fff;text-decoration:none;font:700 16px/1 "Aam Mukta","Aam Sans";box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.g-foot{display:flex;justify-content:center;gap:18px;padding:18px 16px 28px;font:13px/1.6 "Aam Mukta","Aam Sans"}
+.g-share-btn{display:inline-flex;align-items:center;justify-content:center;min-width:180px;min-height:48px;padding:0 24px;border-radius:999px;background:var(--accent,#7a1f5c);color:#fff;text-decoration:none;font:700 16px/1 var(--g-font);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.g-share-btn:lang(en){font-family:"Aam Sans","Aam Mukta"}.g-share-btn:lang(mr),.g-share-btn:lang(hi){font-family:"Aam Mukta","Aam Sans"}.g-share-btn:lang(gu){font-family:"Aam Sans Gu","Aam Sans"}
+.g-foot{display:flex;justify-content:center;gap:18px;padding:18px 16px 28px;font:13px/1.6 var(--g-font)}
 .g-foot a{color:var(--muted,#6d5a52)}
-.g-state{margin:0;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px;background:#fbf6ee;color:#2a1a16;text-align:center;font-family:"Aam Mukta","Aam Sans"}
-.g-state h1{font:400 26px/1.3 "Aam Tiro Mr","Aam Serif";color:#7a1f5c}
+.g-state{margin:0;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px;background:#fbf6ee;color:#2a1a16;text-align:center;font-family:var(--g-font)}
+.g-state h1{font:400 26px/1.3 "Aam Tiro Mr","Aam Serif";color:#7a1f5c}.g-state h1:lang(en){font-family:"Aam Serif","Aam Tiro Mr"}
 .g-state p{margin-top:8px;color:#6d5a52}
 @media (prefers-reduced-motion:reduce){.g-langs{backdrop-filter:none}}
 `;
@@ -83,11 +88,15 @@ if (body.dataset.mode === "guest" && slug) {
 `;
 
 function build() {
-  const css = `${fontFaceCss(FACES, (f) => `${FONT_URL_BASE}${f}`, "swap")}\n${COMPOSITION_CSS}\n${CHROME_CSS}`;
+  const css = `${webFontFaceCss("swap")}\n${COMPOSITION_CSS}\n${CHROME_CSS}`;
   const hash = (s: string) => crypto.createHash("sha256").update(s).digest("hex").slice(0, 16);
   const cssName = `guest.${hash(css)}.css`;
   const jsName = `island.${hash(ISLAND)}.js`;
-  return { css, js: ISLAND, cssName, jsName, cssHref: `/g/${cssName}`, jsHref: `/g/${jsName}` };
+  // Font faces alone, for the app UI: the same file URLs as the guest CSS, so a page showing both
+  // (the landing page's samples, the builder preview) downloads each font file once.
+  const fontsCss = webFontFaceCss("swap", new Set(["Aam Sans", "Aam Serif", "Aam Mukta"]));
+  const fontsName = `fonts.${hash(fontsCss)}.css`;
+  return { css, js: ISLAND, cssName, jsName, cssHref: `/g/${cssName}`, jsHref: `/g/${jsName}`, fontsCss, fontsName, fontsHref: `/g/${fontsName}` };
 }
 
 let cached: ReturnType<typeof build> | undefined;

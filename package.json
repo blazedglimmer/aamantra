@@ -19,6 +19,7 @@
     "test": "npm run test:unit && npm run test:integration",
     "test:all": "npm run test:unit && npm run test:integration && npm run test:pdf",
     "db:seed": "node --conditions=react-server scripts/seed.ts",
+    "fonts:build": "node scripts/fonts-build.ts",
     "test:e2e": "node --conditions=react-server --test --test-concurrency=1 \"test/e2e/**/*.test.ts\""
   },
   "dependencies": {
@@ -47,7 +48,9 @@
     "embedded-postgres": "17.12.0-beta.19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "harfbuzzjs": "^1.6.4",
     "prisma": "7.10.1",
+    "subset-font": "^2.10.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "zxing-wasm": "3.1.9"

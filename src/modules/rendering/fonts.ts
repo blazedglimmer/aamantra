@@ -46,3 +46,22 @@ export function fontFaceCss(faces: Face[], src: (file: string) => string, displa
 }
 
 export const FONT_URL_BASE = "/fonts/";
+
+// ---- Web (guest page, builder preview, app UI) ----------------------------------------------------
+// Per-script WOFF2 subsets built by `npm run fonts:build` (scripts/fonts-build.ts), all layout
+// features kept. Each @font-face carries a unicode-range, so a browser downloads a file only when the
+// page has characters in that range: an English-only page never fetches Devanagari, and a
+// Marathi-only page never fetches the Latin files for spaces and punctuation (each script subset
+// also covers the shared characters and is declared last so it wins for them). Print and image
+// renders keep the original TTFs (fontFaceCss above), so PDF embedding is unchanged.
+import WEB_FONTS from "./web-fonts.json" with { type: "json" };
+
+export type WebFont = { family: string; weight: 400 | 700; subset: string; file: string; source: string; unicodeRange: string; bytes: number; sha256: string };
+export const WEB_FONT_FILES = WEB_FONTS as WebFont[];
+export const WEB_FONT_URL_BASE = "/fonts/web/";
+
+export function webFontFaceCss(display: "swap" | "block" = "swap", families?: Set<string>) {
+  return WEB_FONT_FILES.filter((f) => !families || families.has(f.family))
+    .map((f) => `@font-face{font-family:"${f.family}";src:url("${WEB_FONT_URL_BASE}${f.file}?v=${f.sha256.slice(0, 10)}") format("woff2");font-weight:${f.weight};font-style:normal;font-display:${display};unicode-range:${f.unicodeRange}}`)
+    .join("\n");
+}

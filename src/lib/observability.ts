@@ -8,7 +8,6 @@
 // What is never sent or logged: passwords, sign-in codes, session tokens, cookies, secrets, email
 // addresses, IP addresses, invitation content. Field names that look sensitive are dropped, and
 // values are scrubbed for emails, long tokens and 6-digit codes.
-import crypto from "node:crypto";
 import { logError, logWarn, scrub } from "./logger.ts";
 
 export type Area = "render" | "auth" | "upload" | "email" | "db" | "job" | "rate-limit" | "request" | "action" | "storage" | "app";
@@ -38,7 +37,7 @@ function frames(e: Error) {
 export function toEvent(err: unknown, ctx: { area: Area | string; level?: "error" | "warning" } & Record<string, unknown>): ErrorEvent {
   const e = err instanceof Error ? err : new Error(typeof err === "string" ? err : "Non-error thrown");
   const { area, level, ...rest } = ctx;
-  return { eventId: crypto.randomUUID().replace(/-/g, ""), level: level ?? "error", area, type: e.name || "Error", message: scrubValue(e.message).slice(0, 500), fields: scrubFields(rest), stack: frames(e) };
+  return { eventId: globalThis.crypto.randomUUID().replace(/-/g, ""), level: level ?? "error", area, type: e.name || "Error", message: scrubValue(e.message).slice(0, 500), fields: scrubFields(rest), stack: frames(e) };
 }
 
 type Transport = (ev: ErrorEvent) => Promise<void>;
