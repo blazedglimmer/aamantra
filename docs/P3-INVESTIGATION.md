@@ -52,9 +52,7 @@ These are the only ways P3 can change. Each is a **product owner decision**, and
 1. **Physical validation:** approved 14 Dec 2026, **not started**. It shows whether a 0.3–0.5 pt box
    difference matters at print shops (page recognition, scaling, trim). The frozen files and
    checklist are ready in `poc/rendering/report/evidence/print-shop-2026-12-14/`.
-2. **Different PDF engine** for print, not Chromium. This would be a large change with new shaping
-   risk for Indic scripts, which Chromium's HarfBuzz path currently handles. It was rejected at
-   Gate 1.
+2. **Different PDF engine** for print, not Chromium. This conflicts with accepted decision **D2** ("Chromium renders all Indic PDF/PNG/OG"). The alternatives tested in the PoC (react-pdf, Satori) mis-shape Marathi, so changing engines would need a new decision and new shaping evidence.
 3. **Post-processing the MediaBox:** ruled out by the standing decision ("never post-processed").
 4. **Changing the tolerance:** ruled out unless the PO decides it, on the physical evidence.
 
