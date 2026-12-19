@@ -22,7 +22,10 @@ before(async () => {
   stranger = await makeUser("second@example.test");
   adminU = await makeUser("admin@example.test");
 });
-after(teardown);
+after(async () => {
+  await (await import("../../src/modules/rendering/renderer.ts")).closeRenderer(); // the OG retry test starts Chromium
+  await teardown();
+});
 
 const code = async (p: Promise<unknown>) => { try { await p; return "ok"; } catch (e) { return (e as { code?: string }).code ?? (e as Error).message; } };
 const outbox = () => { const d = path.join(process.env.LOCAL_DATA_DIR!, "outbox"); return fs.existsSync(d) ? fs.readdirSync(d).map((f) => JSON.parse(fs.readFileSync(path.join(d, f), "utf8"))) : []; };
@@ -272,4 +275,63 @@ test("jobs: purge retires slugs (never deletes them) and removes the data of lon
   assert.equal(s?.status, "RETIRED");
   assert.equal(s?.slug, null);
   assert.equal((await pub.resolveGuest(slug)).kind, "gone", "a purged link answers gone, and its hash blocks reuse");
+});
+
+test("rollback: an earlier version is resubmitted as a new version, reviewed, and then served to guests", async () => {
+  const { db } = await import("../../src/lib/db.ts");
+  const { id, rev } = await fullCelebration(owner.id);
+  const sub1 = await pub.submitForReview(owner.id, id, { accepted: true });
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub1.invitationId);
+  await svc.saveWords(owner.id, id, rev, { intro: { mr: "दुसरी आवृत्ती", en: "Second version" } });
+  const sub2 = await pub.submitForReview(owner.id, id, { accepted: true });
+  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub2.invitationId);
+  const v1 = await db().invitationVersion.findFirstOrThrow({ where: { invitationId: sub1.invitationId, versionNo: 1 } });
+  let live = await pub.resolveGuest(slug);
+  assert.equal(live.kind === "live" && live.idoc.intro.en, "Second version");
+
+  // Not someone else's, and not a version of another invitation.
+  assert.equal(await code(pub.resubmitVersion(stranger.id, id, v1.id)), "NOT_FOUND");
+  const { id: other } = await fullCelebration(owner.id);
+  const subO = await pub.submitForReview(owner.id, other, { accepted: true });
+  await pub.approve({ type: "ADMIN", id: adminU.id }, subO.invitationId);
+  assert.equal(await code(pub.resubmitVersion(owner.id, other, v1.id)), "NOT_FOUND");
+
+  const v3 = await pub.resubmitVersion(owner.id, id, v1.id);
+  const inv = await db().invitation.findUniqueOrThrow({ where: { id: sub1.invitationId } });
+  assert.equal(inv.pendingVersionId, v3, "goes back through review");
+  live = await pub.resolveGuest(slug);
+  assert.equal(live.kind === "live" && live.idoc.intro.en, "Second version", "guests keep the approved version until review");
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub1.invitationId);
+  live = await pub.resolveGuest(slug);
+  assert.ok(live.kind === "live");
+  assert.deepEqual(live.idoc, v1.idoc, "the earlier snapshot, unchanged");
+  assert.equal((await db().invitationVersion.findUniqueOrThrow({ where: { id: v3 } })).versionNo, 3);
+});
+
+test("OG retry: a failed share image is re-rendered by the job; after the attempt limit it is left FAILED", async () => {
+  const { db } = await import("../../src/lib/db.ts");
+  const { retryOgImages } = await import("../../src/modules/maintenance/jobs.ts");
+  const { OG_MAX_ATTEMPTS } = await import("../../src/modules/exports/service.ts");
+  const { id } = await fullCelebration(owner.id);
+  const sub = await pub.submitForReview(owner.id, id, { accepted: true });
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId);
+  const inv = await db().invitation.findUniqueOrThrow({ where: { id: sub.invitationId } });
+  const ago = new Date(Date.now() - 10 * 60_000);
+
+  // A first render that failed, five minutes or more ago: the job renders it.
+  await db().exportArtifact.deleteMany({ where: { versionId: inv.liveVersionId!, kind: "OG" } });
+  await db().exportArtifact.create({ data: { versionId: inv.liveVersionId!, kind: "OG", locale: "mr", rendererVersion: (await import("../../src/modules/rendering/idoc.ts")).RENDERER_VERSION, status: "FAILED", attempts: 1, error: "RENDER_FAILED" } });
+  await db().invitation.update({ where: { id: inv.id }, data: { ogStatus: "FAILED", updatedAt: ago } });
+  assert.ok((await retryOgImages()) >= 1);
+  const ok = await db().exportArtifact.findFirstOrThrow({ where: { versionId: inv.liveVersionId!, kind: "OG" } });
+  assert.equal(ok.status, "READY");
+  assert.equal(ok.attempts, 2);
+  assert.equal((await db().invitation.findUniqueOrThrow({ where: { id: inv.id } })).ogStatus, "READY");
+
+  // At the attempt limit nothing more is tried; the static fallback image applies.
+  await db().exportArtifact.update({ where: { id: ok.id }, data: { status: "FAILED", attempts: OG_MAX_ATTEMPTS } });
+  await db().invitation.update({ where: { id: inv.id }, data: { ogStatus: "FAILED", updatedAt: ago } });
+  await retryOgImages();
+  assert.equal((await db().exportArtifact.findUniqueOrThrow({ where: { id: ok.id } })).attempts, OG_MAX_ATTEMPTS);
+  assert.equal((await db().invitation.findUniqueOrThrow({ where: { id: inv.id } })).ogStatus, "FAILED");
 });

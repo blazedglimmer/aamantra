@@ -97,6 +97,18 @@ test("image exports are deterministic: the same input renders byte-identical PNG
   assert.ok(a.equals(b), "two renders differ");
 });
 
+test("OG cards: 1200 × 630 JPEG within the 250 KB share-preview limit, for every design and both languages", async (t) => {
+  for (const designKey of ["akshar", "utsav", "mudra", "patrika"]) for (const locale of ["mr", "en"] as const) {
+    const idoc = assembleIdoc({ ...F1, designKey }, { shareUrl: SHARE });
+    const og = await render(printShell({ idoc, locale, surface: "og", fontSrc: fontDataUri }), "og");
+    const meta = await sharp(og).metadata();
+    t.diagnostic(`og ${designKey} ${locale}: ${og.length} B`);
+    assert.equal(meta.format, "jpeg");
+    assert.deepEqual([meta.width, meta.height], [1200, 630]);
+    assert.ok(og.length <= 250 * 1024, `${designKey}/${locale}: ${og.length} B > 250 KB`);
+  }
+});
+
 test("the renderer blocks every network request except internal assets and data: URIs (D47)", async () => {
   const idoc = assembleIdoc(F2, { shareUrl: null });
   const html = printShell({ idoc, locale: "en", surface: "a5", fontSrc: fontDataUri })
