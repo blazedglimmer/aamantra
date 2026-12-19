@@ -24,6 +24,8 @@ before(async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   dbc = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await dbc.connect();
+  // Local synthetic test data: start from fresh shared rate-limit counters so reruns are deterministic.
+  await dbc.query(`DELETE FROM "RateLimitBucket"`);
   const s = await dbc.query(`SELECT s.slug, i."celebrationId" FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" WHERE s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`);
   slug = s.rows[0].slug; publishedId = s.rows[0].celebrationId;
   draftId = (await dbc.query(`SELECT c.id FROM "Celebration" c JOIN "Membership" m ON m."celebrationId" = c.id JOIN "user" u ON u.id = m."userId" WHERE u.email = 'creator@example.test' AND c.type = 'ENGAGEMENT' AND c."deletedAt" IS NULL LIMIT 1`)).rows[0].id;

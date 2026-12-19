@@ -22,10 +22,14 @@ export type Policy = { name: string; max: number; windowSec: number; onStoreErro
 const p = (name: string, max: number, windowSec: number, onStoreError: Policy["onStoreError"] = "deny"): Policy => ({ name, max, windowSec, onStoreError });
 
 // Limits are deliberately generous for real families and tight for scripts. Adjust here only.
+// Per-address limits are loose on purpose: Indian mobile carriers put many subscribers behind one
+// carrier-grade NAT address, so a tight per-IP limit would lock out unrelated families. The
+// per-email limits are the real control against code guessing and mail flooding (Better Auth also
+// allows only 5 attempts per code), with edge firewall rules in front once deployed.
 export const POLICIES = {
-  otpSendIp: p("otp-send-ip", 10, 15 * 60),
+  otpSendIp: p("otp-send-ip", 60, 15 * 60),
   otpSendEmail: p("otp-send-email", 5, 15 * 60),
-  otpVerifyIp: p("otp-verify-ip", 30, 15 * 60),
+  otpVerifyIp: p("otp-verify-ip", 120, 15 * 60),
   otpVerifyEmail: p("otp-verify-email", 10, 15 * 60),
   totpVerifyUser: p("totp-verify-user", 10, 5 * 60),
   adminActionUser: p("admin-action-user", 120, 60),

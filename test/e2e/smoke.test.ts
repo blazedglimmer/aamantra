@@ -17,6 +17,8 @@ before(async () => {
   try { await fetch(BASE, { redirect: "manual", signal: AbortSignal.timeout(15_000) }); } catch { throw new Error(`No server at ${BASE}: run npm run build && npm start`); }
   dbc = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await dbc.connect();
+  // Local synthetic test data: start from fresh shared rate-limit counters so reruns are deterministic.
+  await dbc.query(`DELETE FROM "RateLimitBucket"`);
   const s = await dbc.query(`SELECT s.slug, i."celebrationId" FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" WHERE s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`);
   assert.ok(s.rowCount, "seeded published invitation (npm run db:seed)");
   slug = s.rows[0].slug; publishedId = s.rows[0].celebrationId;
@@ -192,4 +194,13 @@ test("cron endpoints refuse calls without the shared secret", async () => {
 test("cross-site POSTs to auth are refused (origin check)", async () => {
   const r = await fetch(BASE + "/api/auth/email-otp/send-verification-otp", { method: "POST", signal: T(), headers: { "Content-Type": "application/json", Origin: "https://evil.example" }, body: JSON.stringify({ email: "creator@example.test", type: "sign-in" }) });
   assert.equal(r.status, 403);
+});
+
+test("shared rate limit: repeated sign-in code requests for one address get 429 with Retry-After", async () => {
+  const email = "creator@example.test";
+  let last: Response | undefined;
+  for (let i = 0; i < 7; i++) last = await fetch(`${BASE}/api/auth/email-otp/send-verification-otp`, { method: "POST", headers: { "Content-Type": "application/json", Origin: BASE }, body: JSON.stringify({ email, type: "sign-in" }) });
+  assert.equal(last!.status, 429);
+  assert.ok(Number(last!.headers.get("retry-after")) > 0, "Retry-After present");
+  await dbc.query(`DELETE FROM "RateLimitBucket"`); // leave no state for later tests
 });
