@@ -51,7 +51,7 @@ passes.
 These are the only ways P3 can change. Each is a **product owner decision**, and none was taken.
 1. **Physical validation:** approved 14 Dec 2026, **not started**. It shows whether a 0.3–0.5 pt box
    difference matters at print shops (page recognition, scaling, trim). The frozen files and
-   checklist are ready in `poc/rendering/evidence/print-shop-2026-12-14/`.
+   checklist are ready in `poc/rendering/report/evidence/print-shop-2026-12-14/`.
 2. **Different PDF engine** for print, not Chromium. This would be a large change with new shaping
    risk for Indic scripts, which Chromium's HarfBuzz path currently handles. It was rejected at
    Gate 1.
