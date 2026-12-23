@@ -172,13 +172,15 @@ test("guest statistics are aggregate counters only", async () => {
   const { id } = await fullCelebration(owner.id);
   const sub = await pub.submitForReview(owner.id, id, { accepted: true });
   await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId, sub.versionId);
+  // The first guests of the day arriving together are all counted.
+  await Promise.all(Array.from({ length: 12 }, () => pub.recordStat(sub.invitationId, "downloads")));
   await pub.recordStat(sub.invitationId, "views", true);
   await pub.recordStat(sub.invitationId, "views", false);
   await pub.recordStat(sub.invitationId, "shares");
   const { db } = await import("../../src/lib/db.ts");
   const rows = await db().dailyInvitationStats.findMany({ where: { invitationId: sub.invitationId } });
   assert.equal(rows.length, 1);
-  assert.deepEqual({ v: rows[0].views, s: rows[0].sessions, sh: rows[0].shares }, { v: 2, s: 1, sh: 1 });
+  assert.deepEqual({ v: rows[0].views, s: rows[0].sessions, sh: rows[0].shares, d: rows[0].downloads }, { v: 2, s: 1, sh: 1, d: 12 });
 });
 
 test("share URL: outside local development nothing embeds a URL until SHARE_BASE_URL is set (PO decision #1)", async () => {

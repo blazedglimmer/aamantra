@@ -31,8 +31,11 @@ export function PrincipalEditor({ p, set, locales, opts, n }: { p: Principal; se
   );
 }
 
-export function NamesStep({ id, revision, initial, locales, opts, next, imported }: { id: string; revision: number; initial: Principal[]; locales: Locale[]; opts: Opts; next: string; imported?: boolean }) {
-  const [list, setList] = useState<Principal[]>(initial.length ? initial : [{ id: newId(), name: {}, honorific: null, roleLabel: null, parentName: null, parentKin: null, photoId: null }]);
+const blank = (): Principal => ({ id: newId(), name: {}, honorific: null, roleLabel: null, parentName: null, parentKin: null, photoId: null });
+
+// A wedding or an engagement starts with two people, like the try-it builder; either can be removed.
+export function NamesStep({ id, revision, initial, locales, opts, next, imported, couple }: { couple: boolean; id: string; revision: number; initial: Principal[]; locales: Locale[]; opts: Opts; next: string; imported?: boolean }) {
+  const [list, setList] = useState<Principal[]>(initial.length ? initial : couple ? [blank(), blank()] : [blank()]);
   const s = useSave(id, revision, savePrincipalsAction, { step: "names", input: { principals: list }, restore: (x) => setList(x.principals) });
   const set = (l: Principal[]) => { setList(l); s.touch(); };
   return (
@@ -46,7 +49,7 @@ export function NamesStep({ id, revision, initial, locales, opts, next, imported
           </li>
         ))}
       </ol>
-      {list.length < 6 && <button type="button" className="btn btn-secondary mt-4" onClick={() => set([...list, { id: newId(), name: {}, honorific: null, roleLabel: null, parentName: null, parentKin: null, photoId: null }])}>+ Add another name</button>}
+      {list.length < 6 && <button type="button" className="btn btn-secondary mt-4" onClick={() => set([...list, blank()])}>+ Add another name</button>}
       <div className="mt-6"><ErrorNote error={s.error} conflict={s.conflict} /></div>
       <RestoreNote backup={s.backup} />
       <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save({ principals: list }, next)} status={s.status} label="Save and continue" />

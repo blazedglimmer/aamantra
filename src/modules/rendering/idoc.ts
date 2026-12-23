@@ -101,7 +101,10 @@ export function assembleIdoc(src: Source, opts: AssembleOptions = {}): IDoc {
       if (v.precision === "AREA" || v.precision === "CITY") return tr(v.city, l);
       return "";
     });
-    return { name: t(v.name), lines, mapsUrl: v.precision === "EXACT" ? v.mapsUrl : null, kind: v.kind };
+    // The builder promises "Only the city is shown" and "No location on the invitation": then the place's
+    // name (often a family's home) is left out too.
+    if (v.precision === "HIDDEN") return null;
+    return { name: v.precision === "CITY" ? per(L, () => "") : t(v.name), lines, mapsUrl: v.precision === "EXACT" ? v.mapsUrl : null, kind: v.kind };
   };
 
   const events = src.events.map((e) => ({
@@ -195,7 +198,7 @@ export function assembleIdoc(src: Source, opts: AssembleOptions = {}): IDoc {
 }
 
 // Required fields in every chosen language (D45). Returns human-readable problems for the review step.
-export type Issue = { field: string; locale?: Locale; message: string; step: string };
+export type Issue = { field: string; locale?: Locale; message: string; step: string; soft?: boolean };
 
 export function completenessIssues(src: Source): Issue[] {
   const out: Issue[] = [];
@@ -208,18 +211,63 @@ export function completenessIssues(src: Source): Issue[] {
   if (src.events.length === 0) out.push({ field: "events", message: "Add at least one event", step: "events" });
   src.events.forEach((e, i) => {
     need(e.name, `events.${i}.name`, `Event ${i + 1} name`, "events");
-    if (!e.date) out.push({ field: `events.${i}.date`, message: `Event ${i + 1} has no date yet (it will show "date to be announced")`, step: "events" });
-    if (!e.venueId) out.push({ field: `events.${i}.venue`, message: `Event ${i + 1} has no venue`, step: "events" });
+    if (!e.date) out.push({ field: `events.${i}.date`, message: `Event ${i + 1} has no date yet (it will show "date to be announced")`, step: "events", soft: true });
+    if (!e.venueId) out.push({ field: `events.${i}.venue`, message: `Event ${i + 1} has no venue`, step: "events", soft: true });
   });
   src.venues.forEach((v, i) => need(v.name, `venues.${i}.name`, `Venue ${i + 1} name`, "events"));
   return out;
 }
 
 // Issues that block publishing (warnings like "date TBA" do not).
-export const blockingIssues = (issues: Issue[]) => issues.filter((i) => !/no date yet|has no venue/.test(i.message));
+export const blockingIssues = (issues: Issue[]) => issues.filter((i) => !i.soft);
 
 /** The document without the photos that may not be shown (held by moderation, or without a copy). */
 export function keepPhotos(idoc: IDoc, ok: (assetId: string) => boolean): IDoc {
   const { cover, gallery } = idoc.photos;
   return { ...idoc, photos: { cover: cover && ok(cover.assetId) ? cover : null, gallery: gallery.filter((g) => ok(g.assetId)) }, principals: idoc.principals.map((p) => ({ ...p, photoAssetId: p.photoAssetId && ok(p.photoAssetId) ? p.photoAssetId : null })) };
+}
+
+export type BilingualRow = { field: string; label: string; step: string; values: Partial<Record<Locale, string>>; missing: Locale[] };
+/** Every text written in at least one of the celebration's languages, for the side-by-side check. */
+export function bilingualRows(src: Source): BilingualRow[] {
+  const out: BilingualRow[] = [];
+  const add = (field: string, label: string, step: string, v: LocalizedText | null | undefined) => {
+    const values = Object.fromEntries(src.contentLocales.map((l) => [l, tr(v, l)])) as Partial<Record<Locale, string>>;
+    if (Object.values(values).some(Boolean)) out.push({ field, label, step, values, missing: src.contentLocales.filter((l) => !values[l]) });
+  };
+  if (src.type === "CUSTOM") add("typeLabel", "Celebration", "basics", src.typeLabel);
+  src.principals.forEach((p, i) => {
+    const n = src.principals.length > 1 ? ` ${i + 1}` : "";
+    add(`p${i}.honorific`, `Title${n}`, "names", p.honorific); add(`p${i}.name`, `Name${n}`, "names", p.name); add(`p${i}.role`, `Role${n}`, "names", p.roleLabel);
+    add(`p${i}.kin`, `Relation${n}`, "names", p.parentKin); add(`p${i}.parent`, `Parents${n}`, "names", p.parentName);
+  });
+  src.events.forEach((e, i) => {
+    add(`e${i}.name`, `Event ${i + 1}`, "events", e.name); add(`e${i}.time`, `Event ${i + 1} time`, "events", e.timePhrase);
+    add(`e${i}.trad`, `Event ${i + 1} traditional date`, "events", e.traditionalDate); add(`e${i}.note`, `Event ${i + 1} note`, "events", e.note);
+  });
+  src.venues.forEach((v, i) => { add(`v${i}.name`, `Place ${i + 1}`, "events", v.name); add(`v${i}.address`, `Place ${i + 1} address`, "events", v.address); add(`v${i}.city`, `Place ${i + 1} area and city`, "events", v.city); });
+  src.families.forEach((g, i) => {
+    add(`g${i}`, `Family group ${i + 1}`, "family", g.label);
+    g.members.forEach((m, j) => { add(`g${i}.${j}.h`, "Family title", "family", m.honorific); add(`g${i}.${j}.n`, "Family name", "family", m.name); add(`g${i}.${j}.k`, "Family relation", "family", m.kinLabel); });
+  });
+  for (const [k, label] of [["invocation", "Invocation"], ["title", "Title"], ["intro", "Opening words"], ["blessing", "Blessing"], ["letter", "Letter"], ["rsvpNote", "Reply note"], ["contact", "Contact"]] as const) add(`c.${k}`, label, "words", src.content[k]);
+  return out;
+}
+
+export type FitLimits = { name: number; eventName: number; venueName: number; paragraph: number; familyMembersA5: number };
+/** Texts longer than the chosen design holds comfortably. A warning, never a block: print still wraps. */
+export function fitIssues(src: Source, fit: FitLimits): Issue[] {
+  const out: Issue[] = [];
+  const check = (v: LocalizedText | null | undefined, max: number, field: string, label: string, step: string) => {
+    for (const l of src.contentLocales) { const n = [...tr(v, l)].length; if (n > max) out.push({ field, locale: l, step, soft: true, message: `${label} is long for this design (${n} characters; up to ${max} fit well${src.contentLocales.length > 1 ? `, ${LOCALE_INFO[l].label}` : ""})` }); }
+  };
+  src.principals.forEach((p, i) => check(p.name, fit.name, `principals.${i}.name`, `Name ${i + 1}`, "names"));
+  src.events.forEach((e, i) => check(e.name, fit.eventName, `events.${i}.name`, `Event ${i + 1} name`, "events"));
+  src.venues.forEach((v, i) => check(v.name, fit.venueName, `venues.${i}.name`, `Place ${i + 1} name`, "events"));
+  check(src.content.intro, fit.paragraph, "content.intro", "The opening text", "words");
+  check(src.content.letter, fit.paragraph, "content.letter", "The letter", "words");
+  check(src.content.blessing, fit.paragraph, "content.blessing", "The blessing", "words");
+  const members = src.families.reduce((n, g) => n + g.members.length, 0);
+  if (members > fit.familyMembersA5) out.push({ field: "families", step: "family", soft: true, message: `${members} family members is a lot for the A5 card (up to ${fit.familyMembersA5} fit well). The A4 card has more room.` });
+  return out;
 }

@@ -36,7 +36,8 @@ export default async function SharePage({ params }: PageProps<"/c/[id]/share">) 
   const locales = src.contentLocales;
   const title = nameLine(src.principals.map((p) => p.name), src.primaryLocale as Locale);
   const stats = inv ? await db().dailyInvitationStats.aggregate({ where: { invitationId: inv.id }, _sum: { views: true, sessions: true, shares: true, downloads: true } }) : null;
-  const waText = url ? encodeURIComponent(`${title}\n${url}`) : "";
+  // One WhatsApp message per language (UX §6), primary language first.
+  const messages = url ? [src.primaryLocale, ...locales.filter((l) => l !== src.primaryLocale)].map((l) => ({ l, href: `https://wa.me/?text=${encodeURIComponent(`${nameLine(src.principals.map((p) => p.name), l)}\n${url}`)}` })) : [];
 
   return (
     <>
@@ -57,7 +58,7 @@ export default async function SharePage({ params }: PageProps<"/c/[id]/share">) 
             {shareUrlIsProvisional() && <p className="notice notice-warn mt-3">Local development link. The final share address hasn&apos;t been chosen yet, so this link and its QR code only work on this computer. Don&apos;t print them.</p>}
             <div className="mt-4"><CopyLink url={url} /></div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a className="btn btn-primary" href={`https://wa.me/?text=${waText}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+              {messages.map((m, i) => <a key={m.l} className={`btn ${i ? "btn-secondary" : "btn-primary"}`} href={m.href} target="_blank" rel="noopener noreferrer">{messages.length > 1 ? `WhatsApp in ${LOCALE_INFO[m.l].label}` : "Share on WhatsApp"}</a>)}
               <NativeShare url={url} title={title} />
               <a className="btn btn-secondary" href={url} target="_blank" rel="noopener">Open as a guest</a>
             </div>

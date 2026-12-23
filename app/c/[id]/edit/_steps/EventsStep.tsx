@@ -12,8 +12,8 @@ type Ev = { id: string; name: LT; packKey: string | null; date: string | null; s
 
 const PRECISION = [
   { v: "EXACT", t: "Full address and map", d: "Guests see the street address and a map link." },
-  { v: "AREA", t: "Area only", d: "Guests see the area and city, no street address. Good for homes." },
-  { v: "CITY", t: "City only", d: "Only the city is shown." },
+  { v: "AREA", t: "Area only", d: "Guests see the name, area and city, but no street address. Good for homes." },
+  { v: "CITY", t: "City only", d: "Only the area and city are shown, not the name of the place." },
   { v: "HIDDEN", t: "Don't show", d: "No location on the invitation." },
 ] as const;
 
@@ -26,7 +26,7 @@ export function EventsStep({ id, revision, initial, locales, ceremonies, next }:
   const upd = (i: number, p: Partial<Ev>) => setE(events.map((e, j) => (j === i ? { ...e, ...p } : e)));
   const updV = (i: number, p: Partial<Venue>) => setV(venues.map((v, j) => (j === i ? { ...v, ...p } : v)));
   const vname = (v: Venue) => locales.map((l) => v.name[l]).filter(Boolean).join(" · ") || "Unnamed place";
-  const addVenue = (kind: Venue["kind"]) => { const v: Venue = { id: newId(), kind, name: {}, address: null, city: null, mapsUrl: null, precision: kind === "HOME" ? "AREA" : kind === "ONLINE" ? "HIDDEN" : "EXACT", note: null }; setV([...venues, v]); return v.id; };
+  const addVenue = (kind: Venue["kind"]) => { const v: Venue = { id: newId(), kind, name: {}, address: null, city: null, mapsUrl: null, precision: kind === "HOME" ? "AREA" : "EXACT", note: null }; setV([...venues, v]); return v.id; };
 
   return (
     <div className="space-y-10">
@@ -80,7 +80,7 @@ export function EventsStep({ id, revision, initial, locales, ceremonies, next }:
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Date" htmlFor={`d-${e.id}`} hint="Leave empty if not fixed yet."><input id={`d-${e.id}`} type="date" className="field" value={e.date ?? ""} onChange={(x) => upd(i, { date: x.target.value || null })} /></Field>
                 <Field label="Starts" htmlFor={`s-${e.id}`}><input id={`s-${e.id}`} type="time" className="field" value={e.startTime ?? ""} onChange={(x) => upd(i, { startTime: x.target.value || null })} /></Field>
-                <Field label="Ends (optional)" htmlFor={`e-${e.id}`}><input id={`e-${e.id}`} type="time" className="field" value={e.endTime ?? ""} onChange={(x) => upd(i, { endTime: x.target.value || null })} disabled={!e.startTime} /></Field>
+                <Field label="Ends (optional)" htmlFor={`e-${e.id}`} hint={e.startTime && e.endTime && e.endTime <= e.startTime ? "Ends the next day." : undefined}><input id={`e-${e.id}`} type="time" className="field" value={e.endTime ?? ""} onChange={(x) => upd(i, { endTime: x.target.value || null })} disabled={!e.startTime} /></Field>
               </div>
               <LTInput label="Time in words (optional)" value={e.timePhrase} onChange={(timePhrase) => upd(i, { timePhrase })} locales={locales} max={120} placeholder={{ mr: "शुभमुहूर्त सकाळी ११:३५", en: "Auspicious time 11:35 am" }} hint="Replaces the start and end time on the invitation." />
               <LTInput label="Traditional date (optional)" value={e.traditionalDate} onChange={(traditionalDate) => upd(i, { traditionalDate })} locales={locales} max={120} placeholder={{ mr: "माघ शुद्ध सप्तमी" }} />
@@ -91,6 +91,7 @@ export function EventsStep({ id, revision, initial, locales, ceremonies, next }:
                   <option value="__new">+ New venue…</option>
                 </select>
               </Field>
+              <LTInput label="Note (optional)" value={e.note} onChange={(note) => upd(i, { note })} locales={locales} max={240} placeholder={{ en: "Dinner follows", mr: "त्यानंतर स्नेहभोजन" }} hint="Shown under this event." />
             </li>
           ))}
         </ol>

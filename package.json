@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
+    "check:bundle": "node scripts/check-bundle.ts",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "db:start": "node scripts/dev-db.ts",

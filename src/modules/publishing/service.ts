@@ -392,10 +392,7 @@ export async function resolveReviewToken(token: string) {
 // ---- Guest statistics (aggregate counters only; no per-guest data) ----------------------------------------
 export async function recordStat(invitationId: string, field: "views" | "sessions" | "shares" | "downloads", firstOfSession = false) {
   const day = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
-  const inc = { [field]: { increment: 1 }, ...(field === "views" && firstOfSession ? { sessions: { increment: 1 } } : {}) };
-  await db().dailyInvitationStats.upsert({
-    where: { invitationId_day: { invitationId, day } },
-    create: { invitationId, day, [field]: 1, ...(field === "views" && firstOfSession ? { sessions: 1 } : {}) },
-    update: inc,
-  });
+  // Two plain statements instead of upsert, which can collide when the first guests of a day arrive together.
+  await db().dailyInvitationStats.createMany({ data: [{ invitationId, day }], skipDuplicates: true });
+  await db().dailyInvitationStats.update({ where: { invitationId_day: { invitationId, day } }, data: { [field]: { increment: 1 }, ...(field === "views" && firstOfSession ? { sessions: { increment: 1 } } : {}) } });
 }

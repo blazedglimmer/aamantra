@@ -6,14 +6,15 @@ import { requireUserPage } from "@/src/modules/auth/session.ts";
 import { getForEdit, customerLocales } from "@/src/modules/celebrations/service.ts";
 import { listPhotos, uploadsEnabled } from "@/src/modules/media/service.ts";
 import { getPack } from "@/src/modules/content/packs.ts";
-import { offeredDesigns } from "@/src/modules/rendering/designs/registry.ts";
+import { designOf, offeredDesigns } from "@/src/modules/rendering/designs/registry.ts";
 import { PALETTES } from "@/src/modules/rendering/theme.ts";
-import { completenessIssues, blockingIssues, DEFAULT_SECTIONS, type SectionKey, type MovableSection } from "@/src/modules/rendering/idoc.ts";
+import { bilingualRows, completenessIssues, blockingIssues, fitIssues, DEFAULT_SECTIONS, type SectionKey, type MovableSection } from "@/src/modules/rendering/idoc.ts";
 import { LIMITS } from "@/src/lib/limits.ts";
 import { AppError } from "@/src/lib/errors.ts";
 import type { Locale } from "@/src/modules/content/locales.ts";
 import { SiteHeader } from "../../../../_components/SiteHeader";
 import { nameLine, statusChip } from "../../../../_components/labels";
+import { BilingualCheck } from "../BilingualCheck";
 import { PreviewPane } from "../PreviewPane";
 import { STEPS, nextStep, type StepKey } from "../steps";
 import { BasicsStep } from "../_steps/BasicsStep";
@@ -39,8 +40,9 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
   const next = `/c/${id}/edit/${nextStep(k)}`;
   const opts = (c.designOptions ?? {}) as { numerals?: "native" | "latin"; palette?: string; voice?: "classical" | "contemporary"; invocation?: boolean; sections?: { key: SectionKey; visible: boolean }[]; order?: MovableSection[] | null };
   const sectionState = DEFAULT_SECTIONS.map((key) => ({ key, visible: opts.sections?.find((x) => x.key === key)?.visible ?? true }));
-  const issues = completenessIssues(src);
-  const blocking = blockingIssues(issues);
+  const missing = completenessIssues(src);
+  const blocking = blockingIssues(missing);
+  const issues = [...missing, ...(c.designKey ? fitIssues(src, designOf(c.designKey).fit) : [])];
   const chip = statusChip(c.invitation?.status ?? "DRAFT", c.invitation?.reviewState ?? "NONE");
   const imported = (await searchParams).imported === "1";
 
@@ -50,7 +52,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
       body = <BasicsStep id={id} revision={c.revision} next={next} available={customerLocales()} initial={{ type: c.type, typeLabel: src.typeLabel, traditionPack: c.traditionPack, contentLocales: locales, primaryLocale: src.primaryLocale, numerals: opts.numerals ?? "native" }} />;
       break;
     case "names":
-      body = <NamesStep id={id} revision={c.revision} next={next} locales={locales} imported={imported} initial={src.principals} opts={{ roles: pack.principalRoles, honorifics: pack.honorifics, parentKin: pack.parentKin }} />;
+      body = <NamesStep couple={c.type !== "CUSTOM"} id={id} revision={c.revision} next={next} locales={locales} imported={imported} initial={src.principals} opts={{ roles: pack.principalRoles, honorifics: pack.honorifics, parentKin: pack.parentKin }} />;
       break;
     case "events":
       body = <EventsStep id={id} revision={c.revision} next={next} locales={locales} ceremonies={pack.ceremonies} initial={{ venues: src.venues, events: src.events }} />;
@@ -64,7 +66,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
       break;
     }
     case "design":
-      body = <DesignStep id={id} revision={c.revision} next={next} designs={offeredDesigns(env().DESIGN_STUDY_ENABLED).map(({ key, name, lead, description }) => ({ key, name, lead, description }))} palettes={PALETTES.map(({ key, name, inspiration, paper, accent, accent2, ink }) => ({ key, name, inspiration, paper, accent, accent2, ink }))} initial={{ designKey: c.designKey ?? "akshar", palette: opts.palette ?? "paithani", voice: opts.voice ?? "classical", sections: sectionState, order: opts.order ?? null }} />;
+      body = <DesignStep chosen={!!c.designKey} id={id} revision={c.revision} next={next} designs={offeredDesigns(env().DESIGN_STUDY_ENABLED).map(({ key, name, lead, description }) => ({ key, name, lead, description }))} palettes={PALETTES.map(({ key, name, inspiration, paper, accent, accent2, ink }) => ({ key, name, inspiration, paper, accent, accent2, ink }))} initial={{ designKey: c.designKey ?? "akshar", palette: opts.palette ?? "paithani", voice: opts.voice ?? "classical", sections: sectionState, order: opts.order ?? null }} />;
       break;
     case "photos": {
       const photos = await listPhotos(session.user.id, id);
@@ -79,12 +81,13 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
             <ul className="card divide-y divide-line">
               {issues.map((i, n) => (
                 <li key={n} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                  <span>{blocking.includes(i) ? "●" : "○"} {i.message}</span>
-                  <Link href={`/c/${id}/edit/${i.step}`} className="btn btn-ghost btn-sm">Fix</Link>
+                  <span><span className={`chip mr-2 ${blocking.includes(i) ? "chip-alert" : "chip-pending"}`}>{blocking.includes(i) ? "Needed" : "Check"}</span>{i.message}</span>
+                  <Link href={`/c/${id}/edit/${i.step}`} className="btn btn-ghost btn-sm" aria-label={`Fix: ${i.message}`}>Fix</Link>
                 </li>
               ))}
             </ul>
           )}
+          {locales.length > 1 && <BilingualCheck id={id} rows={bilingualRows(src)} locales={locales} />}
           <div className="card p-5">
             <h3 className="font-bold">Download a draft</h3>
             <p className="mt-1 text-sm text-ink-2">Draft files have no QR code and are marked as drafts in the file name. Share them with family for a check.</p>
@@ -98,7 +101,9 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href={`/c/${id}/share`} className={`btn btn-primary ${blocking.length || !c.designKey ? "pointer-events-none opacity-50" : ""}`} aria-disabled={blocking.length > 0 || !c.designKey}>Continue to publish</Link>
+            {blocking.length === 0 && c.designKey
+              ? <Link href={`/c/${id}/share`} className="btn btn-primary">Continue to publish</Link>
+              : <button type="button" className="btn btn-primary" disabled>Continue to publish</button>}
             <Link href={`/c/${id}/preview`} className="btn btn-secondary">Full preview</Link>
           </div>
         </div>
@@ -110,7 +115,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
   return (
     <>
       <SiteHeader />
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <Link href="/dashboard" className="text-sm text-ink-3 hover:text-ink">← My invitations</Link>
@@ -129,6 +134,10 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
             ))}
           </ol>
         </nav>
+        <details className="mt-4 rounded-xl border border-line bg-card lg:hidden">
+          <summary className="cursor-pointer px-4 py-3 font-semibold">Show the preview</summary>
+          <div className="px-2 pb-4"><PreviewPane id={id} revision={c.revision} locales={locales} primary={src.primaryLocale} /></div>
+        </details>
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
           <section aria-labelledby="step-title" className="min-w-0">
             <h2 id="step-title" className="mb-6 text-xl font-bold">{STEPS[idx].label}</h2>
@@ -136,7 +145,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
           </section>
           <aside className="hidden lg:block"><div className="sticky top-24"><PreviewPane id={id} revision={c.revision} locales={locales} primary={src.primaryLocale} /></div></aside>
         </div>
-      </div>
+      </main>
     </>
   );
 }

@@ -59,9 +59,9 @@ function Swatch({ p }: { p: PaletteMeta }) {
   );
 }
 
-export function DesignStep({ id, revision, initial, designs, palettes, next }: { id: string; revision: number; initial: Design; designs: DesignMeta[]; palettes: PaletteMeta[]; next: string }) {
+export function DesignStep({ chosen, id, revision, initial, designs, palettes, next }: { chosen: boolean; id: string; revision: number; initial: Design; designs: DesignMeta[]; palettes: PaletteMeta[]; next: string }) {
   const [d, setD] = useState(initial);
-  const s = useSave(id, revision, saveDesignAction, { step: "design", input: d, restore: setD });
+  const s = useSave(id, revision, saveDesignAction, { step: "design", input: d, restore: setD, unsavedDefault: !chosen });
   const set = (p: Partial<Design>) => { setD({ ...d, ...p }); s.touch(); };
   return (
     <div className="space-y-8">

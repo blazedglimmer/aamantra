@@ -15,12 +15,13 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { env } from "../env.ts";
+import { localDataDir } from "../local-data.ts";
 import { db } from "../db.ts";
 import { logInfo } from "../logger.ts";
 import { captureError, scrubValue } from "../observability.ts";
 import type { Email } from "./templates.ts";
 
-const outboxDir = () => path.join(process.env.LOCAL_DATA_DIR || path.join(process.cwd(), ".data"), "outbox");
+const outboxDir = () => localDataDir("outbox");
 export const BACKOFF_MINUTES = [1, 5, 30, 120];
 export const MAX_ATTEMPTS = 5;
 const RETENTION_DAYS = 30;

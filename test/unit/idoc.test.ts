@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FIXTURES, F1, F2, F4 } from "../../src/fixtures/celebrations.ts";
-import { assembleIdoc, completenessIssues, blockingIssues, type Source } from "../../src/modules/rendering/idoc.ts";
+import { assembleIdoc, bilingualRows, completenessIssues, blockingIssues, fitIssues, type Source } from "../../src/modules/rendering/idoc.ts";
 import { composeHtml } from "../../src/modules/rendering/compose.ts";
 import { SURFACES } from "../../src/modules/rendering/designs/common.ts";
 import { DESIGN_KEYS } from "../../src/modules/rendering/designs/registry.ts";
@@ -26,6 +26,30 @@ test("address precision: only EXACT venues expose the street address and the map
   const hidden: Source = { ...F1, venues: F1.venues.map((v) => ({ ...v, precision: "HIDDEN" as const })) };
   const h2 = composeHtml(assembleIdoc(hidden), { surface: "web", locales: ["en", "mr"], asset });
   assert.doesNotMatch(h2, /Karve|Gulmohar|Baner|maps\.google/);
+  assert.ok(assembleIdoc(hidden).events.every((e) => e.venue === null), "HIDDEN: not even the name of the place");
+  const city = assembleIdoc({ ...F1, venues: F1.venues.map((v) => ({ ...v, precision: "CITY" as const })) });
+  for (const e of city.events) if (e.venue) { assert.equal(e.venue.name.en, ""); assert.ok(e.venue.lines.en); }
+  const names = F1.venues.map((v) => v.name.en!).filter(Boolean);
+  const h3 = composeHtml(city, { surface: "web", locales: ["en"], asset });
+  for (const n of names) assert.ok(!h3.includes(n), "CITY: the name of the place is not shown");
+});
+
+test("side-by-side check: every text in both languages, with gaps marked (PRD §3)", () => {
+  const src: Source = { ...F1, contentLocales: ["mr", "en"], content: { intro: { en: "Only English" } } };
+  const rows = bilingualRows(src);
+  const intro = rows.find((r) => r.field === "c.intro")!;
+  assert.deepEqual([intro.values.en, intro.values.mr, intro.missing], ["Only English", "", ["mr"]]);
+  assert.equal(rows.filter((r) => /^p\d\.name$/.test(r.field)).length, src.principals.length);
+  assert.ok(!rows.some((r) => r.field === "c.letter"), "texts empty in both languages are left out");
+});
+
+test("fit warnings count characters per language and never block publishing", () => {
+  const fit = { name: 10, eventName: 100, venueName: 100, paragraph: 20, familyMembersA5: 0 };
+  const src: Source = { ...F1, content: { letter: { en: "x".repeat(21), mr: "अ".repeat(20) } } };
+  const found = fitIssues(src, fit);
+  assert.deepEqual(found.filter((i) => i.field === "content.letter").map((i) => i.locale), ["en"]);
+  assert.ok(found.some((i) => i.field === "families"));
+  assert.equal(blockingIssues(found).length, 0);
 });
 
 test("no fallback mixing: a field missing in one language stays empty there (D45)", () => {

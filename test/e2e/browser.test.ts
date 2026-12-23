@@ -109,7 +109,7 @@ test("a builder edit saves, moves to the next step, and survives a reload", asyn
   let clicked = false;
   for (const b of await page.$$("button")) { if (/Save and continue/.test(await b.evaluate((e) => e.textContent ?? ""))) { await b.click(); clicked = true; break; } }
   assert.ok(clicked, "a Save and continue button exists");
-  await page.waitForFunction(() => location.pathname.endsWith("/edit/design"), { timeout: 20_000 });
+  await page.waitForFunction(() => location.pathname.endsWith("/edit/review"), { timeout: 20_000 });
   await page.goto(`${BASE}/c/${draftId}/edit/words`, { waitUntil: "networkidle0" });
   const values = await page.$$eval("textarea", (els) => els.map((e) => (e as HTMLTextAreaElement).value));
   assert.ok(values.includes("Synthetic browser-test wording."), JSON.stringify(values));

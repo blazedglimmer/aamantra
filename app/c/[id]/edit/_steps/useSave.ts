@@ -16,7 +16,7 @@ export function useSave<I>(
   id: string,
   initialRevision: number,
   action: (id: string, rev: number, input: I) => Promise<ActionResult<number>>,
-  opts?: { step: string; input: I; restore?: (input: I) => void },
+  opts?: { step: string; input: I; restore?: (input: I) => void; unsavedDefault?: boolean },
 ) {
   const router = useRouter();
   const [rev, setRev] = useState(initialRevision);
@@ -33,9 +33,13 @@ export function useSave<I>(
   const jsonRef = useRef(json);
   useLayoutEffect(() => { jsonRef.current = json; }, [json]);
 
+  // True if nothing was typed while the save was on its way.
   const markSaved = (newRev: number, sentJson: string) => {
     setRev(newRev); revRef.current = newRev;
-    if (jsonRef.current === sentJson) { setDirty(false); setSaved(true); if (key) try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
+    dispatchEvent(new CustomEvent("aam:saved", { detail: newRev })); // the preview reloads
+    const clean = jsonRef.current === sentJson;
+    if (clean) { setDirty(false); setSaved(true); if (key) try { localStorage.removeItem(key); } catch { /* storage unavailable */ } }
+    return clean;
   };
 
   // Offer back an unsaved local copy, only when it was made against the revision we loaded. Read after
@@ -87,10 +91,13 @@ export function useSave<I>(
 
   const save = async (input: I, then?: string) => {
     if (inflight.current) await inflight.current;
-    if (!dirty && then) { router.push(then); return true; }
+    // unsavedDefault: the step shows a preselected choice that is not stored yet, so accepting it as it is
+    // must save it too.
+    if (!dirty && !(opts?.unsavedDefault && !saved) && then) { router.push(then); return true; }
     const sent = JSON.stringify(input);
     const r = await a.run(id, revRef.current, input);
-    if (r.ok) { markSaved(r.data, sent); setDirty(false); setSaved(true); if (then) router.push(then); else router.refresh(); }
+    // Edits typed during the save stay unsaved: autosave takes them, and we do not leave the step.
+    if (r.ok) { const clean = opts ? markSaved(r.data, sent) : (setDirty(false), setSaved(true), true); if (then && clean) router.push(then); else router.refresh(); }
     return r.ok;
   };
 

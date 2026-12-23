@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { env } from "../../lib/env.ts";
 import { LIMITS } from "../../lib/limits.ts";
+import { localDataDir } from "../../lib/local-data.ts";
 
 export type StoreName = "private" | "public";
 export type ObjectInfo = { key: string; size: number; uploadedAt: Date };
@@ -43,7 +44,7 @@ const TYPES: Record<string, string> = { ".webp": "image/webp", ".jpg": "image/jp
 const LIST_PAGE = 500;
 
 function localStore(name: StoreName): Store {
-  const root = path.join(process.env.LOCAL_DATA_DIR || path.join(process.cwd(), ".data"), "blob", name);
+  const root = localDataDir("blob", name);
   const file = (key: string) => path.join(root, ...checkKey(key).split("/"));
   const info = async (key: string): Promise<ObjectInfo | null> => {
     try { const s = await fs.promises.stat(file(key)); return s.isFile() ? { key, size: s.size, uploadedAt: s.mtime } : null; }
