@@ -1,6 +1,7 @@
-// Integration-test harness: a fresh database `aamantra_test` on the local embedded PostgreSQL
-// cluster (npm run db:start), migrated with the real migration and grants, used through the
-// runtime role (aamantra_app) exactly as the application uses it. Files go to a temp directory.
+// Integration-test harness: a fresh database per test file (`aamantra_test_<file>`) on the local
+// embedded PostgreSQL cluster (npm run db:start), migrated with the real migrations and grants, used
+// through the runtime role (aamantra_app) exactly as the application uses it. Files go to a temp
+// directory. One database per file lets the files run side by side without seeing each other's rows.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -8,7 +9,10 @@ import pg from "pg";
 import "../../scripts/load-env.ts";
 import { ensureDatabase, migrate, url } from "../../scripts/db/cluster.ts";
 
-const DB = "aamantra_test";
+const DB = `aamantra_test_${path.basename(process.argv[1] ?? "adhoc").replace(/\.test\.ts$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "_")}`;
+// Roles belong to the whole cluster, and concurrent ALTER ROLE statements on one role fail with
+// "tuple concurrently updated", so parallel files take turns on this lock.
+const SETUP_LOCK = 740021;
 const need = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} is not set (copy .env.example to .env.local)`); return v; };
 
 export async function setupTestDb() {
@@ -17,10 +21,11 @@ export async function setupTestDb() {
   const admin = new pg.Client({ host: "127.0.0.1", port, user: "postgres", password: superPw, database: "postgres" });
   try { await admin.connect(); } catch { throw new Error("Local PostgreSQL is not running: start it with `npm run db:start`."); }
   try {
+    await admin.query("SELECT pg_advisory_lock($1)", [SETUP_LOCK]);
     await admin.query(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()`, [DB]);
     await admin.query(`DROP DATABASE IF EXISTS "${DB}"`);
-  } finally { await admin.end(); }
-  await ensureDatabase(port, superPw, { migratePassword: need("LOCAL_PG_MIGRATE_PASSWORD"), appPassword: need("LOCAL_PG_APP_PASSWORD"), database: DB });
+    await ensureDatabase(port, superPw, { migratePassword: need("LOCAL_PG_MIGRATE_PASSWORD"), appPassword: need("LOCAL_PG_APP_PASSWORD"), database: DB });
+  } finally { await admin.end(); } // closing the session releases the lock
   const migrateUrl = url("aamantra_migrate", need("LOCAL_PG_MIGRATE_PASSWORD"), port, DB);
   const devnull = process.stdout.write.bind(process.stdout);
   process.stdout.write = (() => true) as never; // keep Prisma's migrate output out of the TAP stream

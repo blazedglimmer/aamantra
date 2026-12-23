@@ -147,7 +147,7 @@ npm run dev                       # or: npm run build && npm start
 # sign in as creator@example.test or admin@example.test; codes appear at /dev/outbox
 npm run typecheck && npm run lint
 npm run test:unit                 # no services needed
-npm run test:integration          # needs db:start; uses its own aamantra_test database
+npm run test:integration          # needs db:start; each file uses its own aamantra_test_<file> database, three files at a time
 npm run test:pdf                  # needs a local Chrome; FAILS on P3 by design until P3 is resolved
 npm run test:e2e                  # needs a seeded, running server (npm start); BASE_URL picks the port (default :3000)
 ```
