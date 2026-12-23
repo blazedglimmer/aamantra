@@ -19,7 +19,7 @@ before(async () => {
   await dbc.connect();
   // Local synthetic test data: start from fresh shared rate-limit counters so reruns are deterministic.
   await dbc.query(`DELETE FROM "RateLimitBucket"`);
-  const s = await dbc.query(`SELECT s.slug, i."celebrationId" FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" WHERE s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`);
+  const s = await dbc.query(`SELECT s.slug, i."celebrationId" FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" JOIN "Celebration" c ON c.id = i."celebrationId" WHERE c."deletedAt" IS NULL AND s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`);
   assert.ok(s.rowCount, "seeded published invitation (npm run db:seed)");
   slug = s.rows[0].slug; publishedId = s.rows[0].celebrationId;
   const d = await dbc.query(`SELECT c.id FROM "Celebration" c JOIN "Membership" m ON m."celebrationId" = c.id JOIN "user" u ON u.id = m."userId" WHERE u.email = 'creator@example.test' AND c.type = 'ENGAGEMENT' AND c."deletedAt" IS NULL LIMIT 1`);

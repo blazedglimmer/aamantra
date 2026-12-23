@@ -21,7 +21,7 @@ export const BUDGET = { guestMarathi: 340 * 1024, guestEnglish: 120 * 1024, appU
 before(async () => {
   const dbc = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await dbc.connect();
-  slug = (await dbc.query(`SELECT s.slug FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" WHERE s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`)).rows[0].slug;
+  slug = (await dbc.query(`SELECT s.slug FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" JOIN "Celebration" c ON c.id = i."celebrationId" WHERE c."deletedAt" IS NULL AND s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`)).rows[0].slug;
   await dbc.end();
   browser = await puppeteer.launch({ executablePath: findLocalChrome(), headless: true, args: ["--no-first-run"] });
 });

@@ -8,7 +8,7 @@ export async function SiteHeader({ variant = "app" }: { variant?: "app" | "marke
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur supports-[backdrop-filter]:bg-paper/70">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
-        <Logo href={s ? "/dashboard" : "/"} label={s ? "My invitations" : "Aamantra home"} compact={!!s} />
+        <Logo href={s ? "/dashboard" : "/"} label={s ? "Aamantra: my invitations" : "Aamantra home"} compact={!!s} />
         <nav className="flex items-center whitespace-nowrap text-sm sm:gap-1" aria-label="Main">
           {s ? (
             <>

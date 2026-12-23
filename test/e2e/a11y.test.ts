@@ -27,7 +27,7 @@ before(async () => {
   dbc = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await dbc.connect();
   await dbc.query(`DELETE FROM "RateLimitBucket"`); // local synthetic data only
-  slug = (await dbc.query(`SELECT s.slug FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" WHERE s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`)).rows[0].slug;
+  slug = (await dbc.query(`SELECT s.slug FROM "Slug" s JOIN "Invitation" i ON i.id = s."invitationId" JOIN "Celebration" c ON c.id = i."celebrationId" WHERE c."deletedAt" IS NULL AND s.status = 'ACTIVE' AND i.status = 'PUBLISHED' ORDER BY s."createdAt" DESC LIMIT 1`)).rows[0].slug;
   draftId = (await dbc.query(`SELECT c.id FROM "Celebration" c JOIN "Membership" m ON m."celebrationId" = c.id JOIN "user" u ON u.id = m."userId" WHERE u.email = 'creator@example.test' AND c."deletedAt" IS NULL ORDER BY c."createdAt" LIMIT 1`)).rows[0].id;
   browser = await puppeteer.launch({ executablePath: findLocalChrome(), headless: true, args: ["--no-first-run"] });
   page = await browser.newPage();
