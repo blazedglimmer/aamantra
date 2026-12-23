@@ -2,10 +2,11 @@
 import { requireUser } from "@/src/modules/auth/session.ts";
 import * as media from "@/src/modules/media/service.ts";
 import { parseInput, PhotoMetaInput } from "@/src/modules/celebrations/schemas.ts";
-import { toActionError, type ActionResult } from "@/src/lib/errors.ts";
+import type { ActionResult } from "@/src/lib/errors.ts";
+import { action } from "@/src/lib/action.ts";
 
 async function run<T>(fn: (userId: string) => Promise<T>): Promise<ActionResult<T>> {
-  try { const s = await requireUser(); return { ok: true, data: await fn(s.user.id) }; } catch (e) { return toActionError(e); }
+  return action(async () => fn((await requireUser()).user.id));
 }
 
 export const setPhotoMetaAction = async (input: unknown) => run(async (u) => { const m = parseInput(PhotoMetaInput, input); await media.setPhotoMeta(u, m.assetId, { focal: m.focal, alt: m.alt }); });

@@ -32,8 +32,8 @@ export type ActionResult<T = undefined> =
 export function toActionError(e: unknown): Extract<ActionResult, { ok: false }> {
   if (e instanceof AppError) return { ok: false, code: e.code, message: e.message, details: e.details };
   if (e && typeof e === "object" && "digest" in e) throw e; // Next.js redirect / notFound control flow
-  captureError(e, { area: "action" });
-  return { ok: false, code: "INVALID", message: "Something went wrong. Please try again." };
+  const ref = captureError(e, { area: "action" }).slice(0, 12); // the same reference is in the log line
+  return { ok: false, code: "INVALID", message: `Something went wrong. Please try again.${ref ? ` (Reference ${ref})` : ""}` };
 }
 
 import { captureError } from "./observability.ts";

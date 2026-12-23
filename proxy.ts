@@ -20,7 +20,11 @@ export function proxy(request: NextRequest) {
   }
   // Route handlers under /c/ that set their own security headers (the framed builder preview, with
   // frame-ancestors 'self'; downloads) must not receive the app CSP, which forbids framing.
-  if (OWN_HEADERS.test(pathname)) return NextResponse.next();
+  // One ID per request for the logs (src/lib/request-context.ts). Always our own: never the client's.
+  const rid = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+  const req = new Headers(request.headers);
+  req.set("x-request-id", rid);
+  if (OWN_HEADERS.test(pathname)) return NextResponse.next({ request: { headers: req } });
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
   const csp = [
@@ -40,11 +44,11 @@ export function proxy(request: NextRequest) {
     "report-uri /api/csp-report",
     "report-to csp",
   ].join("; ");
-  const req = new Headers(request.headers);
   req.set("x-nonce", nonce);
   req.set("Content-Security-Policy", csp);
   const res = NextResponse.next({ request: { headers: req } });
   res.headers.set("Content-Security-Policy", csp);
+  res.headers.set("X-Request-Id", rid);
   res.headers.set("Reporting-Endpoints", 'csp="/api/csp-report"');
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

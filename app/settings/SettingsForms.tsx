@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { deleteAccountAction, restoreAccountAction, updateNameAction } from "../_actions/account";
+import { deleteAccountAction, restoreAccountAction, signOutOthersAction, updateNameAction } from "../_actions/account";
 import { ErrorNote, Spinner, useAction } from "../_components/ui";
 
 export function NameForm({ initial }: { initial: string }) {
@@ -13,6 +13,19 @@ export function NameForm({ initial }: { initial: string }) {
       <button className="btn btn-secondary shrink-0" disabled={a.pending}>{done ? "Saved" : "Save"}</button>
       <ErrorNote error={a.error} />
     </form>
+  );
+}
+
+export function SignOutOthers() {
+  const a = useAction(signOutOthersAction);
+  const [n, setN] = useState<number | null>(null);
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-ink-2">Used a shared or lost phone? Sign out everywhere except on this device.</p>
+      <button className="btn btn-secondary btn-sm" disabled={a.pending} onClick={async () => { const r = await a.run(); if (r.ok) setN(r.data); }}>{a.pending && <Spinner />}Sign out other devices</button>
+      <p role="status" className="text-sm text-ink-2">{n === null ? "" : n === 0 ? "No other devices were signed in." : n === 1 ? "1 other device signed out." : `${n} other devices signed out.`}</p>
+      <ErrorNote error={a.error} />
+    </div>
   );
 }
 

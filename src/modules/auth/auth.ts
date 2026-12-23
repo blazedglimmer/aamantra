@@ -22,13 +22,15 @@ function create() {
     database: prismaAdapter(db(), { provider: "postgresql" }),
     telemetry: { enabled: false },
     trustedOrigins: [cfg.APP_URL],
+    // Second line of defence behind the route's allow-list (app/api/auth/[...all]/route.ts).
+    disabledPaths: ["/two-factor/disable", "/two-factor/generate-backup-codes", "/two-factor/get-totp-uri", "/two-factor/verify-totp", "/two-factor/verify-backup-code"],
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     advanced: {
       ipAddress: { disableIpTracking: true },
       useSecureCookies: cfg.APP_URL.startsWith("https://"),
       cookiePrefix: "aam",
     },
-    rateLimit: { enabled: true, window: 60, max: 30, customRules: { "/email-otp/send-verification-otp": { window: 300, max: 5 }, "/sign-in/email-otp": { window: 300, max: 10 }, "/two-factor/verify-totp": { window: 300, max: 10 } } },
+    rateLimit: { enabled: true, window: 60, max: 30, customRules: { "/email-otp/send-verification-otp": { window: 300, max: 5 }, "/sign-in/email-otp": { window: 300, max: 10 } } },
     user: { additionalFields: { deletionRequestedAt: { type: "date", required: false, input: false } } },
     databaseHooks: {
       user: {

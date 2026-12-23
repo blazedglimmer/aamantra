@@ -217,3 +217,9 @@ export function completenessIssues(src: Source): Issue[] {
 
 // Issues that block publishing (warnings like "date TBA" do not).
 export const blockingIssues = (issues: Issue[]) => issues.filter((i) => !/no date yet|has no venue/.test(i.message));
+
+/** The document without the photos that may not be shown (held by moderation, or without a copy). */
+export function keepPhotos(idoc: IDoc, ok: (assetId: string) => boolean): IDoc {
+  const { cover, gallery } = idoc.photos;
+  return { ...idoc, photos: { cover: cover && ok(cover.assetId) ? cover : null, gallery: gallery.filter((g) => ok(g.assetId)) }, principals: idoc.principals.map((p) => ({ ...p, photoAssetId: p.photoAssetId && ok(p.photoAssetId) ? p.photoAssetId : null })) };
+}

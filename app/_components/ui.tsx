@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition, type ReactNode } from "react";
+import { unstable_rethrow } from "next/navigation";
 import type { ActionResult } from "@/src/lib/errors.ts";
 
 export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<ActionResult<T>>) {
@@ -9,7 +10,11 @@ export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<Actio
   const run = (...a: A) => new Promise<ActionResult<T>>((resolve) => {
     setError(null); setConflict(false);
     start(async () => {
-      const r = await fn(...a);
+      let r: ActionResult<T>;
+      try { r = await fn(...a); } catch (e) {
+        unstable_rethrow(e); // a redirect from the server
+        r = { ok: false, code: "INVALID", message: "We couldn't reach Aamantra. Check your connection and try again." };
+      }
       if (!r.ok) { setError(r.message); setConflict(r.code === "CONFLICT"); }
       resolve(r);
     });

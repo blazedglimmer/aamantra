@@ -1,6 +1,7 @@
 // Builder, authorisation, publishing, guest resolution, media and exports, through the services
 // against the real database (synthetic data only).
 import { test, before, after } from "node:test";
+import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -184,7 +185,7 @@ test("share URL: outside local development nothing embeds a URL until SHARE_BASE
   const { resetEnvForTests } = await import("../../src/lib/env.ts");
   const saved = { ...process.env };
   try {
-    Object.assign(process.env, { APP_ENV: "staging", EMAIL_TRANSPORT: "resend", RESEND_API_KEY: "test-not-used", STORAGE_DRIVER: "vercel-blob", BETA_ALLOWLIST_ENABLED: "true", PUBLICATION_REQUIRES_APPROVAL: "true", SHARE_BASE_URL: "" });
+    Object.assign(process.env, { APP_ENV: "staging", EMAIL_TRANSPORT: "resend", RESEND_API_KEY: "test-not-used", STORAGE_DRIVER: "vercel-blob", BETA_ALLOWLIST_ENABLED: "true", PUBLICATION_REQUIRES_APPROVAL: "true", SHARE_BASE_URL: "", APP_URL: "https://staging.aamantra-test.net", EMAIL_FROM: "Aamantra <invites@aamantra-test.net>", BLOB_PRIVATE_READ_WRITE_TOKEN: "private-token", BLOB_PUBLIC_READ_WRITE_TOKEN: "public-token", PUBLIC_MEDIA_ORIGIN: "https://media.aamantra-test.net", RENDERER: "sparticuz", ADMIN_EMAILS: "admin@aamantra-test.net", BETA_ALLOWLIST_KEY: randomBytes(32).toString("base64url"), ...Object.fromEntries(["BETTER_AUTH_SECRET", "SLUG_PEPPER", "REVIEW_LINK_KEY", "RENDER_TOKEN_KEY", "ADMIN_STEPUP_KEY", "CRON_SECRET"].map((k) => [k, randomBytes(32).toString("base64url")])) });
     resetEnvForTests();
     assert.equal(pub.shareBase(), null);
     assert.equal(pub.shareUrlFor("x-aaaaaa"), null);

@@ -12,6 +12,7 @@ import { LIMITS } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
 import { logInfo } from "../../lib/logger.ts";
 import { captureError, scrubValue } from "../../lib/observability.ts";
+import { timed } from "../../lib/metrics.ts";
 import { pruneRateLimitBuckets } from "../../lib/rate-limit.ts";
 import { pruneEmails, retryDueEmails } from "../../lib/email/send.ts";
 import { store } from "../media/storage.ts";
@@ -47,7 +48,7 @@ export async function runJob(job: string, fn: () => Promise<JobResult>, opts: { 
   }
   const run = await db().jobRun.create({ data: { job } });
   try {
-    const result = await fn();
+    const result = await timed("job", { job }, fn);
     await db().jobRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), result } });
     logInfo(`job.${job}`, result);
     return { job, status: "SUCCEEDED", runId: run.id, result };
@@ -229,7 +230,8 @@ async function pruneJob(): Promise<JobResult> {
     await db().exportArtifact.delete({ where: { id: e.id } });
     exportsDeleted++;
   }
-  const invs = await db().invitation.findMany({ select: { id: true, liveVersionId: true, pendingVersionId: true } });
+  // Content on legal hold or taken down is evidence: its history is not pruned.
+  const invs = await db().invitation.findMany({ where: { status: { not: "TAKEN_DOWN" }, celebration: { OR: [{ legalHoldUntil: null }, { legalHoldUntil: { lt: new Date() } }] } }, select: { id: true, liveVersionId: true, pendingVersionId: true } });
   for (const inv of invs) {
     const vs = await db().invitationVersion.findMany({ where: { invitationId: inv.id }, orderBy: { versionNo: "desc" }, select: { id: true, createdAt: true } });
     const old = vs.slice(LIMITS.versionsRetained).filter((v) => v.id !== inv.liveVersionId && v.id !== inv.pendingVersionId && v.createdAt < daysAgo(LIMITS.versionPruneAgeDays));

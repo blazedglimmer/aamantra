@@ -11,6 +11,8 @@ import { SiteHeader } from "../../../_components/SiteHeader";
 import { AdminNav } from "../../AdminNav";
 import { Decide, HoldPhoto, Moderate } from "./ReviewActions";
 
+export const maxDuration = 60; // approving renders the link preview
+
 export const metadata: Metadata = { title: "Review" };
 
 function Frame({ idoc, title }: { idoc: IDoc; title: string }) {
@@ -37,8 +39,8 @@ export default async function ReviewPage({ params }: PageProps<"/admin/review/[i
           {r.pendingIdoc && <div><h2 className="mb-2 font-bold">Submitted (v{r.pendingVersion?.versionNo})</h2><Frame idoc={r.pendingIdoc} title="Submitted version" /></div>}
           {r.liveIdoc && <div><h2 className="mb-2 font-bold">Live now (v{r.liveVersion?.versionNo})</h2><Frame idoc={r.liveIdoc} title="Live version" /></div>}
           <div className="space-y-8">
-            {r.pendingIdoc && <section className="card p-5"><h2 className="mb-3 font-bold">Decision</h2><Decide id={r.id} /></section>}
-            <section className="card p-5"><h2 className="mb-3 font-bold">Moderation</h2><Moderate id={r.id} celebrationId={r.celebrationId} status={r.status} held={!!c?.legalHoldUntil} /></section>
+            {r.pendingIdoc && r.pendingVersion && <section className="card p-5"><h2 className="mb-3 font-bold">Decision</h2><Decide key={r.pendingVersion.id} id={r.id} versionId={r.pendingVersion.id} /></section>}
+            <section className="card p-5"><h2 className="mb-3 font-bold">Moderation</h2><Moderate id={r.id} celebrationId={r.celebrationId} status={r.status} held={!!c?.legalHoldUntil && c.legalHoldUntil > new Date()} /></section>
             {photos.length > 0 && (
               <section className="card p-5">
                 <h2 className="mb-3 font-bold">Photos</h2>

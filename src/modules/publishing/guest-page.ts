@@ -6,6 +6,7 @@ import { isLocale, type Locale } from "../content/locales.ts";
 import { webShell, statePage, shareTitle } from "../rendering/shells.ts";
 import { guestAssets } from "../rendering/guest-assets.ts";
 import { resolveGuest, shareUrlFor } from "./service.ts";
+import { keepPhotos } from "../rendering/idoc.ts";
 import { ogImageUrl } from "../exports/service.ts";
 import { store } from "../media/storage.ts";
 
@@ -48,8 +49,8 @@ export async function guestResponseData(slug: string, lang: string | null): Prom
   }
   const { slug: s } = st;
   // Photos without public copies (held by moderation, or withdrawn) are left out, never placeholdered.
-  const ok = (id: string | null | undefined) => !!id && !!st.media[id];
-  const idoc = { ...st.idoc, photos: { cover: ok(st.idoc.photos.cover?.assetId) ? st.idoc.photos.cover : null, gallery: st.idoc.photos.gallery.filter((g) => ok(g.assetId)) }, principals: st.idoc.principals.map((p) => ({ ...p, photoAssetId: ok(p.photoAssetId) ? p.photoAssetId : null })) };
+  const ok = (id: string) => !!st.media[id];
+  const idoc = keepPhotos(st.idoc, ok);
   if (lang !== null && (!isLocale(lang) || !idoc.locales.includes(lang))) return { status: 308, location: `/i/${s}` };
   const active: Locale = (lang as Locale | null) ?? idoc.primaryLocale;
   const pub = store("public");

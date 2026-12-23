@@ -11,6 +11,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { env } from "../../lib/env.ts";
+import { LIMITS } from "../../lib/limits.ts";
 
 export type StoreName = "private" | "public";
 export type ObjectInfo = { key: string; size: number; uploadedAt: Date };
@@ -93,7 +94,7 @@ function blobStore(name: StoreName): Store {
   return {
     async put(key, body, contentType, maxAge) {
       const { put } = await import("@vercel/blob");
-      await put(checkKey(key), body, { access, token, contentType, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: maxAge ?? (name === "public" ? 31536000 : 0) });
+      await put(checkKey(key), body, { access, token, contentType, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: maxAge ?? (name === "public" ? LIMITS.publicMediaMaxAgeSec : 0) });
     },
     async create(key, body, contentType) {
       const { put, BlobError } = await import("@vercel/blob");

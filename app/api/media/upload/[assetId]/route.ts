@@ -1,6 +1,6 @@
 import { getSession } from "@/src/modules/auth/session.ts";
 import { receiveLocalUpload } from "@/src/modules/media/service.ts";
-import { AppError, HTTP_STATUS } from "@/src/lib/errors.ts";
+import { handle, jsonError } from "@/src/lib/action.ts";
 import { LIMITS } from "@/src/lib/limits.ts";
 
 // Local/test receiver for the upload workflow (STORAGE_DRIVER=local only). Accepts bytes only for an
@@ -29,13 +29,10 @@ export async function PUT(req: Request, ctx: RouteContext<"/api/media/upload/[as
   if (!s || s.user.deletionRequestedAt) return Response.json({ message: "Please sign in." }, { status: 401 });
   if (Number(req.headers.get("content-length") ?? "0") > LIMITS.uploadMaxBytes) return Response.json({ message: "Photos can be up to 15 MB." }, { status: 413 });
   const { assetId } = await ctx.params;
-  try {
+  return handle(req, "media-upload", async () => {
     const body = await readLimited(req, LIMITS.uploadMaxBytes);
     if (!body) return Response.json({ message: "Photos can be up to 15 MB." }, { status: 413 });
     await receiveLocalUpload(s.user.id, assetId, body);
     return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
-  } catch (e) {
-    if (e instanceof AppError) return Response.json({ message: e.message }, { status: HTTP_STATUS[e.code] });
-    throw e;
-  }
+  }, jsonError);
 }

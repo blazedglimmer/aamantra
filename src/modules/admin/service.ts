@@ -6,6 +6,8 @@ import { AppError } from "../../lib/errors.ts";
 import { audit } from "../../lib/audit.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { slugHash, SLUG_RE } from "../publishing/service.ts";
+import { dropExportsWithPhoto } from "../exports/service.ts";
+import { captureError } from "../../lib/observability.ts";
 import { settlePublicState, withCelebrationLock } from "../publishing/lifecycle.ts";
 import type { IDoc } from "../rendering/idoc.ts";
 
@@ -46,7 +48,9 @@ export async function holdMedia(adminId: string, assetId: string, reason: string
     await tx.mediaAsset.update({ where: { id: assetId }, data: { status: "HELD", failureCode: reason.slice(0, 60) } });
     await audit({ type: "ADMIN", id: adminId }, { action: "admin.media_hold", targetType: "MediaAsset", targetId: assetId }, tx);
   });
-  return { filesRemoved: await settlePublicState(a.celebrationId) };
+  let exportsRemoved = true;
+  try { await dropExportsWithPhoto(a.celebrationId, assetId); } catch (e) { exportsRemoved = false; captureError(e, { area: "storage", op: "media-hold" }); }
+  return { filesRemoved: (await settlePublicState(a.celebrationId)) && exportsRemoved };
 }
 
 export async function setLegalHold(adminId: string, celebrationId: string, on: boolean) {

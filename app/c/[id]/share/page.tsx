@@ -11,7 +11,10 @@ import { AppError } from "@/src/lib/errors.ts";
 import { db } from "@/src/lib/db.ts";
 import { SiteHeader } from "../../../_components/SiteHeader";
 import { nameLine, statusChip } from "../../../_components/labels";
+import { ArchivePanel } from "./ArchivePanel";
 import { CopyLink, NativeShare, OwnerControls, ReviewLinkPanel, SubmitPanel } from "./ShareControls";
+
+export const maxDuration = 60; // Server Actions here can render one file
 
 export const metadata: Metadata = { title: "Share & publish" };
 
@@ -65,7 +68,7 @@ export default async function SharePage({ params }: PageProps<"/c/[id]/share">) 
         {live && url && (
           <section className="card mt-6 p-6">
             <h2 className="text-xl font-bold">Downloads</h2>
-            <p className="mt-1 text-sm text-ink-2">Every file includes the QR code for your link.</p>
+            <p className="mt-1 text-sm text-ink-2">The PDFs include the QR code for your link. The images are for sharing on a phone.</p>
             <p className="notice notice-warn mt-3">Print check in progress: PDF page sizes are not yet verified with print shops. Ask your printer for a proof before a large run.</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {locales.map((l) => (
@@ -80,7 +83,6 @@ export default async function SharePage({ params }: PageProps<"/c/[id]/share">) 
             <div className="mt-4 flex flex-wrap gap-2">
               <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=qr&format=svg`}>QR code (SVG, for print)</a>
               <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=qr&format=png`}>QR code (PNG)</a>
-              {role === "OWNER" && <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=archive`}>Keepsake archive (ZIP)</a>}
             </div>
           </section>
         )}
@@ -99,6 +101,13 @@ export default async function SharePage({ params }: PageProps<"/c/[id]/share">) 
           <section className="card mt-6 p-6">
             <h2 className="text-xl font-bold">Family review link</h2>
             <div className="mt-3"><ReviewLinkPanel id={id} /></div>
+          </section>
+        )}
+
+        {role === "OWNER" && inv?.status !== "TAKEN_DOWN" && (
+          <section className="card mt-6 p-6">
+            <h2 className="text-xl font-bold">Keepsake archive</h2>
+            <div className="mt-3"><ArchivePanel id={id} /></div>
           </section>
         )}
 

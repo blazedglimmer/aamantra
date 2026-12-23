@@ -2,15 +2,11 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/src/modules/auth/session.ts";
 import * as svc from "@/src/modules/celebrations/service.ts";
-import { toActionError, type ActionResult } from "@/src/lib/errors.ts";
+import type { ActionResult } from "@/src/lib/errors.ts";
+import { action } from "@/src/lib/action.ts";
 
 async function run<T>(fn: (userId: string) => Promise<T>): Promise<ActionResult<T>> {
-  try {
-    const s = await requireUser();
-    return { ok: true, data: await fn(s.user.id) };
-  } catch (e) {
-    return toActionError(e);
-  }
+  return action(async () => fn((await requireUser()).user.id));
 }
 
 export async function createCelebrationAction(input: unknown) {

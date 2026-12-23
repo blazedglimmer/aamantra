@@ -8,8 +8,13 @@ export const scrub = (s: string) => s.replace(EMAIL, "[email]").replace(LONG_TOK
 
 type Fields = Record<string, string | number | boolean | null | undefined>;
 
+// Fields added to every line, such as the request ID (request-context.ts registers itself here, so this
+// file stays free of Node-only imports).
+let context: () => Fields = () => ({});
+export function setLogContext(fn: () => Fields) { context = fn; }
+
 function write(level: "info" | "warn" | "error", event: string, fields?: Fields) {
-  const line = JSON.stringify({ t: new Date().toISOString(), level, event, ...fields });
+  const line = JSON.stringify({ t: new Date().toISOString(), level, event, ...context(), ...fields });
   const out = scrub(line);
   if (level === "error") console.error(out);
   else if (level === "warn") console.warn(out);

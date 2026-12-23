@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUserPage } from "@/src/modules/auth/session.ts";
-import { hasCurrentConsents } from "@/src/modules/auth/account.ts";
 import { listCelebrations, listDeleted } from "@/src/modules/celebrations/service.ts";
-import { redirect } from "next/navigation";
 import { SiteHeader } from "../_components/SiteHeader";
 import { SiteFooter } from "../_components/SiteFooter";
 import { nameLine, shortDate, statusChip } from "../_components/labels";
@@ -14,7 +12,6 @@ export const metadata: Metadata = { title: "My invitations" };
 
 export default async function Dashboard() {
   const s = await requireUserPage("/dashboard");
-  if (!(await hasCurrentConsents(s.user.id))) redirect("/welcome");
   const [items, deleted] = await Promise.all([listCelebrations(s.user.id), listDeleted(s.user.id)]);
   return (
     <>

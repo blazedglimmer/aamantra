@@ -1,8 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { changeSlugAction, republishAction, resubmitVersionAction, reviewLinkAction, revokeReviewLinksAction, submitAction, unpublishAction, withdrawAction } from "../../../_actions/publishing";
 import { ErrorNote, Spinner, useAction } from "../../../_components/ui";
+
+function Statement({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex gap-3 text-sm text-ink-2">
+      <input type="checkbox" className="mt-1 accent-accent" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span>The people named have agreed to appear on this invitation, and I have the right to share any photos used. I understand anyone with the link can see it.</span>
+    </label>
+  );
+}
 
 export function SubmitPanel({ id, canSubmit, pending, liveExists }: { id: string; canSubmit: boolean; pending: boolean; liveExists: boolean }) {
   const router = useRouter();
@@ -18,10 +27,7 @@ export function SubmitPanel({ id, canSubmit, pending, liveExists }: { id: string
   );
   return (
     <div className="space-y-4">
-      <label className="flex gap-3 text-sm text-ink-2">
-        <input type="checkbox" className="mt-1 accent-accent" checked={ok} onChange={(e) => setOk(e.target.checked)} />
-        <span>The people named have agreed to appear on this invitation, and I have the right to share any photos used. I understand anyone with the link can see it.</span>
-      </label>
+      <Statement checked={ok} onChange={setOk} />
       <ErrorNote error={a.error} />
       <button className="btn btn-primary" disabled={!canSubmit || !ok || a.pending} onClick={async () => { const r = await a.run(id, ok); if (r.ok) router.refresh(); }}>
         {a.pending && <Spinner />}{liveExists ? "Submit changes for review" : "Submit for review"}
@@ -31,11 +37,18 @@ export function SubmitPanel({ id, canSubmit, pending, liveExists }: { id: string
 }
 
 export function CopyLink({ url }: { url: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"" | "copied" | "manual">("");
+  const input = useRef<HTMLInputElement>(null);
+  // Clipboard access can be refused (permissions, in-app browsers): then the link is selected to copy by hand.
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); setState("copied"); setTimeout(() => setState(""), 2000); }
+    catch { input.current?.focus(); input.current?.select(); setState("manual"); }
+  };
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
-      <input readOnly value={url} className="field font-mono text-sm" aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} />
-      <button className="btn btn-secondary shrink-0" onClick={async () => { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); }}>{copied ? "Copied" : "Copy link"}</button>
+      <input ref={input} readOnly value={url} className="field font-mono text-sm" aria-label="Invitation link" onFocus={(e) => e.currentTarget.select()} />
+      <button className="btn btn-secondary shrink-0" onClick={copy}>{state === "copied" ? "Copied" : "Copy link"}</button>
+      <span role="status" className={state === "manual" ? "self-center text-sm text-ink-2" : "sr-only"}>{state === "copied" ? "Link copied" : state === "manual" ? "The link is selected. Press and hold, or Ctrl+C, to copy it." : ""}</span>
     </div>
   );
 }
@@ -56,6 +69,7 @@ export function OwnerControls({ id, status, versions }: { id: string; status: st
   const rv = useAction(resubmitVersionAction);
   const sl = useAction(changeSlugAction);
   const [slug, setSlug] = useState("");
+  const [back, setBack] = useState(false);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
@@ -76,11 +90,12 @@ export function OwnerControls({ id, status, versions }: { id: string; status: st
             {versions.map((v) => (
               <li key={v.id} className="flex items-center justify-between py-2">
                 <span>Version {v.versionNo} · {new Date(v.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })} {v.live && <span className="chip chip-live ml-2">Live</span>}{v.pending && <span className="chip chip-pending ml-2">In review</span>}</span>
-                {!v.live && !v.pending && <button className="btn btn-ghost btn-sm" disabled={rv.pending} onClick={async () => { const r = await rv.run(id, v.id); if (r.ok) router.refresh(); }}>Bring back</button>}
+                {!v.live && !v.pending && <button className="btn btn-ghost btn-sm" disabled={rv.pending || !back} onClick={async () => { const r = await rv.run(id, v.id, back); if (r.ok) router.refresh(); }}>Bring back</button>}
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-ink-3">Bringing back an older version sends it for review again.</p>
+          <p className="mb-3 mt-2 text-xs text-ink-3">Bringing back an older version sends it for review again. Tick the statement first.</p>
+          <Statement checked={back} onChange={setBack} />
         </details>
       )}
     </div>

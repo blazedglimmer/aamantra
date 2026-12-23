@@ -8,8 +8,9 @@ import { WelcomeFlow } from "./WelcomeFlow";
 export const metadata: Metadata = { title: "Welcome" };
 
 export default async function WelcomePage({ searchParams }: PageProps<"/welcome">) {
-  const s = await requireUserPage("/welcome");
-  const next = safeNext((await searchParams).next);
+  const s = await requireUserPage("/welcome", { consent: false });
+  const wanted = safeNext((await searchParams).next);
+  const next = wanted.startsWith("/welcome") ? "/dashboard" : wanted; // never forward to this same page
   const needsConsent = !(await hasCurrentConsents(s.user.id));
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">

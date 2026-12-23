@@ -2,34 +2,42 @@
 import { redirect } from "next/navigation";
 import { getSession, requireUser } from "@/src/modules/auth/session.ts";
 import * as account from "@/src/modules/auth/account.ts";
-import { toActionError, type ActionResult } from "@/src/lib/errors.ts";
+import { AppError, type ActionResult } from "@/src/lib/errors.ts";
+import { action } from "@/src/lib/action.ts";
+
+// The account pages work without the current consents: a person must always be able to leave.
+const me = async () => (await requireUser({ consent: false }));
 
 export async function consentAction(input: { terms: boolean; privacy: boolean; age: boolean; name?: string; languageInterest?: string[] }): Promise<ActionResult> {
-  try {
-    const s = await requireUser();
-    await account.recordConsents(s.user.id, { terms: !!input.terms, privacy: !!input.privacy, age: !!input.age, name: typeof input.name === "string" ? input.name : undefined, languageInterest: input.languageInterest });
-    return { ok: true, data: undefined };
-  } catch (e) { return toActionError(e); }
+  return action(async () => { await account.recordConsents((await me()).user.id, { terms: input?.terms === true, privacy: input?.privacy === true, age: input?.age === true, name: typeof input?.name === "string" ? input.name : undefined, languageInterest: input?.languageInterest }); return undefined; });
 }
 
 export async function updateNameAction(name: string): Promise<ActionResult> {
-  try { const s = await requireUser(); await account.updateName(s.user.id, String(name ?? "")); return { ok: true, data: undefined }; } catch (e) { return toActionError(e); }
+  return action(async () => { await account.updateName((await me()).user.id, String(name ?? "")); return undefined; });
+}
+
+export async function signOutOthersAction(): Promise<ActionResult<number>> {
+  return action(async () => { const s = await me(); return account.signOutOtherSessions(s.user.id, s.sessionId); });
 }
 
 export async function deleteAccountAction(confirm: string): Promise<ActionResult> {
-  try {
-    const s = await requireUser();
-    if (confirm.trim().toLowerCase() !== "delete") return { ok: false, code: "INVALID", message: 'Type "delete" to confirm.' };
+  const r = await action(async () => {
+    const s = await me();
+    if (String(confirm ?? "").trim().toLowerCase() !== "delete") throw new AppError("INVALID", 'Type "delete" to confirm.');
     await account.requestDeletion(s.user.id, s.user.email);
-  } catch (e) { return toActionError(e); }
+    return undefined;
+  });
+  if (!r.ok) return r;
   redirect("/?deleted=1");
 }
 
 export async function restoreAccountAction(): Promise<ActionResult> {
-  try {
+  const r = await action(async () => {
     const s = await getSession();
-    if (!s) return { ok: false, code: "UNAUTHENTICATED", message: "Please sign in again." };
+    if (!s) throw new AppError("UNAUTHENTICATED", "Please sign in again.");
     await account.restoreAccount(s.user.id);
-  } catch (e) { return toActionError(e); }
+    return undefined;
+  });
+  if (!r.ok) return r;
   redirect("/dashboard");
 }

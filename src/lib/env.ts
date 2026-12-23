@@ -42,6 +42,36 @@ const Schema = z.object({
 });
 
 export type Env = z.infer<typeof Schema>;
+
+const SECRETS = ["BETTER_AUTH_SECRET", "SLUG_PEPPER", "REVIEW_LINK_KEY", "RENDER_TOKEN_KEY", "ADMIN_STEPUP_KEY", "CRON_SECRET"] as const;
+const isOrigin = (v: string) => { try { const u = new URL(v); return u.protocol === "https:" && u.origin === v; } catch { return false; } };
+
+function deploymentProblems(e: Env): string[] {
+  const p: string[] = [];
+  const need = (ok: unknown, msg: string) => { if (!ok) p.push(msg); };
+  need(isOrigin(e.APP_URL), "APP_URL must be an https origin without a path");
+  need(!e.SHARE_BASE_URL || /^https:\/\/[^/]+(\/.*)?$/.test(e.SHARE_BASE_URL), "SHARE_BASE_URL must use https");
+  need(e.EMAIL_TRANSPORT !== "outbox", "EMAIL_TRANSPORT=outbox is local-only");
+  need(!/@(example\.|localhost)|\.(test|invalid|example)>?$/i.test(e.EMAIL_FROM), "EMAIL_FROM is a placeholder address");
+  need(e.STORAGE_DRIVER !== "local", "STORAGE_DRIVER=local is local-only");
+  if (e.STORAGE_DRIVER === "vercel-blob") {
+    need(e.BLOB_PRIVATE_READ_WRITE_TOKEN && e.BLOB_PUBLIC_READ_WRITE_TOKEN, "BLOB_PRIVATE_READ_WRITE_TOKEN and BLOB_PUBLIC_READ_WRITE_TOKEN are required");
+    need(!e.BLOB_PRIVATE_READ_WRITE_TOKEN || e.BLOB_PRIVATE_READ_WRITE_TOKEN !== e.BLOB_PUBLIC_READ_WRITE_TOKEN, "the private and public Blob stores must be different");
+    need(isOrigin(e.PUBLIC_MEDIA_ORIGIN), "PUBLIC_MEDIA_ORIGIN must be the https origin of the public store");
+  }
+  need(e.RENDERER === "sparticuz" || e.CHROMIUM_PATH, "RENDERER=local needs CHROMIUM_PATH");
+  need(e.PUBLICATION_REQUIRES_APPROVAL, "publication without admin approval is local-only (D52)");
+  need(e.ADMIN_EMAILS.length, "ADMIN_EMAILS is empty, so nobody could approve an invitation");
+  need(!e.BETA_ALLOWLIST_ENABLED || e.BETA_ALLOWLIST_KEY.length >= 32, "BETA_ALLOWLIST_KEY must be at least 32 characters");
+  need(new Set(SECRETS.map((k) => e[k])).size === SECRETS.length, "every secret must be different");
+  for (const k of SECRETS) need(new Set(e[k]).size >= 12 && !/change.?me|placeholder|example|your.?secret/i.test(e[k]), `${k} looks like a placeholder`);
+  if (e.APP_ENV === "production") {
+    need(e.BETA_ALLOWLIST_ENABLED, "the closed beta requires BETA_ALLOWLIST_ENABLED=true");
+    need(!e.DESIGN_STUDY_ENABLED, "DESIGN_STUDY_ENABLED is for the study only");
+    need(e.CUSTOMER_LOCALES.every((l) => l === "en" || l === "mr"), "CUSTOMER_LOCALES may only contain en and mr at beta (D18)");
+  }
+  return p;
+}
 let cached: Env | undefined;
 
 export function env(): Env {
@@ -52,12 +82,11 @@ export function env(): Env {
     throw new Error(`Invalid environment configuration: ${issues}`);
   }
   const e = parsed.data;
-  // Safety rails that must hold outside local development.
+  // Safety rails that must hold outside local development. All problems are listed at once, by name:
+  // values are never printed.
   if (e.APP_ENV !== "local") {
-    if (e.EMAIL_TRANSPORT === "outbox") throw new Error("EMAIL_TRANSPORT=outbox is local-only");
-    if (e.STORAGE_DRIVER === "local") throw new Error("STORAGE_DRIVER=local is local-only");
-    if (!e.BETA_ALLOWLIST_ENABLED && e.APP_ENV === "production") throw new Error("The closed beta requires BETA_ALLOWLIST_ENABLED=true");
-    if (!e.PUBLICATION_REQUIRES_APPROVAL) throw new Error("Publication without admin approval is local-only (D52)");
+    const problems = deploymentProblems(e);
+    if (problems.length) throw new Error(`Invalid ${e.APP_ENV} configuration: ${problems.join("; ")}`);
   }
   if (e.EMAIL_TRANSPORT === "resend" && !e.RESEND_API_KEY) throw new Error("RESEND_API_KEY is required for EMAIL_TRANSPORT=resend");
   cached = e;

@@ -43,6 +43,14 @@ export async function updateName(userId: string, name: string) {
   await db().user.update({ where: { id: userId }, data: { name: name.normalize("NFC").trim().slice(0, 80) } });
 }
 
+export async function signOutOtherSessions(userId: string, currentSessionId: string) {
+  return db().$transaction(async (tx) => {
+    const { count } = await tx.session.deleteMany({ where: { userId, id: { not: currentSessionId } } });
+    await audit({ type: "USER", id: userId }, { action: "account.sign_out_others", targetType: "User", targetId: userId }, tx);
+    return count;
+  });
+}
+
 // Deletion request: invitations go offline at once and leave the review queue; data is purged after 30
 // days unless restored. Restoring the account does not put pages back online by itself.
 export async function requestDeletion(userId: string, email: string) {

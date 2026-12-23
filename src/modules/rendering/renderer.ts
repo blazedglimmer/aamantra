@@ -16,6 +16,7 @@ import puppeteer, { type Browser } from "puppeteer-core";
 import { env } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
+import { timed } from "../../lib/metrics.ts";
 import { INTERNAL_ASSET_ORIGIN } from "./compose.ts";
 
 export type Preset = "a5" | "a4" | "story" | "portrait" | "og";
@@ -125,10 +126,11 @@ export async function render(html: string, preset: Preset, opts: { getAsset?: As
   let last: unknown;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      return await Promise.race([
+      let timer: NodeJS.Timeout | undefined;
+      return await timed("render", { preset, attempt: String(attempt) }, () => Promise.race([
         renderOnce(html, preset, opts.getAsset, log),
-        new Promise<never>((_, rej) => setTimeout(() => rej(new Error("render timeout")), LIMITS.exportTimeoutMs + 5000)),
-      ]);
+        new Promise<never>((_, rej) => { timer = setTimeout(() => rej(new Error("render timeout")), LIMITS.exportTimeoutMs + 5000); }),
+      ]).finally(() => clearTimeout(timer)));
     } catch (e) {
       last = e;
       await closeRenderer(); // a crashed or hung browser is replaced before the retry

@@ -3,8 +3,8 @@
 // Store: PostgreSQL by default, the database every instance already shares (D13 keeps Redis out
 // until its trigger fires; an Upstash adapter would implement the same RateLimitStore interface).
 // One statement per hit: INSERT ... ON CONFLICT DO UPDATE runs under the row lock, so concurrent
-// Columns are UTC wall-clock (Prisma convention), so the SQL compares against timezone('utc', now()).
 // requests on any number of instances cannot exceed the limit. Fixed windows.
+// Columns are UTC wall-clock (Prisma convention), so the SQL compares against timezone('utc', now()).
 //
 // Keys are HMACs of policy + identifier: no raw IP address or email address is stored.
 // When the store is unavailable, each policy decides: sensitive policies fail CLOSED (refuse),
@@ -15,7 +15,8 @@ import { db } from "./db.ts";
 import { env } from "./env.ts";
 import { hmacHex } from "./crypto.ts";
 import { AppError } from "./errors.ts";
-import { captureError } from "./observability.ts";
+import { captureError, recordFailure } from "./observability.ts";
+import { count as countMetric } from "./metrics.ts";
 
 export type Policy = { name: string; max: number; windowSec: number; onStoreError: "deny" | "allow" };
 
@@ -34,6 +35,9 @@ export const POLICIES = {
   totpVerifyUser: p("totp-verify-user", 10, 5 * 60),
   adminActionUser: p("admin-action-user", 120, 60),
   uploadUser: p("upload-user", 60, 60 * 60),
+  // Several people can edit one celebration: its renders are also counted together (INFRASTRUCTURE §12).
+  renderCelebration: p("render-celebration", 30, 60 * 60),
+  archiveCelebration: p("archive-celebration", 10, 60 * 60),
   renderUser: p("render-user", 40, 60 * 60),
   publishUser: p("publish-user", 20, 60 * 60),
   reviewLinkUser: p("review-link-user", 20, 60 * 60),
@@ -88,6 +92,8 @@ export async function limit(policy: Policy, identifier: string): Promise<LimitRe
   try {
     const { count, resetAt } = await activeStore().incr(key, policy.windowSec);
     const retryAfterSec = Math.max(1, Math.ceil((new Date(resetAt).getTime() - Date.now()) / 1000));
+    if (count === policy.max + 1) recordFailure("rate-limit", "limited", { policy: policy.name }); // once per window
+    if (count > policy.max) countMetric("rate_limit.denied", { policy: policy.name });
     return { ok: count <= policy.max, remaining: Math.max(0, policy.max - count), retryAfterSec };
   } catch (e) {
     captureError(e, { area: "rate-limit", policy: policy.name });
