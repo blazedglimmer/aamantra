@@ -119,7 +119,7 @@ test("publishing: incomplete drafts are refused; approval makes it live; guests 
   assert.ok(outbox().length > before, "admin notified through the dev outbox");
   assert.ok(outbox().every((m: { to: string }) => m.to.endsWith("@example.test")), "only synthetic recipients");
 
-  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId);
+  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId, sub.versionId);
   assert.match(slug, /^anushree-siddharth-[a-z2-9]{6}$/);
   const live = await pub.resolveGuest(slug);
   assert.equal(live.kind, "live");
@@ -150,7 +150,7 @@ test("publishing: incomplete drafts are refused; approval makes it live; guests 
 test("rejection records the reason and notifies the owner", async () => {
   const { id } = await fullCelebration(owner.id);
   const sub = await pub.submitForReview(owner.id, id, { accepted: true });
-  await pub.reject(adminU.id, sub.invitationId, "Please add the venue name in English.");
+  await pub.reject(adminU.id, sub.invitationId, sub.versionId, "Please add the venue name in English.");
   const c = await svc.loadCelebration(id);
   assert.equal(c.invitation?.reviewState, "REJECTED");
   assert.equal(c.invitation?.pendingVersionId, null);
@@ -170,7 +170,7 @@ test("family review links verify, expire with revocation, and reveal nothing aft
 test("guest statistics are aggregate counters only", async () => {
   const { id } = await fullCelebration(owner.id);
   const sub = await pub.submitForReview(owner.id, id, { accepted: true });
-  await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId);
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId, sub.versionId);
   await pub.recordStat(sub.invitationId, "views", true);
   await pub.recordStat(sub.invitationId, "views", false);
   await pub.recordStat(sub.invitationId, "shares");
@@ -248,7 +248,7 @@ test("photos: public copies exist only after approval, under unguessable keys, a
   void rev;
   const sub = await pub.submitForReview(owner.id, id, { accepted: true });
   assert.equal((await db().mediaAsset.findUnique({ where: { id: a.id } }))!.publicVariants, null, "not public while pending");
-  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId);
+  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId, sub.versionId);
   const pv = (await db().mediaAsset.findUnique({ where: { id: a.id } }))!.publicVariants as Record<string, string>;
   assert.match(pv["960"], /^p\/[0-9a-f]{32}\/960\.webp$/);
   assert.ok(!pv["960"].includes(a.id) && !pv["960"].includes(id), "public key does not reveal IDs");
@@ -262,7 +262,7 @@ test("photos: public copies exist only after approval, under unguessable keys, a
 test("jobs: purge retires slugs (never deletes them) and removes the data of long-deleted celebrations", async () => {
   const { id } = await fullCelebration(owner.id);
   const sub = await pub.submitForReview(owner.id, id, { accepted: true });
-  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId);
+  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId, sub.versionId);
   const { db } = await import("../../src/lib/db.ts");
   await svc.softDeleteCelebration(owner.id, id);
   await db().celebration.update({ where: { id }, data: { deletedAt: new Date(Date.now() - 31 * 864e5) } });
@@ -281,27 +281,27 @@ test("rollback: an earlier version is resubmitted as a new version, reviewed, an
   const { db } = await import("../../src/lib/db.ts");
   const { id, rev } = await fullCelebration(owner.id);
   const sub1 = await pub.submitForReview(owner.id, id, { accepted: true });
-  await pub.approve({ type: "ADMIN", id: adminU.id }, sub1.invitationId);
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub1.invitationId, sub1.versionId);
   await svc.saveWords(owner.id, id, rev, { intro: { mr: "दुसरी आवृत्ती", en: "Second version" } });
   const sub2 = await pub.submitForReview(owner.id, id, { accepted: true });
-  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub2.invitationId);
+  const { slug } = await pub.approve({ type: "ADMIN", id: adminU.id }, sub2.invitationId, sub2.versionId);
   const v1 = await db().invitationVersion.findFirstOrThrow({ where: { invitationId: sub1.invitationId, versionNo: 1 } });
   let live = await pub.resolveGuest(slug);
   assert.equal(live.kind === "live" && live.idoc.intro.en, "Second version");
 
   // Not someone else's, and not a version of another invitation.
-  assert.equal(await code(pub.resubmitVersion(stranger.id, id, v1.id)), "NOT_FOUND");
+  assert.equal(await code(pub.resubmitVersion(stranger.id, id, v1.id, { accepted: true })), "NOT_FOUND");
   const { id: other } = await fullCelebration(owner.id);
   const subO = await pub.submitForReview(owner.id, other, { accepted: true });
-  await pub.approve({ type: "ADMIN", id: adminU.id }, subO.invitationId);
-  assert.equal(await code(pub.resubmitVersion(owner.id, other, v1.id)), "NOT_FOUND");
+  await pub.approve({ type: "ADMIN", id: adminU.id }, subO.invitationId, subO.versionId);
+  assert.equal(await code(pub.resubmitVersion(owner.id, other, v1.id, { accepted: true })), "NOT_FOUND");
 
-  const v3 = await pub.resubmitVersion(owner.id, id, v1.id);
+  const v3 = await pub.resubmitVersion(owner.id, id, v1.id, { accepted: true });
   const inv = await db().invitation.findUniqueOrThrow({ where: { id: sub1.invitationId } });
   assert.equal(inv.pendingVersionId, v3, "goes back through review");
   live = await pub.resolveGuest(slug);
   assert.equal(live.kind === "live" && live.idoc.intro.en, "Second version", "guests keep the approved version until review");
-  await pub.approve({ type: "ADMIN", id: adminU.id }, sub1.invitationId);
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub1.invitationId, v3);
   live = await pub.resolveGuest(slug);
   assert.ok(live.kind === "live");
   assert.deepEqual(live.idoc, v1.idoc, "the earlier snapshot, unchanged");
@@ -314,7 +314,7 @@ test("OG retry: a failed share image is re-rendered by the job; after the attemp
   const { OG_MAX_ATTEMPTS } = await import("../../src/modules/exports/service.ts");
   const { id } = await fullCelebration(owner.id);
   const sub = await pub.submitForReview(owner.id, id, { accepted: true });
-  await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId);
+  await pub.approve({ type: "ADMIN", id: adminU.id }, sub.invitationId, sub.versionId);
   const inv = await db().invitation.findUniqueOrThrow({ where: { id: sub.invitationId } });
   const ago = new Date(Date.now() - 10 * 60_000);
 

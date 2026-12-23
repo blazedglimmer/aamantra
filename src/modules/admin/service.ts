@@ -5,9 +5,8 @@ import { db } from "../../lib/db.ts";
 import { AppError } from "../../lib/errors.ts";
 import { audit } from "../../lib/audit.ts";
 import { LIMITS } from "../../lib/limits.ts";
-import { withdrawMediaCopies } from "../media/service.ts";
 import { slugHash, SLUG_RE } from "../publishing/service.ts";
-import { invalidate, tags } from "../../lib/cache-tags.ts";
+import { settlePublicState, withCelebrationLock } from "../publishing/lifecycle.ts";
 import type { IDoc } from "../rendering/idoc.ts";
 
 export async function reviewQueue() {
@@ -41,20 +40,22 @@ export async function lookup(q: string) {
 }
 
 export async function holdMedia(adminId: string, assetId: string, reason: string) {
-  const a = await db().mediaAsset.findUnique({ where: { id: assetId }, select: { celebrationId: true, celebration: { select: { invitation: { select: { id: true, slugs: { where: { status: "ACTIVE" }, select: { slug: true } } } } } } } });
+  const a = /^[0-9a-f-]{36}$/i.test(assetId) ? await db().mediaAsset.findUnique({ where: { id: assetId }, select: { celebrationId: true } }) : null;
   if (!a) throw new AppError("NOT_FOUND", "Not found");
-  await withdrawMediaCopies([assetId], { exceptLiveVersions: false });
   await db().$transaction(async (tx) => {
     await tx.mediaAsset.update({ where: { id: assetId }, data: { status: "HELD", failureCode: reason.slice(0, 60) } });
     await audit({ type: "ADMIN", id: adminId }, { action: "admin.media_hold", targetType: "MediaAsset", targetId: assetId }, tx);
   });
-  const inv = a.celebration.invitation;
-  if (inv) await invalidate(tags.invitation(inv.id), ...inv.slugs.map((s) => tags.slug(s.slug!)));
+  return { filesRemoved: await settlePublicState(a.celebrationId) };
 }
 
 export async function setLegalHold(adminId: string, celebrationId: string, on: boolean) {
-  await db().$transaction(async (tx) => {
-    await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: on ? new Date(Date.now() + LIMITS.legalHoldDays * 864e5) : null } });
+  if (!/^[0-9a-f-]{36}$/i.test(celebrationId)) throw new AppError("NOT_FOUND", "Not found");
+  await withCelebrationLock(celebrationId, async (tx, c) => {
+    // Without its hold, taken-down content would be purged by the next nightly run.
+    if (!on && c.invitation?.status === "TAKEN_DOWN") throw new AppError("PRECONDITION", "Taken-down content stays on hold. Lift the takedown instead.");
+    const until = new Date(Date.now() + LIMITS.legalHoldDays * 864e5);
+    await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: !on ? null : c.legalHoldUntil && c.legalHoldUntil > until ? c.legalHoldUntil : until } });
     await audit({ type: "ADMIN", id: adminId }, { action: on ? "admin.legal_hold" : "admin.legal_hold_lift", targetType: "Celebration", targetId: celebrationId }, tx);
   });
 }
@@ -81,8 +82,10 @@ export async function listReports(status: "OPEN" | "ACTIONED" | "DISMISSED" = "O
 }
 
 export async function resolveReport(adminId: string, reportId: string, outcome: "ACTIONED" | "DISMISSED") {
+  if (!/^[0-9a-f-]{36}$/i.test(reportId)) throw new AppError("NOT_FOUND", "Not found");
   await db().$transaction(async (tx) => {
-    await tx.abuseReport.update({ where: { id: reportId }, data: { status: outcome, resolvedAt: new Date(), resolvedById: adminId } });
+    const r = await tx.abuseReport.updateMany({ where: { id: reportId, status: "OPEN" }, data: { status: outcome, resolvedAt: new Date(), resolvedById: adminId } });
+    if (r.count !== 1) throw new AppError("CONFLICT", "This report has already been handled.");
     await audit({ type: "ADMIN", id: adminId }, { action: `report.${outcome.toLowerCase()}`, targetType: "AbuseReport", targetId: reportId }, tx);
   });
 }

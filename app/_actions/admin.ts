@@ -29,12 +29,12 @@ export async function stepUpAction(code: string): Promise<ActionResult> {
   } catch (e) { return toActionError(e); }
 }
 
-export const approveAction = async (invitationId: string) => run(async (a) => {
-  const r = await pub.approve({ type: "ADMIN", id: a }, invitationId);
+export const approveAction = async (invitationId: string, versionId: string) => run(async (a) => {
+  const r = await pub.approve({ type: "ADMIN", id: a }, invitationId, String(versionId));
   await renderOg(invitationId).catch((e) => captureError(e, { area: "render", op: "og" }));
   return r.slug;
 });
-export const rejectAction = async (invitationId: string, reason: string) => run((a) => pub.reject(a, invitationId, String(reason ?? "")));
+export const rejectAction = async (invitationId: string, versionId: string, reason: string) => run((a) => pub.reject(a, invitationId, String(versionId), String(reason ?? "")));
 export const takeDownAction = async (invitationId: string, reason: string, legalHold: boolean) => run((a) => pub.takeDown(a, invitationId, String(reason ?? ""), { legalHold: !!legalHold }));
 export const liftTakedownAction = async (invitationId: string) => run((a) => pub.restoreFromTakedown(a, invitationId));
 export const holdMediaAction = async (assetId: string, reason: string) => run((a) => admin.holdMedia(a, assetId, String(reason ?? "")));

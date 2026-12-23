@@ -7,8 +7,8 @@ import { AppError } from "../../lib/errors.ts";
 import { sendEmail } from "../../lib/email/send.ts";
 import { accountDeletionScheduled } from "../../lib/email/templates.ts";
 import { captureError } from "../../lib/observability.ts";
-import { invalidate, tags } from "../../lib/cache-tags.ts";
-import { withdrawMediaCopies } from "../media/service.ts";
+import { LIMITS } from "../../lib/limits.ts";
+import { lockCelebration, NO_REVIEW, settlePublicState } from "../publishing/lifecycle.ts";
 
 export const NOTICE_VERSIONS = { TERMS: "2027-01-draft", PRIVACY_NOTICE: "2027-01-draft", AGE_ATTESTATION: "2027-01-draft" } as const; // ⚖️ drafts pending counsel review
 
@@ -35,7 +35,7 @@ export async function recordConsents(userId: string, input: { terms: boolean; pr
     for (const [purpose, v] of Object.entries(NOTICE_VERSIONS)) await tx.consentRecord.create({ data: { userId, purpose: purpose as keyof typeof NOTICE_VERSIONS, noticeVersion: v, granted: true } });
     if (input.name !== undefined) await tx.user.update({ where: { id: userId }, data: { name: input.name.normalize("NFC").trim().slice(0, 80) } });
     if (interest.length) await tx.user.update({ where: { id: userId }, data: { languageInterest: interest } });
-    await audit({ type: "USER", id: userId }, { action: "account.consent", targetType: "User", targetId: userId });
+    await audit({ type: "USER", id: userId }, { action: "account.consent", targetType: "User", targetId: userId }, tx);
   });
 }
 
@@ -43,32 +43,28 @@ export async function updateName(userId: string, name: string) {
   await db().user.update({ where: { id: userId }, data: { name: name.normalize("NFC").trim().slice(0, 80) } });
 }
 
-// Deletion request: invitations go offline at once; data is purged after 30 days unless restored.
+// Deletion request: invitations go offline at once and leave the review queue; data is purged after 30
+// days unless restored. Restoring the account does not put pages back online by itself.
 export async function requestDeletion(userId: string, email: string) {
   const requestedAt = new Date();
-  const owned = await db().membership.findMany({ where: { userId, role: "OWNER" }, select: { celebrationId: true, celebration: { select: { invitation: { select: { id: true, status: true, liveVersion: { select: { mediaAssetIds: true } }, slugs: { where: { status: "ACTIVE" }, select: { slug: true } } } } } } } });
+  const owned = await db().membership.findMany({ where: { userId, role: "OWNER" }, select: { celebrationId: true }, orderBy: { celebrationId: "asc" } });
   await db().$transaction(async (tx) => {
     await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: requestedAt } });
-    for (const m of owned) {
-      const inv = m.celebration.invitation;
-      if (inv?.status === "PUBLISHED") await tx.invitation.update({ where: { id: inv.id }, data: { status: "UNPUBLISHED" } });
+    for (const { celebrationId } of owned) { // always in id order, so two requests cannot deadlock
+      const inv = (await lockCelebration(tx, celebrationId)).invitation;
+      if (inv && (inv.status === "PUBLISHED" || inv.pendingVersionId)) await tx.invitation.update({ where: { id: inv.id }, data: { ...(inv.status === "PUBLISHED" ? { status: "UNPUBLISHED" as const } : {}), ...(inv.pendingVersionId ? NO_REVIEW : {}) } });
     }
     await tx.session.deleteMany({ where: { userId } });
     await audit({ type: "USER", id: userId }, { action: "account.delete_request", targetType: "User", targetId: userId }, tx);
-  });
-  for (const m of owned) {
-    const inv = m.celebration.invitation;
-    if (!inv) continue;
-    if (inv.liveVersion) await withdrawMediaCopies(inv.liveVersion.mediaAssetIds);
-    await invalidate(tags.invitation(inv.id), ...inv.slugs.map((s) => tags.slug(s.slug!)));
-  }
+  }, { timeout: 30_000, maxWait: 10_000 });
+  for (const { celebrationId } of owned) await settlePublicState(celebrationId);
   await sendEmail(accountDeletionScheduled(email, `${env().APP_URL}/sign-in`), { key: `${userId}:${requestedAt.getTime()}` }).catch((e) => captureError(e, { area: "email", op: "account.delete" }));
 }
 
 export async function restoreAccount(userId: string) {
   const u = await db().user.findUniqueOrThrow({ where: { id: userId }, select: { deletionRequestedAt: true } });
   if (!u.deletionRequestedAt) return;
-  if (Date.now() - u.deletionRequestedAt.getTime() > 30 * 864e5) throw new AppError("PRECONDITION", "The restore window has passed.");
+  if (Date.now() - u.deletionRequestedAt.getTime() > LIMITS.restoreWindowDays * 864e5) throw new AppError("PRECONDITION", "The restore window has passed.");
   await db().$transaction(async (tx) => {
     await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: null } });
     await audit({ type: "USER", id: userId }, { action: "account.restore", targetType: "User", targetId: userId }, tx);

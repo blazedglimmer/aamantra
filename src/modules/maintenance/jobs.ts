@@ -15,8 +15,9 @@ import { captureError, scrubValue } from "../../lib/observability.ts";
 import { pruneRateLimitBuckets } from "../../lib/rate-limit.ts";
 import { pruneEmails, retryDueEmails } from "../../lib/email/send.ts";
 import { store } from "../media/storage.ts";
-import { finalizeUpload, withdrawMediaCopies } from "../media/service.ts";
+import { finalizeUpload } from "../media/service.ts";
 import { OG_MAX_ATTEMPTS, renderOg } from "../exports/service.ts";
+import { findUnsettled, onHold, settlePublicState, withCelebrationLock } from "../publishing/lifecycle.ts";
 import { RENDERER_VERSION } from "../rendering/idoc.ts";
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
@@ -103,7 +104,7 @@ export async function sweepOrphanRawObjects(maxPages = 4) {
 
 export async function retryOgImages() {
   let retried = 0;
-  const due = await db().invitation.findMany({ where: { status: "PUBLISHED", ogStatus: { in: ["PENDING", "FAILED"] }, updatedAt: { lt: minutesAgo(5) }, liveVersionId: { not: null } }, take: 5, select: { id: true, liveVersionId: true } });
+  const due = await db().invitation.findMany({ where: { status: "PUBLISHED", celebration: { deletedAt: null }, ogStatus: { in: ["PENDING", "FAILED"] }, updatedAt: { lt: minutesAgo(5) }, liveVersionId: { not: null } }, take: 5, select: { id: true, liveVersionId: true } });
   for (const inv of due) {
     const art = await db().exportArtifact.findFirst({ where: { versionId: inv.liveVersionId!, kind: "OG", rendererVersion: RENDERER_VERSION }, select: { attempts: true } });
     if ((art?.attempts ?? 0) >= OG_MAX_ATTEMPTS) continue; // stays FAILED; the static fallback image applies
@@ -126,24 +127,34 @@ async function sweeperJob(): Promise<JobResult> {
     } catch (e) { errors++; fail("sweeper.stale")(e); }
   }
   const orphanRaw = await sweepOrphanRawObjects().catch((e) => { errors++; fail("sweeper.orphans")(e); return 0; });
+  // Public files left behind (or missing) after a crash or storage failure. Before the preview images,
+  // so an offline page's preview is removed rather than rendered again.
+  let publicFiles = 0;
+  try { for (const id of await findUnsettled()) if (await settlePublicState(id)) publicFiles++; else errors++; } catch (e) { errors++; fail("sweeper.public")(e); }
   const og = await retryOgImages().catch((e) => { errors++; fail("sweeper.og")(e); return 0; });
   const email = await retryDueEmails().catch((e) => { errors++; fail("sweeper.email")(e); return { sent: 0, failed: 0, rescheduled: 0 }; });
   const buckets = (await pruneRateLimitBuckets().catch((e) => { errors++; fail("sweeper.buckets")(e); return { count: 0 }; })).count;
-  return { finalized, failed, orphanRaw, ogRetried: og, emailSent: email.sent, emailFailed: email.failed, emailRescheduled: email.rescheduled, rateLimitBucketsPruned: buckets, errors };
+  return { finalized, failed, orphanRaw, publicFiles, ogRetried: og, emailSent: email.sent, emailFailed: email.failed, emailRescheduled: email.rescheduled, rateLimitBucketsPruned: buckets, errors };
 }
 export const sweeper = () => runJob("sweeper", sweeperJob);
 
-async function deleteAssetFiles(a: { id: string; variants: unknown; publicVariants: unknown; uploadKey: string | null }) {
-  await withdrawMediaCopies([a.id], { exceptLiveVersions: false });
+async function deleteAssetFiles(a: { variants: unknown; publicVariants: unknown; uploadKey: string | null }) {
+  await store("public").del(keysOf(a.publicVariants));
   await store("private").del([...keysOf(a.variants), ...(a.uploadKey ? [a.uploadKey] : [])]);
 }
 
-async function purgeCelebration(id: string) {
-  const c = await db().celebration.findUnique({ where: { id }, include: { media: true, invitation: { include: { versions: { include: { exports: true } }, slugs: true } } } });
-  if (!c) return;
-  for (const m of c.media) await deleteAssetFiles(m);
-  for (const v of c.invitation?.versions ?? []) for (const e of v.exports) if (e.storageKey) await (e.kind === "OG" ? store("public") : store("private")).del([e.storageKey]);
-  await db().$transaction(async (tx) => {
+type PurgeOutcome = "purged" | "gone" | "kept";
+// Everything runs under the celebration's lock, so a hold placed at the same moment either stops the
+// purge or finds nothing left. Files go first: if a deletion fails the rows stay and the next run
+// repeats it. Never touches content on legal hold, nor a celebration with a HELD photo.
+async function purgeCelebration(id: string): Promise<PurgeOutcome> {
+  if (!(await db().celebration.findUnique({ where: { id }, select: { id: true } }))) return "gone";
+  return withCelebrationLock(id, async (tx, locked) => {
+    if (onHold(locked)) return "kept";
+    const c = await tx.celebration.findUniqueOrThrow({ where: { id }, include: { media: true, invitation: { include: { versions: { include: { exports: true } } } } } });
+    if (c.media.some((m) => m.status === "HELD")) return "kept";
+    for (const m of c.media) await deleteAssetFiles(m);
+    for (const e of c.invitation?.versions.flatMap((v) => v.exports) ?? []) if (e.storageKey) await store(e.kind === "OG" ? "public" : "private").del([e.storageKey]);
     if (c.invitation) {
       // Slugs are retired, never deleted: the hash stays so the link answers "gone" forever.
       await tx.slug.updateMany({ where: { invitationId: c.invitation.id }, data: { status: "RETIRED", slug: null, invitationId: null, retiredAt: new Date() } });
@@ -154,44 +165,57 @@ async function purgeCelebration(id: string) {
     await tx.mediaAsset.deleteMany({ where: { celebrationId: id } });
     await tx.celebration.delete({ where: { id } }); // cascades: memberships, people, events, venues, invitation, versions, stats
     await audit({ type: "SYSTEM" }, { action: "purge.celebration", targetType: "Celebration", targetId: id }, tx);
-  });
+    return "purged";
+  }, { timeoutMs: 120_000 });
 }
 
-// Deleted celebrations and accounts past the 30-day window (unless on legal hold); removed photos.
+// Deleted celebrations and accounts past the 30-day window, takedowns whose hold has ended, and removed
+// photos. Anything on legal hold or with a HELD photo is left alone and counted.
 async function purgeJob(): Promise<JobResult> {
   const now = new Date();
-  let celebrations = 0, users = 0, photos = 0, errors = 0;
-  const due = await db().celebration.findMany({ where: { deletedAt: { lt: daysAgo(LIMITS.restoreWindowDays) }, OR: [{ legalHoldUntil: null }, { legalHoldUntil: { lt: now } }] }, take: 20, select: { id: true } });
-  for (const c of due) { try { await purgeCelebration(c.id); celebrations++; } catch (e) { errors++; fail("purge.celebration")(e); } }
+  let celebrations = 0, users = 0, photos = 0, kept = 0, errors = 0;
+  const due = await db().celebration.findMany({
+    where: {
+      media: { none: { status: "HELD" } }, AND: [{ OR: [{ legalHoldUntil: null }, { legalHoldUntil: { lt: now } }] }],
+      OR: [
+        { deletedAt: { lt: daysAgo(LIMITS.restoreWindowDays) } },
+        { invitation: { status: "TAKEN_DOWN", takenDownAt: { lt: daysAgo(LIMITS.legalHoldDays) } } },
+        { legalHoldUntil: { lt: now }, invitation: { status: "TAKEN_DOWN" } },
+      ],
+    },
+    take: 20, select: { id: true },
+  });
+  for (const c of due) { try { if ((await purgeCelebration(c.id)) === "purged") celebrations++; else kept++; } catch (e) { errors++; fail("purge.celebration")(e); } }
 
-  const gone = await db().user.findMany({ where: { deletionRequestedAt: { lt: daysAgo(30) } }, take: 20, select: { id: true, memberships: { select: { celebrationId: true, role: true, celebration: { select: { legalHoldUntil: true } } } } } });
+  const gone = await db().user.findMany({ where: { deletionRequestedAt: { lt: daysAgo(LIMITS.restoreWindowDays) } }, orderBy: { deletionRequestedAt: "asc" }, take: 50, select: { id: true, email: true, memberships: { select: { celebrationId: true, role: true } } } });
   for (const u of gone) {
     try {
-      const held = u.memberships.some((m) => m.role === "OWNER" && m.celebration.legalHoldUntil && m.celebration.legalHoldUntil > now);
-      if (held) continue;
-      for (const m of u.memberships) if (m.role === "OWNER") await purgeCelebration(m.celebrationId);
+      const outcomes: PurgeOutcome[] = [];
+      for (const m of u.memberships) if (m.role === "OWNER") outcomes.push(await purgeCelebration(m.celebrationId));
+      if (outcomes.includes("kept")) { kept++; continue; } // finished once the hold ends
       await db().$transaction(async (tx) => {
         await tx.membership.deleteMany({ where: { userId: u.id } });
-        await tx.consentRecord.deleteMany({ where: { userId: u.id } });
+        await tx.verification.deleteMany({ where: { identifier: { endsWith: `-otp-${u.email}` } } });
+        await tx.emailMessage.deleteMany({ where: { to: u.email } });
         await tx.user.delete({ where: { id: u.id } }); // sessions, accounts, 2FA cascade
+        // ConsentRecord and AuditLog keep the pseudonymous user id for their retention periods ⚖️.
         await audit({ type: "SYSTEM" }, { action: "purge.user", targetType: "User", targetId: u.id }, tx);
       });
       users++;
     } catch (e) { errors++; fail("purge.user")(e); }
   }
 
-  const removed = await db().mediaAsset.findMany({ where: { OR: [{ removedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }, { status: { in: ["REJECTED", "FAILED"] }, updatedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }] }, take: 100 });
+  const removed = await db().mediaAsset.findMany({ where: { status: { not: "HELD" }, celebration: { OR: [{ legalHoldUntil: null }, { legalHoldUntil: { lt: now } }] }, OR: [{ removedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }, { status: { in: ["REJECTED", "FAILED"] }, updatedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }] }, take: 100 });
   for (const a of removed) {
     const referenced = await db().invitationVersion.count({ where: { mediaAssetIds: { has: a.id } } });
     if (referenced) continue; // kept while a retained version uses it; prune() releases it later
-    if (a.status === "HELD") continue; // held by moderation: never purged automatically
     try {
       await deleteAssetFiles(a);
       await db().$transaction([db().person.updateMany({ where: { photoId: a.id }, data: { photoId: null } }), db().mediaAsset.delete({ where: { id: a.id } })]);
       photos++;
     } catch (e) { errors++; fail("purge.photo")(e); }
   }
-  return { celebrations, users, photos, errors };
+  return { celebrations, users, photos, kept, errors };
 }
 export const purge = () => runJob("purge", purgeJob, { leaseMinutes: 30 });
 
@@ -223,17 +247,23 @@ async function pruneJob(): Promise<JobResult> {
 }
 export const prune = () => runJob("prune", pruneJob, { leaseMinutes: 30 });
 
-// Public photo copies (p/<token>/...) that no MediaAsset.publicVariants refers to, e.g. after a
-// failed withdrawal. Older than one hour only, to avoid racing an approval in progress.
+// Public photo copies (p/<token>/...) and preview images (og/...) that no row refers to, e.g. after a
+// crash. Older than one hour only, to avoid racing an approval in progress.
 export async function sweepOrphanPublicObjects(maxPages = 4) {
-  let deleted = 0, cursor: string | undefined, pages = 0;
+  let deleted = 0;
   const cutoff = minutesAgo(60);
-  const referenced = new Set((await db().$queryRaw<{ publicVariants: unknown }[]>`SELECT "publicVariants" FROM "MediaAsset" WHERE "publicVariants" IS NOT NULL`).flatMap((a) => keysOf(a.publicVariants)));
-  do {
-    const page = await store("public").list("p/", cursor);
-    const orphans = page.items.filter((o) => o.uploadedAt < cutoff && !referenced.has(o.key)).map((o) => o.key);
-    if (orphans.length) { await store("public").del(orphans); deleted += orphans.length; }
-    cursor = page.cursor;
-  } while (cursor && ++pages < maxPages);
+  const referenced = new Set([
+    ...(await db().$queryRaw<{ publicVariants: unknown }[]>`SELECT "publicVariants" FROM "MediaAsset" WHERE "publicVariants" IS NOT NULL`).flatMap((a) => keysOf(a.publicVariants)),
+    ...(await db().exportArtifact.findMany({ where: { kind: "OG", storageKey: { not: null } }, select: { storageKey: true } })).map((e) => e.storageKey!),
+  ]);
+  for (const prefix of ["p/", "og/"]) {
+    let cursor: string | undefined, pages = 0;
+    do {
+      const page = await store("public").list(prefix, cursor);
+      const orphans = page.items.filter((o) => o.uploadedAt < cutoff && !referenced.has(o.key)).map((o) => o.key);
+      if (orphans.length) { await store("public").del(orphans); deleted += orphans.length; }
+      cursor = page.cursor;
+    } while (cursor && ++pages < maxPages);
+  }
   return deleted;
 }

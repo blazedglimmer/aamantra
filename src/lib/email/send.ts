@@ -25,7 +25,7 @@ export const BACKOFF_MINUTES = [1, 5, 30, 120];
 export const MAX_ATTEMPTS = 5;
 const RETENTION_DAYS = 30;
 
-type Transport = (e: Email) => Promise<{ providerId?: string }>;
+type Transport = (e: Email, idempotencyKey: string) => Promise<{ providerId?: string }>;
 
 const outboxTransport: Transport = async (e) => {
   fs.mkdirSync(outboxDir(), { recursive: true });
@@ -34,10 +34,10 @@ const outboxTransport: Transport = async (e) => {
   return { providerId: `outbox:${id}` };
 };
 
-const resendTransport: Transport = async (e) => {
+const resendTransport: Transport = async (e, idempotencyKey) => {
   const cfg = env();
   const { Resend } = await import("resend");
-  const res = await new Resend(cfg.RESEND_API_KEY).emails.send({ from: cfg.EMAIL_FROM, to: e.to, subject: e.subject, html: e.html, text: e.text, tags: [{ name: "kind", value: e.tag.replace(/[^a-zA-Z0-9_-]/g, "_") }] });
+  const res = await new Resend(cfg.RESEND_API_KEY).emails.send({ from: cfg.EMAIL_FROM, to: e.to, subject: e.subject, html: e.html, text: e.text, tags: [{ name: "kind", value: e.tag.replace(/[^a-zA-Z0-9_-]/g, "_") }] }, { idempotencyKey });
   if (res.error) throw new Error(`provider: ${res.error.message}`);
   return { providerId: res.data?.id };
 };
@@ -77,7 +77,9 @@ export async function sendEmail(e: Email, opts: { key: string; retry?: boolean }
   try {
     row = await db().emailMessage.create({
       data: retry
-        ? { idempotencyKey, tag: e.tag, to: e.to, subject: e.subject, html: e.html, text: e.text }
+        // nextAttemptAt from the start: if the process dies before the outcome is recorded, the sweeper
+        // picks the message up. The provider's own idempotency key stops a second delivery.
+        ? { idempotencyKey, tag: e.tag, to: e.to, subject: e.subject, html: e.html, text: e.text, nextAttemptAt: new Date(Date.now() + 10 * 60_000) }
         : { idempotencyKey, tag: e.tag, to: "[not stored]", subject: "[not stored]" },
       select: { id: true },
     });
@@ -86,7 +88,7 @@ export async function sendEmail(e: Email, opts: { key: string; retry?: boolean }
     throw err;
   }
   try {
-    const r = await transport()(e);
+    const r = await transport()(e, idempotencyKey);
     await db().emailMessage.update({ where: { id: row.id }, data: { status: "SENT", sentAt: new Date(), attempts: 1, providerId: r.providerId ?? null, html: null, text: null, nextAttemptAt: null } });
     logInfo("email.sent", { tag: e.tag });
     return { status: "SENT", id: row.id };
@@ -110,7 +112,7 @@ export async function retryDueEmails(limit = 50) {
     if (claimed.count !== 1) continue;
     const attempts = m.attempts + 1;
     try {
-      const r = await transport()({ to: m.to, subject: m.subject, html: m.html!, text: m.text ?? "", tag: m.tag });
+      const r = await transport()({ to: m.to, subject: m.subject, html: m.html!, text: m.text ?? "", tag: m.tag }, m.idempotencyKey);
       await db().emailMessage.update({ where: { id: m.id }, data: { status: "SENT", sentAt: new Date(), providerId: r.providerId ?? null, html: null, text: null, nextAttemptAt: null } });
       sent++;
     } catch (err) {

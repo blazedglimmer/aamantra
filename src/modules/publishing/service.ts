@@ -8,14 +8,13 @@ import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
 import { hmacHex, randomSuffix, signToken, verifyToken } from "../../lib/crypto.ts";
-import { invalidate, tags } from "../../lib/cache-tags.ts";
 import { sendEmail } from "../../lib/email/send.ts";
 import { adminReviewNeeded, invitationApproved, invitationRejected, invitationRestored, invitationTakenDown, submissionReceived } from "../../lib/email/templates.ts";
 import { captureError } from "../../lib/observability.ts";
 import { requireRole } from "../auth/access.ts";
 import { loadCelebration, toSource } from "../celebrations/service.ts";
 import { assembleIdoc, blockingIssues, completenessIssues, IDOC_SCHEMA, RENDERER_VERSION, type IDoc } from "../rendering/idoc.ts";
-import { publishMediaCopies, withdrawMediaCopies } from "../media/service.ts";
+import { lockCelebration, NO_REVIEW, onHold, ownerEmails, preparePublicPhotos, settlePublicState, withCelebrationLock, type LockedCelebration } from "./lifecycle.ts";
 import { enforce, POLICIES } from "../../lib/rate-limit.ts";
 
 export const NOTICE_VERSION = "2027-01-draft"; // ⚖️ attestation wording is a draft pending counsel review
@@ -55,53 +54,70 @@ async function createActiveSlug(tx: Tx, invitationId: string, prefix: string) {
 }
 
 // ---- Submit for review ---------------------------------------------------------------------------------
+const HELD_MSG = "This invitation cannot be published at the moment.";
+
+function assertMayPublish(c: LockedCelebration) {
+  if (c.deletedAt) throw new AppError("NOT_FOUND", "Not found");
+  if (c.invitation?.status === "TAKEN_DOWN") throw new AppError("FORBIDDEN", "This invitation was taken offline and cannot be republished.");
+  if (onHold(c)) throw new AppError("FORBIDDEN", HELD_MSG);
+}
+
+type Snapshot = { idocSchema: number; idoc: IDoc; mediaAssetIds: string[] };
+
+// Stores an immutable snapshot and puts it in the review queue, replacing any submission still waiting.
+async function queueVersion(tx: Tx, userId: string, c: LockedCelebration, snap: Snapshot, action: string, meta: Record<string, number> = {}) {
+  await tx.consentRecord.create({ data: { userId, purpose: "PUBLISH_ATTESTATION", noticeVersion: NOTICE_VERSION, granted: true, celebrationId: c.id } });
+  const inv = c.invitation ?? (await tx.invitation.create({ data: { celebrationId: c.id } }));
+  const last = await tx.invitationVersion.aggregate({ where: { invitationId: inv.id }, _max: { versionNo: true } });
+  const version = await tx.invitationVersion.create({
+    data: { invitationId: inv.id, versionNo: (last._max.versionNo ?? 0) + 1, idocSchema: snap.idocSchema, idoc: snap.idoc as never, designKey: snap.idoc.design.key, rendererVersion: RENDERER_VERSION, mediaAssetIds: snap.mediaAssetIds, publishedById: userId },
+  });
+  await tx.invitation.update({ where: { id: inv.id }, data: { pendingVersionId: version.id, reviewState: "PENDING", reviewReason: null } });
+  await audit({ type: "USER", id: userId }, { action, targetType: "Invitation", targetId: inv.id, meta: { ...meta, versionNo: version.versionNo } }, tx);
+  return { invitationId: inv.id, versionId: version.id };
+}
+
+// Approves at once where review is switched off (local only; env() refuses that elsewhere), otherwise
+// tells the reviewers and the creator.
+async function afterSubmit(userId: string, celebrationId: string, r: { invitationId: string; versionId: string }) {
+  if (!env().PUBLICATION_REQUIRES_APPROVAL) {
+    await approve({ type: "SYSTEM" }, r.invitationId, r.versionId);
+    return { ...r, state: "LIVE" as const };
+  }
+  const mailFail = (e: unknown) => { captureError(e, { area: "email", op: "publish.submit" }); return null; };
+  for (const to of env().ADMIN_EMAILS) await sendEmail(adminReviewNeeded(to, env().APP_URL, celebrationId), { key: `${r.versionId}:${to}` }).catch(mailFail);
+  const me = await db().user.findUnique({ where: { id: userId }, select: { email: true } });
+  if (me) await sendEmail(submissionReceived(me.email, `${env().APP_URL}/c/${celebrationId}/share`), { key: `${r.versionId}:${userId}` }).catch(mailFail);
+  return { ...r, state: "PENDING" as const };
+}
+
+const assertAttested = (a: { accepted: boolean }) => { if (!a?.accepted) throw new AppError("INVALID", "Please confirm the publishing statement."); };
+
 export async function submitForReview(userId: string, celebrationId: string, attest: { accepted: boolean }) {
   await requireRole(userId, celebrationId, ["OWNER"]);
   await enforce(POLICIES.publishUser, userId, "You have submitted a lot of changes in the last hour. Please try again later.");
-  if (!attest.accepted) throw new AppError("INVALID", "Please confirm the publishing statement.");
-  const c = await loadCelebration(celebrationId);
-  if (c.legalHoldUntil && c.legalHoldUntil > new Date()) throw new AppError("FORBIDDEN", "This invitation cannot be published at the moment.");
-  if (c.invitation?.status === "TAKEN_DOWN") throw new AppError("FORBIDDEN", "This invitation was taken offline and cannot be republished.");
-  if (!c.designKey) throw new AppError("PRECONDITION", "Choose a design before publishing.");
-  const src = toSource(c);
-  const blocking = blockingIssues(completenessIssues(src));
-  if (blocking.length) throw new AppError("PRECONDITION", "Some required details are missing.", { issues: blocking.length });
-  const pendingMedia = c.media.filter((m) => !m.removedAt && (m.status === "UPLOADING" || m.status === "UPLOADED"));
-  if (pendingMedia.length) throw new AppError("PRECONDITION", "Wait for your photos to finish processing.");
-  const idoc = assembleIdoc(src, { shareUrl: null });
-  const needsApproval = env().PUBLICATION_REQUIRES_APPROVAL;
-
-  const result = await db().$transaction(async (tx) => {
-    await tx.consentRecord.create({ data: { userId, purpose: "PUBLISH_ATTESTATION", noticeVersion: NOTICE_VERSION, granted: true, celebrationId } });
-    const inv = c.invitation ?? (await tx.invitation.create({ data: { celebrationId } }));
-    const last = await tx.invitationVersion.aggregate({ where: { invitationId: inv.id }, _max: { versionNo: true } });
-    const version = await tx.invitationVersion.create({
-      data: { invitationId: inv.id, versionNo: (last._max.versionNo ?? 0) + 1, idocSchema: IDOC_SCHEMA, idoc: idoc as never, designKey: idoc.design.key, rendererVersion: RENDERER_VERSION, mediaAssetIds: idoc.mediaAssetIds, publishedById: userId },
-    });
-    await tx.invitation.update({ where: { id: inv.id }, data: { pendingVersionId: version.id, reviewState: "PENDING", reviewReason: null } });
-    await audit({ type: "USER", id: userId }, { action: "publish.submit", targetType: "Invitation", targetId: inv.id, meta: { versionNo: version.versionNo } }, tx);
-    return { invitationId: inv.id, versionId: version.id };
+  assertAttested(attest);
+  const result = await withCelebrationLock(celebrationId, async (tx, locked) => {
+    assertMayPublish(locked);
+    // Read under the lock: section saves update the same row, so the snapshot is one consistent draft.
+    const c = await loadCelebration(celebrationId, tx);
+    if (!c.designKey) throw new AppError("PRECONDITION", "Choose a design before publishing.");
+    const src = toSource(c);
+    const blocking = blockingIssues(completenessIssues(src));
+    if (blocking.length) throw new AppError("PRECONDITION", "Some required details are missing.", { issues: blocking.length });
+    if (c.media.some((m) => m.status === "UPLOADING" || m.status === "UPLOADED")) throw new AppError("PRECONDITION", "Wait for your photos to finish processing.");
+    const idoc = assembleIdoc(src, { shareUrl: null });
+    return queueVersion(tx, userId, locked, { idocSchema: IDOC_SCHEMA, idoc, mediaAssetIds: idoc.mediaAssetIds }, "publish.submit");
   });
-
-  if (!needsApproval) {
-    // Local development only (env() refuses this setting elsewhere): self-approve.
-    await approve({ type: "SYSTEM" }, result.invitationId);
-    return { ...result, state: "LIVE" as const };
-  }
-  const mailFail = (e: unknown) => { captureError(e, { area: "email", op: "publish.submit" }); return null; };
-  for (const to of env().ADMIN_EMAILS) await sendEmail(adminReviewNeeded(to, env().APP_URL, celebrationId), { key: `${result.versionId}:${to}` }).catch(mailFail);
-  const me = await db().user.findUnique({ where: { id: userId }, select: { email: true } });
-  if (me) await sendEmail(submissionReceived(me.email, `${env().APP_URL}/c/${celebrationId}/share`), { key: `${result.versionId}:${userId}` }).catch(mailFail);
-  return { ...result, state: "PENDING" as const };
+  return afterSubmit(userId, celebrationId, result);
 }
 
 export async function withdrawSubmission(userId: string, celebrationId: string) {
   await requireRole(userId, celebrationId, ["OWNER"]);
-  const inv = await db().invitation.findUnique({ where: { celebrationId } });
-  if (!inv?.pendingVersionId) return;
-  await db().$transaction(async (tx) => {
-    await tx.invitation.update({ where: { id: inv.id }, data: { pendingVersionId: null, reviewState: "NONE" } });
-    await audit({ type: "USER", id: userId }, { action: "publish.withdraw", targetType: "Invitation", targetId: inv.id }, tx);
+  await withCelebrationLock(celebrationId, async (tx, c) => {
+    if (!c.invitation?.pendingVersionId) return;
+    await tx.invitation.update({ where: { id: c.invitation.id }, data: NO_REVIEW });
+    await audit({ type: "USER", id: userId }, { action: "publish.withdraw", targetType: "Invitation", targetId: c.invitation.id }, tx);
   });
 }
 
@@ -111,109 +127,141 @@ function lastEventDate(idoc: IDoc) {
   return ds.length ? new Date(`${ds[ds.length - 1]}T00:00:00Z`) : null;
 }
 
-export async function approve(actor: { type: "ADMIN" | "SYSTEM"; id?: string }, invitationId: string) {
-  const inv = await db().invitation.findUnique({ where: { id: invitationId }, include: { pendingVersion: true, liveVersion: { select: { mediaAssetIds: true } }, celebration: { select: { id: true, deletedAt: true, memberships: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } } } });
-  if (!inv?.pendingVersion) throw new AppError("PRECONDITION", "There is nothing waiting for approval.");
-  if (inv.status === "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation was taken down.");
-  if (inv.celebration.deletedAt) throw new AppError("PRECONDITION", "This celebration was deleted.");
-  const v = inv.pendingVersion;
-  const idoc = v.idoc as unknown as IDoc;
-  await publishMediaCopies(v.mediaAssetIds);
-  const last = lastEventDate(idoc);
-  const now = new Date();
-  const slug = await db().$transaction(async (tx) => {
-    const cur = await tx.invitation.findUniqueOrThrow({ where: { id: invitationId } });
-    if (cur.pendingVersionId !== v.id) throw new AppError("CONFLICT", "The submission changed while you were reviewing it.");
-    await tx.invitation.update({
-      where: { id: invitationId },
-      data: {
-        status: "PUBLISHED", liveVersionId: v.id, pendingVersionId: null, reviewState: "NONE", reviewReason: null, reviewedAt: now, reviewedById: actor.id ?? null,
-        firstPublishedAt: cur.firstPublishedAt ?? now,
-        availableUntil: last ? new Date(last.getTime() + LIMITS.availabilityYearsAfterLastEvent * 365.25 * 864e5) : null,
-        keepsakeAt: last ? new Date(last.getTime() + LIMITS.keepsakeDaysAfterLastEvent * 864e5) : null,
-        ogStatus: "PENDING",
-      },
-    });
-    const active = await tx.slug.findFirst({ where: { invitationId, status: "ACTIVE" } });
-    const s = active ?? (await createActiveSlug(tx, invitationId, defaultPrefix(idoc)));
-    await audit({ type: actor.type, id: actor.id }, { action: "publish.approve", targetType: "Invitation", targetId: invitationId, meta: { versionId: v.id, versionNo: v.versionNo } }, tx);
-    return s.slug!;
-  });
-  // Photos only in the previous live version lose their public copies.
-  const dropped = (inv.liveVersion?.mediaAssetIds ?? []).filter((id) => !v.mediaAssetIds.includes(id));
-  if (dropped.length) await withdrawMediaCopies(dropped);
-  await invalidate(tags.invitation(invitationId), tags.slug(slug));
-  const url = shareUrlFor(slug);
-  if (actor.type === "ADMIN") for (const m of inv.celebration.memberships) {
-    await sendEmail(invitationApproved(m.user.email, url ?? `${env().APP_URL}/c/${inv.celebration.id}/share`, `${env().APP_URL}/c/${inv.celebration.id}/share`), { key: `${v.id}:${m.user.email}` }).catch((e) => captureError(e, { area: "email", op: "publish.approve" }));
-  }
-  return { slug, versionId: v.id };
-}
+const celebrationOf = async (invitationId: string) => {
+  const inv = await db().invitation.findUnique({ where: { id: invitationId }, select: { celebrationId: true } });
+  if (!inv) throw new AppError("NOT_FOUND", "Not found");
+  return inv.celebrationId;
+};
 
-export async function reject(adminId: string, invitationId: string, reason: string) {
-  const r = reason.trim().slice(0, 500);
-  if (r.length < 5) throw new AppError("INVALID", "Give the creator a short reason.");
-  const inv = await db().invitation.findUnique({ where: { id: invitationId }, include: { celebration: { select: { id: true, memberships: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } } } });
-  if (!inv?.pendingVersionId) throw new AppError("PRECONDITION", "There is nothing waiting for approval.");
-  await db().$transaction(async (tx) => {
-    await tx.invitation.update({ where: { id: invitationId }, data: { pendingVersionId: null, reviewState: "REJECTED", reviewReason: r, reviewedAt: new Date(), reviewedById: adminId } });
-    await audit({ type: "ADMIN", id: adminId }, { action: "publish.reject", targetType: "Invitation", targetId: invitationId }, tx);
-  });
-  for (const m of inv.celebration.memberships) await sendEmail(invitationRejected(m.user.email, r, `${env().APP_URL}/c/${inv.celebration.id}/edit/review`), { key: `${inv.pendingVersionId}:${m.user.email}` }).catch((e) => captureError(e, { area: "email", op: "publish.reject" }));
-}
-
-// ---- Owner controls ------------------------------------------------------------------------------------
-async function ownedInvitation(userId: string, celebrationId: string) {
-  await requireRole(userId, celebrationId, ["OWNER"]);
-  const inv = await db().invitation.findUnique({ where: { celebrationId }, include: { slugs: { where: { status: "ACTIVE" } } } });
-  if (!inv) throw new AppError("PRECONDITION", "This invitation has not been published.");
+// A decision applies to the version the reviewer looked at, never to a newer one that replaced it.
+function assertReviewed(c: LockedCelebration, versionId: string) {
+  const inv = c.invitation;
+  if (inv?.status === "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation was taken down.");
+  if (c.deletedAt || c.memberships.some((m) => m.user.deletionRequestedAt)) throw new AppError("PRECONDITION", "The owner has deleted this invitation.");
+  if (!inv?.pendingVersionId) throw new AppError("PRECONDITION", "There is nothing waiting for approval. Someone may have handled it already.");
+  if (inv.pendingVersionId !== versionId) throw new AppError("CONFLICT", "The creator submitted a newer version while you were reviewing. Reload to see it.");
   return inv;
 }
 
+export async function approve(actor: { type: "ADMIN" | "SYSTEM"; id?: string }, invitationId: string, versionId: string) {
+  const celebrationId = await celebrationOf(invitationId);
+  const v = await db().invitationVersion.findFirst({ where: { id: versionId, invitationId } });
+  if (!v) throw new AppError("NOT_FOUND", "Not found");
+  const idoc = v.idoc as unknown as IDoc;
+  await preparePublicPhotos(celebrationId, v.mediaAssetIds);
+  const last = lastEventDate(idoc);
+  const now = new Date();
+  let done: { slug: string; emails: string[] };
+  try {
+    done = await withCelebrationLock(celebrationId, async (tx, c) => {
+      const cur = assertReviewed(c, versionId);
+      if (onHold(c)) throw new AppError("PRECONDITION", "This celebration is on legal hold.");
+      await tx.invitation.update({
+        where: { id: invitationId },
+        data: {
+          status: "PUBLISHED", liveVersionId: v.id, ...NO_REVIEW, reviewReason: null, reviewedAt: now, reviewedById: actor.id ?? null,
+          firstPublishedAt: cur.firstPublishedAt ?? now,
+          availableUntil: last ? new Date(last.getTime() + LIMITS.availabilityYearsAfterLastEvent * 365.25 * 864e5) : null,
+          keepsakeAt: last ? new Date(last.getTime() + LIMITS.keepsakeDaysAfterLastEvent * 864e5) : null,
+          ogStatus: "PENDING",
+        },
+      });
+      const slug = cur.slugs[0]?.slug ?? (await createActiveSlug(tx, invitationId, defaultPrefix(idoc))).slug!;
+      await expireSupersededDownloads(tx, invitationId, v.id);
+      await audit({ type: actor.type, id: actor.id }, { action: "publish.approve", targetType: "Invitation", targetId: invitationId, meta: { versionId: v.id, versionNo: v.versionNo } }, tx);
+      return { slug, emails: ownerEmails(c) };
+    });
+  } catch (e) {
+    await settlePublicState(celebrationId); // photos copied for a version that did not go live
+    throw e;
+  }
+  await settlePublicState(celebrationId);
+  const url = shareUrlFor(done.slug);
+  const sharePage = `${env().APP_URL}/c/${celebrationId}/share`;
+  if (actor.type === "ADMIN") for (const to of done.emails) {
+    await sendEmail(invitationApproved(to, url ?? sharePage, sharePage), { key: `${v.id}:${to}` }).catch((e) => captureError(e, { area: "email", op: "publish.approve" }));
+  }
+  return { slug: done.slug, versionId: v.id };
+}
+
+// Download files of versions that are no longer live expire 90 days after they are replaced.
+async function expireSupersededDownloads(tx: Tx, invitationId: string, liveVersionId: string) {
+  const until = new Date(Date.now() + LIMITS.downloadExportTtlDays * 864e5);
+  await tx.exportArtifact.updateMany({ where: { kind: { not: "OG" }, versionId: { not: liveVersionId }, version: { invitationId }, OR: [{ expiresAt: null }, { expiresAt: { gt: until } }] }, data: { expiresAt: until } });
+}
+
+export async function reject(adminId: string, invitationId: string, versionId: string, reason: string) {
+  const r = reason.trim().slice(0, 500);
+  if (r.length < 5) throw new AppError("INVALID", "Give the creator a short reason.");
+  const celebrationId = await celebrationOf(invitationId);
+  const emails = await withCelebrationLock(celebrationId, async (tx, c) => {
+    assertReviewed(c, versionId);
+    await tx.invitation.update({ where: { id: invitationId }, data: { pendingVersionId: null, reviewState: "REJECTED", reviewReason: r, reviewedAt: new Date(), reviewedById: adminId } });
+    await audit({ type: "ADMIN", id: adminId }, { action: "publish.reject", targetType: "Invitation", targetId: invitationId, meta: { versionId } }, tx);
+    return ownerEmails(c);
+  });
+  for (const to of emails) await sendEmail(invitationRejected(to, r, `${env().APP_URL}/c/${celebrationId}/edit/review`), { key: `${versionId}:${to}` }).catch((e) => captureError(e, { area: "email", op: "publish.reject" }));
+}
+
+// ---- Owner controls ------------------------------------------------------------------------------------
+const published = (c: LockedCelebration) => {
+  if (!c.invitation) throw new AppError("PRECONDITION", "This invitation has not been published.");
+  return c.invitation;
+};
+
 export async function unpublish(userId: string, celebrationId: string) {
-  const inv = await ownedInvitation(userId, celebrationId);
-  if (inv.status !== "PUBLISHED") return;
-  await db().$transaction(async (tx) => {
+  await requireRole(userId, celebrationId, ["OWNER"]);
+  await withCelebrationLock(celebrationId, async (tx, c) => {
+    const inv = published(c);
+    if (inv.status !== "PUBLISHED") return;
     await tx.invitation.update({ where: { id: inv.id }, data: { status: "UNPUBLISHED" } });
     await audit({ type: "USER", id: userId }, { action: "publish.unpublish", targetType: "Invitation", targetId: inv.id }, tx);
   });
-  const live = inv.liveVersionId ? await db().invitationVersion.findUnique({ where: { id: inv.liveVersionId }, select: { mediaAssetIds: true } }) : null;
-  if (live) await withdrawMediaCopies(live.mediaAssetIds);
-  await invalidate(tags.invitation(inv.id), ...inv.slugs.map((s) => tags.slug(s.slug!)));
+  await settlePublicState(celebrationId);
 }
 
 // Re-opens the already-approved live version (no new content, so no new review).
 export async function republish(userId: string, celebrationId: string) {
-  const inv = await ownedInvitation(userId, celebrationId);
+  await requireRole(userId, celebrationId, ["OWNER"]);
   await enforce(POLICIES.publishUser, userId);
-  if (inv.status !== "UNPUBLISHED" || !inv.liveVersionId) throw new AppError("PRECONDITION", "There is no approved version to bring back.");
-  const c = await db().celebration.findUniqueOrThrow({ where: { id: celebrationId }, select: { legalHoldUntil: true } });
-  if (c.legalHoldUntil && c.legalHoldUntil > new Date()) throw new AppError("FORBIDDEN", "This invitation cannot be published at the moment.");
-  const live = await db().invitationVersion.findUniqueOrThrow({ where: { id: inv.liveVersionId }, select: { mediaAssetIds: true } });
-  await publishMediaCopies(live.mediaAssetIds);
-  await db().$transaction(async (tx) => {
-    await tx.invitation.update({ where: { id: inv.id }, data: { status: "PUBLISHED" } });
-    await audit({ type: "USER", id: userId }, { action: "publish.republish", targetType: "Invitation", targetId: inv.id }, tx);
-  });
-  await invalidate(tags.invitation(inv.id), ...inv.slugs.map((s) => tags.slug(s.slug!)));
+  const check = (c: LockedCelebration) => {
+    assertMayPublish(c);
+    const inv = published(c);
+    if (inv.status !== "UNPUBLISHED" || !inv.liveVersionId) throw new AppError("PRECONDITION", "There is no approved version to bring back.");
+    return inv;
+  };
+  const live = await withCelebrationLock(celebrationId, async (tx, c) => tx.invitationVersion.findUniqueOrThrow({ where: { id: check(c).liveVersionId! }, select: { mediaAssetIds: true } }));
+  await preparePublicPhotos(celebrationId, live.mediaAssetIds);
+  let invitationId: string;
+  try {
+    invitationId = await withCelebrationLock(celebrationId, async (tx, c) => {
+      const inv = check(c);
+      await tx.invitation.update({ where: { id: inv.id }, data: { status: "PUBLISHED" } });
+      await audit({ type: "USER", id: userId }, { action: "publish.republish", targetType: "Invitation", targetId: inv.id }, tx);
+      return inv.id;
+    });
+  } catch (e) { await settlePublicState(celebrationId); throw e; }
+  await settlePublicState(celebrationId);
+  return { invitationId };
 }
 
-// Rollback = submit an earlier version's snapshot again; it goes through review like any change.
-export async function resubmitVersion(userId: string, celebrationId: string, versionId: string) {
-  const inv = await ownedInvitation(userId, celebrationId);
+// Rollback = submit an earlier version's snapshot again; it goes through review like any change, with
+// the same statement from the owner.
+export async function resubmitVersion(userId: string, celebrationId: string, versionId: string, attest: { accepted: boolean }) {
+  await requireRole(userId, celebrationId, ["OWNER"]);
   await enforce(POLICIES.publishUser, userId);
-  if (inv.status === "TAKEN_DOWN") throw new AppError("FORBIDDEN", "This invitation was taken offline.");
-  const old = await db().invitationVersion.findFirst({ where: { id: versionId, invitationId: inv.id } });
-  if (!old) throw new AppError("NOT_FOUND", "Not found");
-  const res = await db().$transaction(async (tx) => {
-    const last = await tx.invitationVersion.aggregate({ where: { invitationId: inv.id }, _max: { versionNo: true } });
-    const v = await tx.invitationVersion.create({ data: { invitationId: inv.id, versionNo: (last._max.versionNo ?? 0) + 1, idocSchema: old.idocSchema, idoc: old.idoc as never, designKey: old.designKey, rendererVersion: RENDERER_VERSION, mediaAssetIds: old.mediaAssetIds, publishedById: userId } });
-    await tx.invitation.update({ where: { id: inv.id }, data: { pendingVersionId: v.id, reviewState: "PENDING", reviewReason: null } });
-    await audit({ type: "USER", id: userId }, { action: "publish.rollback_submit", targetType: "Invitation", targetId: inv.id, meta: { fromVersionNo: old.versionNo, versionNo: v.versionNo } }, tx);
-    return v;
+  assertAttested(attest);
+  const r = await withCelebrationLock(celebrationId, async (tx, c) => {
+    assertMayPublish(c);
+    const inv = published(c);
+    const old = /^[0-9a-f-]{36}$/i.test(versionId) ? await tx.invitationVersion.findFirst({ where: { id: versionId, invitationId: inv.id } }) : null;
+    if (!old) throw new AppError("NOT_FOUND", "Not found");
+    const ready = await tx.mediaAsset.count({ where: { id: { in: old.mediaAssetIds }, celebrationId, status: "READY" } });
+    if (ready !== old.mediaAssetIds.length) throw new AppError("PRECONDITION", "A photo in that version is no longer available, so it can't be brought back.");
+    return queueVersion(tx, userId, c, { idocSchema: old.idocSchema, idoc: old.idoc as unknown as IDoc, mediaAssetIds: old.mediaAssetIds }, "publish.rollback_submit", { fromVersionNo: old.versionNo });
   });
-  if (!env().PUBLICATION_REQUIRES_APPROVAL) await approve({ type: "SYSTEM" }, inv.id);
-  return res.id;
+  await afterSubmit(userId, celebrationId, r);
+  return r.versionId;
 }
 
 export async function listVersions(userId: string, celebrationId: string) {
@@ -226,48 +274,62 @@ export async function listVersions(userId: string, celebrationId: string) {
 
 // Changing the link: the old slug keeps redirecting to the new one (status REDIRECT).
 export async function changeSlug(userId: string, celebrationId: string, wanted: string) {
-  const inv = await ownedInvitation(userId, celebrationId);
+  await requireRole(userId, celebrationId, ["OWNER"]);
   await enforce(POLICIES.publishUser, userId);
   const prefix = slugPrefix(wanted);
   if (!prefix || prefix.length < 2) throw new AppError("INVALID", "Use at least two letters or numbers.");
-  const count = await db().slug.count({ where: { invitationId: inv.id } });
-  if (count >= 5) throw new AppError("RATE_LIMITED", "This link has been changed too many times.");
-  const s = await db().$transaction(async (tx) => {
+  const s = await withCelebrationLock(celebrationId, async (tx, c) => {
+    assertMayPublish(c);
+    const inv = published(c);
+    if (inv.status === "DRAFT") throw new AppError("PRECONDITION", "This invitation has not been published.");
+    if ((await tx.slug.count({ where: { invitationId: inv.id } })) >= 5) throw new AppError("RATE_LIMITED", "This link has been changed too many times.");
     await tx.slug.updateMany({ where: { invitationId: inv.id, status: "ACTIVE" }, data: { status: "REDIRECT" } });
     const n = await createActiveSlug(tx, inv.id, prefix);
     await audit({ type: "USER", id: userId }, { action: "slug.change", targetType: "Invitation", targetId: inv.id }, tx);
     return n;
   });
-  await invalidate(tags.invitation(inv.id), ...inv.slugs.map((x) => tags.slug(x.slug!)));
+  await settlePublicState(celebrationId);
   return s.slug!;
 }
 
 // ---- Takedown (admin) ------------------------------------------------------------------------------------
-export async function takeDown(adminId: string, invitationId: string, reason: string, opts: { legalHold?: boolean } = {}) {
+// The content is always preserved for 180 days (DATABASE-DESIGN §7 ⚖️). The audit entry keeps the hold
+// that was in place before, so lifting the takedown restores that hold instead of dropping it.
+export async function takeDown(adminId: string, invitationId: string, reason: string) {
   const r = reason.trim().slice(0, 500);
   if (r.length < 5) throw new AppError("INVALID", "Record a reason.");
-  const inv = await db().invitation.findUnique({ where: { id: invitationId }, include: { slugs: true, versions: { select: { mediaAssetIds: true } }, celebration: { select: { id: true, memberships: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } } } });
-  if (!inv) throw new AppError("NOT_FOUND", "Not found");
+  const celebrationId = await celebrationOf(invitationId);
   const takenDownAt = new Date();
-  await db().$transaction(async (tx) => {
-    await tx.invitation.update({ where: { id: invitationId }, data: { status: "TAKEN_DOWN", takenDownAt, takedownReason: r, pendingVersionId: null, reviewState: "NONE" } });
-    if (opts.legalHold) await tx.celebration.update({ where: { id: inv.celebration.id }, data: { legalHoldUntil: new Date(Date.now() + LIMITS.legalHoldDays * 864e5) } });
-    await audit({ type: "ADMIN", id: adminId }, { action: opts.legalHold ? "admin.takedown_hold" : "admin.takedown", targetType: "Invitation", targetId: invitationId }, tx);
+  const emails = await withCelebrationLock(celebrationId, async (tx, c) => {
+    if (c.invitation?.status === "TAKEN_DOWN") return null;
+    const hold = new Date(takenDownAt.getTime() + LIMITS.legalHoldDays * 864e5);
+    const before = onHold(c) ? c.legalHoldUntil! : null;
+    await tx.invitation.update({ where: { id: invitationId }, data: { status: "TAKEN_DOWN", takenDownAt, takedownReason: r, ...NO_REVIEW } });
+    if (!before || before < hold) await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: hold } });
+    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown", targetType: "Invitation", targetId: invitationId, meta: { celebrationId, holdBefore: before?.toISOString() ?? null } }, tx);
+    return ownerEmails(c);
   });
-  await withdrawMediaCopies([...new Set(inv.versions.flatMap((v) => v.mediaAssetIds))], { exceptLiveVersions: false });
-  await invalidate(tags.invitation(invitationId), ...inv.slugs.filter((s) => s.slug).map((s) => tags.slug(s.slug!)));
-  for (const m of inv.celebration.memberships) await sendEmail(invitationTakenDown(m.user.email, "It was reported and reviewed by our team."), { key: `${invitationId}:${takenDownAt.getTime()}:${m.user.email}` }).catch((e) => captureError(e, { area: "email", op: "admin.takedown" }));
+  const filesRemoved = await settlePublicState(celebrationId);
+  for (const to of emails ?? []) await sendEmail(invitationTakenDown(to, "It was reported and reviewed by our team."), { key: `${invitationId}:${takenDownAt.getTime()}:${to}` }).catch((e) => captureError(e, { area: "email", op: "admin.takedown" }));
+  return { filesRemoved };
 }
 
 export async function restoreFromTakedown(adminId: string, invitationId: string) {
-  const inv = await db().invitation.findUnique({ where: { id: invitationId }, include: { slugs: true, celebration: { select: { id: true, memberships: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } } } });
-  if (!inv || inv.status !== "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation is not taken down.");
-  await db().$transaction(async (tx) => {
-    await tx.invitation.update({ where: { id: invitationId }, data: { status: "UNPUBLISHED", takenDownAt: null, takedownReason: null } });
-    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId }, tx);
+  const celebrationId = await celebrationOf(invitationId);
+  const done = await withCelebrationLock(celebrationId, async (tx, c) => {
+    const inv = c.invitation!;
+    if (inv.status !== "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation is not taken down.");
+    // The takedown's own hold ends with it; one that was ordered separately stays.
+    const entry = await tx.auditLog.findFirst({ where: { targetType: "Invitation", targetId: invitationId, action: { in: ["admin.takedown", "admin.takedown_hold"] } }, orderBy: { at: "desc" }, select: { meta: true } });
+    const before = (entry?.meta as { holdBefore?: string | null } | null)?.holdBefore;
+    const ours = inv.takenDownAt ? inv.takenDownAt.getTime() + LIMITS.legalHoldDays * 864e5 : 0;
+    if (c.legalHoldUntil && Math.abs(c.legalHoldUntil.getTime() - ours) < 1000) await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: before && new Date(before) > new Date() ? new Date(before) : null } });
+    await tx.invitation.update({ where: { id: invitationId }, data: { status: inv.liveVersionId ? "UNPUBLISHED" : "DRAFT", takenDownAt: null, takedownReason: null } });
+    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId, meta: { celebrationId } }, tx);
+    return { emails: ownerEmails(c), at: inv.takenDownAt?.getTime() ?? 0 };
   });
-  await invalidate(tags.invitation(invitationId), ...inv.slugs.filter((s) => s.slug).map((s) => tags.slug(s.slug!)));
-  for (const m of inv.celebration.memberships) await sendEmail(invitationRestored(m.user.email, `${env().APP_URL}/c/${inv.celebration.id}/share`), { key: `${invitationId}:${inv.takenDownAt?.getTime() ?? 0}:${m.user.email}` }).catch((e) => captureError(e, { area: "email", op: "admin.takedown_lift" }));
+  await settlePublicState(celebrationId);
+  for (const to of done.emails) await sendEmail(invitationRestored(to, `${env().APP_URL}/c/${celebrationId}/share`), { key: `${invitationId}:${done.at}:${to}` }).catch((e) => captureError(e, { area: "email", op: "admin.takedown_lift" }));
 }
 
 // ---- Guest resolution (uncached core; the route wraps it in `use cache`) ---------------------------------
@@ -300,16 +362,23 @@ export async function resolveGuest(rawSlug: string): Promise<GuestState> {
 export async function createReviewLink(userId: string, celebrationId: string) {
   await requireRole(userId, celebrationId, ["OWNER"]);
   await enforce(POLICIES.reviewLinkUser, userId);
-  const inv = await db().invitation.upsert({ where: { celebrationId }, create: { celebrationId }, update: {} });
-  await audit({ type: "USER", id: userId }, { action: "review_link.create", targetType: "Invitation", targetId: inv.id });
+  // Under the lock: a first submission at the same moment also creates this row.
+  const inv = await db().$transaction(async (tx) => {
+    const row = (await lockCelebration(tx, celebrationId)).invitation ?? (await tx.invitation.create({ data: { celebrationId } }));
+    await audit({ type: "USER", id: userId }, { action: "review_link.create", targetType: "Invitation", targetId: row.id }, tx);
+    return row;
+  });
   const token = signToken(env().REVIEW_LINK_KEY, { c: celebrationId, v: inv.reviewTokenVersion, exp: Date.now() + LIMITS.reviewLinkDays * 864e5 });
   return `${env().APP_URL}/review/${token}`;
 }
 
 export async function revokeReviewLinks(userId: string, celebrationId: string) {
   await requireRole(userId, celebrationId, ["OWNER"]);
-  const inv = await db().invitation.update({ where: { celebrationId }, data: { reviewTokenVersion: { increment: 1 } } });
-  await audit({ type: "USER", id: userId }, { action: "review_link.revoke", targetType: "Invitation", targetId: inv.id });
+  await withCelebrationLock(celebrationId, async (tx, c) => {
+    if (!c.invitation) return; // no link was ever made
+    await tx.invitation.update({ where: { id: c.invitation.id }, data: { reviewTokenVersion: { increment: 1 } } });
+    await audit({ type: "USER", id: userId }, { action: "review_link.revoke", targetType: "Invitation", targetId: c.invitation.id }, tx);
+  });
 }
 
 export async function resolveReviewToken(token: string) {

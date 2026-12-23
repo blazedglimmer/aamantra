@@ -35,7 +35,7 @@ if ((await svc.listCelebrations(creator.id)).length === 0) {
   rev = await svc.saveWords(creator.id, c.id, rev, { intro: { mr: "आमच्या घरी शुभकार्य ठरले आहे. आपण सहकुटुंब उपस्थित राहून आशीर्वाद द्यावेत.", en: "With joy, we invite you and your family to bless the couple." } });
   await svc.saveDesign(creator.id, c.id, rev, { designKey: "akshar", palette: "paithani", voice: "classical" });
   const sub = await pub.submitForReview(creator.id, c.id, { accepted: true });
-  const { slug } = await pub.approve({ type: "ADMIN", id: admin.id }, sub.invitationId);
+  const { slug } = await pub.approve({ type: "ADMIN", id: admin.id }, sub.invitationId, sub.versionId);
   console.log(`Published sample: /i/${slug}`);
 
   const d = await svc.createCelebration(creator.id, { type: "ENGAGEMENT", typeLabel: null, traditionPack: "mr-engagement@1", contentLocales: ["en"], primaryLocale: "en", numerals: "latin" });

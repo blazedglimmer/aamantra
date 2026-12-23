@@ -4,12 +4,14 @@
 // checked twice: here (everything inside one celebration) and by the database triggers.
 import "server-only";
 import type { z } from "zod";
+import { Prisma } from "../../generated/prisma/client.ts";
 import { db, type Tx } from "../../lib/db.ts";
 import { AppError, invalid } from "../../lib/errors.ts";
 import { LIMITS, POLICY_VERSION } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
 import { env } from "../../lib/env.ts";
 import { requireRole } from "../auth/access.ts";
+import { NO_REVIEW, settlePublicState, withCelebrationLock } from "../publishing/lifecycle.ts";
 import type { Locale, LocalizedText } from "../content/locales.ts";
 import { getPack } from "../content/packs.ts";
 import type { Source } from "../rendering/idoc.ts";
@@ -128,9 +130,13 @@ export type LoadedCelebration = Awaited<ReturnType<typeof loadCelebration>>;
 const dateStr = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 const timeStr = (d: Date | null) => (d ? d.toISOString().slice(11, 16) : null);
 
+// Text in the languages the celebration uses now. Text written in a language that was later removed
+// stays in the row but is neither shown nor sent back by the editor.
 export function toSource(c: LoadedCelebration): Source {
+  const used = new Set<string>(c.contentLocales);
+  const asLT = (v: unknown): J => (v && typeof v === "object" ? (Object.fromEntries(Object.entries(v).filter(([l]) => used.has(l))) as LocalizedText) : null);
   const opts = (c.designOptions ?? {}) as Source["designOptions"];
-  const content = (c.content ?? {}) as Source["content"];
+  const content = Object.fromEntries(Object.entries((c.content ?? {}) as object).map(([k, v]) => [k, asLT(v)]).filter(([, v]) => v && Object.keys(v).length)) as Source["content"];
   const byId = new Map(c.people.map((p) => [p.id, p]));
   const ready = new Map(c.media.filter((m) => m.status === "READY").map((m) => [m.id, m]));
   const photoRef = (m: (typeof c.media)[number]) => ({ assetId: m.id, focal: (m.focalPoint as { x: number; y: number } | null) ?? { x: 0.5, y: 0.5 }, alt: asLT(m.alt), width: m.width ?? 1600, height: m.height ?? 1067 });
@@ -179,7 +185,7 @@ export async function saveBasics(userId: string, id: string, baseRevision: numbe
   return db().$transaction(async (tx) => {
     const rev = await bumpRevision(tx, id, baseRevision);
     const cur = await tx.celebration.findUniqueOrThrow({ where: { id }, select: { designOptions: true } });
-    await tx.celebration.update({ where: { id }, data: { type: b.type, typeLabel: b.typeLabel ?? undefined, traditionPack: b.traditionPack, contentLocales: b.contentLocales, primaryLocale: b.primaryLocale, designOptions: { ...(cur.designOptions as object), numerals: b.numerals } } });
+    await tx.celebration.update({ where: { id }, data: { type: b.type, typeLabel: b.typeLabel ?? Prisma.DbNull, traditionPack: b.traditionPack, contentLocales: b.contentLocales, primaryLocale: b.primaryLocale, designOptions: { ...(cur.designOptions as object), numerals: b.numerals } } });
     return rev;
   });
 }
@@ -216,7 +222,7 @@ async function writePrincipals(tx: Tx, celebrationId: string, principals: (Omit<
       parentId = null;
     }
     const data = { name: p.name, honorific: p.honorific ?? undefined, roleLabel: p.roleLabel ?? undefined, kinLabel: p.parentKin ?? undefined, relativeOfId: parentId, photoId: p.photoId, principalOrder: order, sortKey: order };
-    if (prev) await tx.person.update({ where: { id: prev.id }, data: { ...data, honorific: p.honorific ?? null as never, roleLabel: p.roleLabel ?? null as never, kinLabel: p.parentKin ?? null as never } });
+    if (prev) await tx.person.update({ where: { id: prev.id }, data: { ...data, honorific: p.honorific ?? Prisma.DbNull, roleLabel: p.roleLabel ?? Prisma.DbNull, kinLabel: p.parentKin ?? Prisma.DbNull } });
     else await tx.person.create({ data: { celebrationId, ...data } });
     order++;
   }
@@ -250,7 +256,7 @@ export async function saveFamilies(userId: string, id: string, baseRevision: num
       let mi = 0;
       for (const m of g.members) {
         mi++;
-        const data = { name: m.name, honorific: m.honorific ?? (null as never), kinLabel: m.kinLabel ?? (null as never), isMemorial: m.isMemorial, withFamily: m.withFamily, groupId: gid, sortKey: gi * 1000 + mi };
+        const data = { name: m.name, honorific: m.honorific ?? Prisma.DbNull, kinLabel: m.kinLabel ?? Prisma.DbNull, isMemorial: m.isMemorial, withFamily: m.withFamily, groupId: gid, sortKey: gi * 1000 + mi };
         if (known(oldMembers, m.id)) await tx.person.update({ where: { id: m.id! }, data });
         else await tx.person.create({ data: { celebrationId: id, ...data } });
       }
@@ -273,7 +279,7 @@ export async function saveEvents(userId: string, id: string, baseRevision: numbe
     for (const e of x.events) if (e.id && !e.id.startsWith("new-") && !isOld(oldEvents, e.id)) throw invalid("Unknown event");
     const venueMap = new Map<string, string>();
     for (const v of x.venues) {
-      const data = { kind: v.kind, name: v.name, address: v.address ?? (null as never), city: v.city ?? (null as never), mapsUrl: v.mapsUrl, precision: v.precision, note: v.note ?? (null as never) };
+      const data = { kind: v.kind, name: v.name, address: v.address ?? Prisma.DbNull, city: v.city ?? Prisma.DbNull, mapsUrl: v.mapsUrl, precision: v.precision, note: v.note ?? Prisma.DbNull };
       venueMap.set(v.id, isOld(oldVenues, v.id) ? (await tx.venue.update({ where: { id: v.id }, data })).id : (await tx.venue.create({ data: { celebrationId: id, ...data } })).id);
     }
     const keepEvents = x.events.map((e) => e.id).filter((v) => isOld(oldEvents, v)) as string[];
@@ -284,7 +290,7 @@ export async function saveEvents(userId: string, id: string, baseRevision: numbe
       const data = {
         name: e.name, packKey: e.packKey, date: e.date ? new Date(`${e.date}T00:00:00Z`) : null,
         startTime: e.startTime ? new Date(`1970-01-01T${e.startTime}:00Z`) : null, endTime: e.endTime ? new Date(`1970-01-01T${e.endTime}:00Z`) : null,
-        timePhrase: e.timePhrase ?? (null as never), traditionalDate: e.traditionalDate ?? (null as never), note: e.note ?? (null as never),
+        timePhrase: e.timePhrase ?? Prisma.DbNull, traditionalDate: e.traditionalDate ?? Prisma.DbNull, note: e.note ?? Prisma.DbNull,
         venueId: e.venueId ? venueMap.get(e.venueId) ?? null : null, sortKey: i,
       };
       if (isOld(oldEvents, e.id)) await tx.event.update({ where: { id: e.id! }, data });
@@ -351,23 +357,28 @@ export async function duplicateCelebration(userId: string, id: string) {
   });
 }
 
+// Offline at once: the cached page, the photo copies and the preview image go with it, and a submission
+// that is still waiting leaves the review queue. The rows stay for the 30-day restore window.
 export async function softDeleteCelebration(userId: string, id: string) {
   await requireRole(userId, id);
-  await db().$transaction(async (tx) => {
+  await withCelebrationLock(id, async (tx, c) => {
+    if (c.deletedAt) return;
     await tx.celebration.update({ where: { id }, data: { deletedAt: new Date() } });
+    if (c.invitation?.pendingVersionId) await tx.invitation.update({ where: { id: c.invitation.id }, data: NO_REVIEW });
     await audit({ type: "USER", id: userId }, { action: "celebration.delete", targetType: "Celebration", targetId: id }, tx);
   });
+  await settlePublicState(id);
 }
 
 export async function restoreCelebration(userId: string, id: string) {
   await requireRole(userId, id, ["OWNER"], { allowDeleted: true });
-  const c = await db().celebration.findUniqueOrThrow({ where: { id }, select: { deletedAt: true } });
-  if (!c.deletedAt) return;
-  if (Date.now() - c.deletedAt.getTime() > LIMITS.restoreWindowDays * 864e5) throw new AppError("PRECONDITION", "The 30-day restore window has passed.");
-  await db().$transaction(async (tx) => {
+  await withCelebrationLock(id, async (tx, c) => {
+    if (!c.deletedAt) return;
+    if (Date.now() - c.deletedAt.getTime() > LIMITS.restoreWindowDays * 864e5) throw new AppError("PRECONDITION", "The 30-day restore window has passed.");
     await tx.celebration.update({ where: { id }, data: { deletedAt: null } });
     await audit({ type: "USER", id: userId }, { action: "celebration.restore", targetType: "Celebration", targetId: id }, tx);
   });
+  await settlePublicState(id);
 }
 
 export async function listDeleted(userId: string) {

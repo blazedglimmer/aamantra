@@ -40,7 +40,9 @@ export function invitationApproved(to: string, shareUrl: string, dashboardUrl: s
   };
 }
 
-export function invitationRejected(to: string, reason: string, editUrl: string): Email {
+// A web address typed into the reason stays readable but is not a link: messages only ever link to us.
+export function invitationRejected(to: string, reasonText: string, editUrl: string): Email {
+  const reason = reasonText.replace(/https?:\/\//gi, "");
   return {
     to, tag: "publish.rejected", subject: "Your invitation needs a change before it can go live",
     html: layout("A change is needed", `<h1 style="font:400 22px Georgia,serif;margin:0 0 12px">A change is needed</h1><p>We couldn't approve your invitation yet.</p><p style="background:#f6f1e9;border-radius:8px;padding:12px 16px">${esc(reason)}</p><p>You can edit it and submit it again. Your draft downloads still work in the meantime.</p>${btn(editUrl, "Edit and resubmit")}`),

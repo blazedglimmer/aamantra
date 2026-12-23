@@ -1,10 +1,11 @@
 // Photos (L). Off unless PHOTO_UPLOADS_ENABLED=true: PO decision #19 keeps uploads disabled until a
 // reviewer procedure exists for the beta. The pipeline is built and tested so that enabling it is a
 // configuration change. Public copies are made only when an admin approves a version that uses the
-// photo (D52), under unguessable keys.
+// photo (D52), under unguessable keys (publishing/lifecycle.ts).
 import "server-only";
 import crypto from "node:crypto";
 import sharp, { type Metadata } from "sharp";
+import { Prisma } from "../../generated/prisma/client.ts";
 import { db } from "../../lib/db.ts";
 import { env } from "../../lib/env.ts";
 import { AppError, invalid } from "../../lib/errors.ts";
@@ -168,10 +169,16 @@ export async function uploadPhoto(userId: string, celebrationId: string, raw: Bu
   return completeUpload(userId, t.assetId);
 }
 
-const reject = async (assetId: string, rawKey: string, code: string) => {
-  await store("private").del([rawKey]);
+// The row decides, the raw object goes last: only a row still UPLOADED moves on, so of two runs at once
+// (browser completion, Blob callback, sweeper) the slower one changes nothing.
+async function settleUpload(assetId: string, rawKey: string, data: Prisma.MediaAssetUpdateManyMutationInput) {
+  const r = await db().mediaAsset.updateMany({ where: { id: assetId, status: "UPLOADED" }, data: { ...data, uploadKey: null } });
+  if (r.count === 1) await store("private").del([rawKey]);
+  return db().mediaAsset.findUniqueOrThrow({ where: { id: assetId } });
+}
+const reject = (assetId: string, rawKey: string, code: string) => {
   logWarn("media.rejected", { code });
-  return db().mediaAsset.update({ where: { id: assetId }, data: { status: "REJECTED", failureCode: code, uploadKey: null } });
+  return settleUpload(assetId, rawKey, { status: "REJECTED", failureCode: code });
 };
 
 // Idempotent: run by completeUpload, the Blob callback and the sweeper (rows stuck in UPLOADED).
@@ -180,7 +187,8 @@ export async function finalizeUpload(assetId: string) {
   if (a.status !== "UPLOADED" || !a.uploadKey) return a;
   const priv = store("private");
   const raw = await priv.get(a.uploadKey);
-  if (!raw) return db().mediaAsset.update({ where: { id: assetId }, data: { status: "FAILED", failureCode: "UPLOAD_MISSING" } });
+  // Missing because another run has just finished with it, or because it never arrived.
+  if (!raw) return settleUpload(assetId, a.uploadKey, { status: "FAILED", failureCode: "UPLOAD_MISSING" });
   if (raw.body.length > LIMITS.uploadMaxBytes) return reject(assetId, a.uploadKey, "TOO_LARGE");
   const sha256 = sha256Hex(raw.body);
   const dup = await db().mediaAsset.findFirst({ where: { celebrationId: a.celebrationId, sha256, status: "READY", removedAt: null, id: { not: a.id } }, select: { id: true } });
@@ -191,8 +199,7 @@ export async function finalizeUpload(assetId: string) {
   const variants: Variants = { master: `${prefix}/master.webp` };
   await priv.put(variants.master!, out.master, "image/webp");
   for (const w of LIMITS.variantWidths) { variants[`${w}`] = `${prefix}/${w}.webp`; await priv.put(variants[`${w}`]!, out.variants[w], "image/webp"); }
-  await priv.del([a.uploadKey]);
-  return db().mediaAsset.update({ where: { id: assetId }, data: { status: "READY", sha256, bytes: raw.body.length, variants, masterKey: variants.master, width: out.width, height: out.height, uploadKey: null, focalPoint: a.focalPoint ?? { x: 0.5, y: 0.5 }, galleryOrder: a.galleryOrder ?? (await nextGalleryOrder(a.celebrationId)) } });
+  return settleUpload(assetId, a.uploadKey, { status: "READY", sha256, bytes: raw.body.length, variants, masterKey: variants.master, width: out.width, height: out.height, focalPoint: a.focalPoint ?? { x: 0.5, y: 0.5 }, galleryOrder: a.galleryOrder ?? (await nextGalleryOrder(a.celebrationId)) });
 }
 
 async function nextGalleryOrder(celebrationId: string) {
@@ -212,7 +219,7 @@ export async function setPhotoMeta(userId: string, assetId: string, meta: { foca
   const a = await ownAsset(userId, assetId);
   const c = await db().celebration.findUniqueOrThrow({ where: { id: a.celebrationId }, select: { contentLocales: true } });
   for (const k of Object.keys(meta.alt ?? {})) if (!c.contentLocales.includes(k as never)) throw invalid("Text in a language this celebration does not use");
-  await db().mediaAsset.update({ where: { id: assetId }, data: { focalPoint: meta.focal, alt: meta.alt ?? undefined } });
+  await db().mediaAsset.update({ where: { id: assetId }, data: { focalPoint: meta.focal, alt: meta.alt ?? Prisma.DbNull } });
 }
 
 export async function setCover(userId: string, assetId: string | null, celebrationId: string) {
@@ -266,40 +273,7 @@ export async function readVariantForUser(userId: string, assetId: string, width:
   return readVariant(assetId, width);
 }
 
-// ---- Public copies (on approval) ----------------------------------------------------------------
-
-export async function publishMediaCopies(assetIds: string[]) {
-  const pub = store("public");
-  for (const id of assetIds) {
-    const a = await db().mediaAsset.findUniqueOrThrow({ where: { id } });
-    if (a.status !== "READY") throw new AppError("PRECONDITION", "A photo in this version is not available.");
-    if (a.publicVariants) continue;
-    const token = crypto.randomBytes(16).toString("hex");
-    const out: Variants = {};
-    for (const w of LIMITS.variantWidths) {
-      const src = await readVariant(id, w);
-      if (!src) throw new AppError("PRECONDITION", "A photo file is missing.");
-      const key = `p/${token}/${w}.webp`;
-      await pub.put(key, src.body, "image/webp", 31536000);
-      out[`${w}`] = key;
-    }
-    await db().mediaAsset.update({ where: { id }, data: { publicVariants: out } });
-  }
-}
-
-export async function withdrawMediaCopies(assetIds: string[], opts: { exceptLiveVersions?: boolean } = { exceptLiveVersions: true }) {
-  const pub = store("public");
-  for (const id of assetIds) {
-    if (opts.exceptLiveVersions) {
-      const stillLive = await db().invitationVersion.count({ where: { mediaAssetIds: { has: id }, liveFor: { is: { status: "PUBLISHED" } } } });
-      if (stillLive > 0) continue;
-    }
-    const a = await db().mediaAsset.findUnique({ where: { id }, select: { publicVariants: true } });
-    const keys = Object.values((a?.publicVariants as Variants | null) ?? {}).filter(Boolean) as string[];
-    await pub.del(keys);
-    await db().$executeRaw`UPDATE "MediaAsset" SET "publicVariants" = NULL WHERE id = ${id}::uuid`;
-  }
-}
+// ---- Public copies: made and withdrawn by publishing/lifecycle.ts -----------------------------------
 
 export function publicVariantUrl(publicVariants: unknown, width: Width) {
   const key = (publicVariants as Variants | null)?.[`${width}`];

@@ -15,6 +15,8 @@ export const LIMITS = {
   exportMaxAttempts: 3,
   downloadExportTtlDays: 90,
   supersededOgTtlDays: 90,
+  // Public photo copies and preview images: browsers and CDNs may keep a withdrawn file this long.
+  publicMediaMaxAgeSec: 3600,
   versionsRetained: 10,
   versionPruneAgeDays: 30,
   restoreWindowDays: 30,

@@ -12,6 +12,7 @@ import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { audit } from "../../lib/audit.ts";
 import { captureError } from "../../lib/observability.ts";
+import { invalidate, tags } from "../../lib/cache-tags.ts";
 import { zipStore } from "../../lib/zip.ts";
 import { enforce, POLICIES } from "../../lib/rate-limit.ts";
 import { requireRole } from "../auth/access.ts";
@@ -24,6 +25,7 @@ import type { Locale } from "../content/locales.ts";
 import { readVariant } from "../media/service.ts";
 import { store } from "../media/storage.ts";
 import { recordStat, shareUrlFor } from "../publishing/service.ts";
+import { syncPublicFiles } from "../publishing/lifecycle.ts";
 
 import type { ExportKind } from "./kinds.ts";
 export { EXPORT_KINDS, EXPORT_LABEL, type ExportKind } from "./kinds.ts";
@@ -118,7 +120,7 @@ export async function qrDownload(userId: string, celebrationId: string, format: 
 export const OG_MAX_ATTEMPTS = 5;
 export async function renderOg(invitationId: string) {
   const inv = await db().invitation.findUnique({ where: { id: invitationId }, include: { liveVersion: true } });
-  if (!inv?.liveVersion) return;
+  if (!inv?.liveVersion || inv.status !== "PUBLISHED") return;
   const idoc = inv.liveVersion.idoc as unknown as IDoc;
   const locale = idoc.primaryLocale;
   const art = await db().exportArtifact.upsert({
@@ -129,14 +131,17 @@ export async function renderOg(invitationId: string) {
     if (art.status !== "READY") {
       const body = await renderIdoc(idoc, "OG", locale);
       const key = `og/${inv.liveVersion.id}-${locale}.jpg`;
-      await store("public").put(key, body, "image/jpeg", 31536000);
+      await store("public").put(key, body, "image/jpeg", LIMITS.publicMediaMaxAgeSec);
       await db().exportArtifact.update({ where: { id: art.id }, data: { status: "READY", storageKey: key, bytes: body.length, attempts: { increment: 1 }, error: null } });
     }
     await db().invitation.update({ where: { id: invitationId }, data: { ogStatus: "READY" } });
+    await syncPublicFiles(inv.celebrationId); // removes it again if the page went offline meanwhile
+    await invalidate(tags.invitation(invitationId)); // the page's preview tag now points at the image
   } catch (e) {
     captureError(e, { area: "render", op: "og", attempt: art.attempts + 1 });
-    await db().exportArtifact.update({ where: { id: art.id }, data: { status: "FAILED", attempts: { increment: 1 }, error: "RENDER_FAILED" } });
-    await db().invitation.update({ where: { id: invitationId }, data: { ogStatus: "FAILED" } });
+    // updateMany: the row is gone if the page went offline while the image was being made.
+    await db().exportArtifact.updateMany({ where: { id: art.id }, data: { status: "FAILED", attempts: { increment: 1 }, error: "RENDER_FAILED" } });
+    await db().invitation.updateMany({ where: { id: invitationId, status: "PUBLISHED" }, data: { ogStatus: "FAILED" } });
   }
 }
 
