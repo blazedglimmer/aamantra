@@ -31,7 +31,7 @@ export const PRESETS: Record<Preset, { kind: "pdf" | "png" | "jpeg"; width: numb
 export type AssetFetcher = (assetId: string) => Promise<{ body: Buffer; contentType: string } | null>;
 export type RenderLog = { url: string; action: "fulfilled" | "missing" | "blocked" }[];
 
-const ARGS = ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-sync", "--metrics-recording-only", "--mute-audio"];
+export const RENDER_ARGS = ["--font-render-hinting=none", "--disable-lcd-text", "--force-color-profile=srgb", "--disable-gpu", "--no-first-run", "--disable-extensions", "--disable-background-networking", "--disable-sync", "--metrics-recording-only", "--mute-audio"];
 
 export function findLocalChrome() {
   const configured = env().CHROMIUM_PATH;
@@ -53,9 +53,9 @@ const g = globalThis as unknown as { __aamBrowser?: Promise<Browser> };
 async function launch(): Promise<Browser> {
   if (env().RENDERER === "sparticuz") {
     const chromium = (await import("@sparticuz/chromium")).default;
-    return puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, ...ARGS], headless: true });
+    return puppeteer.launch({ executablePath: await chromium.executablePath(), args: [...chromium.args, ...RENDER_ARGS], headless: true });
   }
-  return puppeteer.launch({ executablePath: findLocalChrome(), headless: true, args: ARGS });
+  return puppeteer.launch({ executablePath: findLocalChrome(), headless: true, args: RENDER_ARGS });
 }
 
 async function browser(): Promise<Browser> {

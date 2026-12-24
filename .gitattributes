@@ -1,0 +1,7 @@
+# Reference images are compared byte for byte with their recorded hash.
+*.png binary
+*.ttf binary
+*.woff2 binary
+# Hooks and CI scripts run under a Unix shell.
+*.sh text eol=lf
+*.yml text eol=lf

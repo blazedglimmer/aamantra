@@ -18,6 +18,8 @@
     "test:unit": "node --conditions=react-server --test \"test/unit/**/*.test.ts\"",
     "test:integration": "node --conditions=react-server --test --test-concurrency=3 \"test/integration/**/*.test.ts\"",
     "test:pdf": "node --conditions=react-server --test --test-concurrency=1 \"test/render/**/*.test.ts\"",
+    "test:visual": "node --conditions=react-server --test \"test/visual/**/*.test.ts\"",
+    "goldens:update": "node --conditions=react-server scripts/goldens-update.ts",
     "test": "npm run test:unit && npm run test:integration",
     "test:all": "npm run test:unit && npm run test:integration && npm run test:pdf",
     "db:seed": "node --conditions=react-server scripts/seed.ts",
