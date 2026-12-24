@@ -1,8 +1,8 @@
 # Aamantra — implementation record
 
 Status on 24 Dec 2026: **local implementation, not production-ready.** Gate 1 is **OPEN**. P3 (PDF
-page size ±0.1 pt) **FAILS** and is reported by `npm run test:pdf`. Nothing has been deployed,
-pushed or provisioned. All test data is synthetic.
+page size ±0.1 pt) **FAILS** and is reported by `npm run test:pdf`. Nothing has been deployed
+or provisioned. Commits up to `fdabf88` are on GitHub; later ones are local. All test data is synthetic.
 
 Planning documents in `docs/planning/` remain the source of truth; this file records what was
 built against them and what is still missing. Test evidence is in [TEST-REPORT.md](TEST-REPORT.md).
@@ -152,6 +152,8 @@ npm run db:replay                 # restore replay, see docs/runbooks/BACKUP-AND
 npm run test:unit                 # no services needed
 npm run test:integration          # needs db:start; each file uses its own aamantra_test_<file> database, three files at a time
 npm run test:pdf                  # needs a local Chrome; FAILS on P3 by design until P3 is resolved
+npm run test:visual               # reference images (D34); needs Chrome for Testing 160.0.8195.19 on Windows
+npm run goldens:update            # accept the current drawing as the new reference: look at every image first
 npm run test:e2e                  # needs a seeded, running server (npm start); BASE_URL picks the port (default :3000)
 ```
 

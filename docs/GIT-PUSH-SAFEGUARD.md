@@ -6,6 +6,11 @@ Claude Code did not run that push. VS Code has `git.autofetch` on but no post-co
 manual **Sync Changes** is the likely cause. The two earlier incidents are recorded in
 `poc/rendering/report/INCIDENT-2026-12-14-PUSHES.md`.
 
+**Status: ACTIVE.** Removed on 24 Dec 2026 at 11:03 at the product owner's request, and restored the same
+day by the remediation phase, also at the product owner's request. While it was wholly or partly off,
+`origin/main` moved three times: 24 Dec at 10:39:45, 11:03:35 and 12:37:56 (reflog: "update by push"). No
+Claude session ran those pushes.
+
 ## What is in place (local only; nothing on GitHub changed)
 
 1. **Push URL disabled.** `remote.origin.pushurl` points at a nonexistent local path
@@ -16,9 +21,14 @@ manual **Sync Changes** is the likely cause. The two earlier incidents are recor
    environment variable `AAMANTRA_ALLOW_PUSH=1` is set for that single command. This also covers
    pushes to an explicit URL. Hooks are not version-controlled, so this file lives only in this clone.
 
-Verified locally:
-- `git push origin main` → exit 128 ("does not appear to be a git repository"), no network used;
-- a push to a throwaway local bare repository → exit 1 from the hook, and nothing received.
+Verified again on 24 Dec 2026, after the restoration:
+- `git push` and `git push origin main:main` → exit 128 ("does not appear to be a git repository"), no
+  network used;
+- a push to a throwaway local bare repository → exit 1 from the hook, and nothing received. The control,
+  the same push with `AAMANTRA_ALLOW_PUSH=1`, arrived, so it was the hook that stopped the first one.
+
+**What it does not stop:** `git push --no-verify` to an explicit URL, a push from another clone or from the
+GitHub website, or anyone who removes the two settings. The safeguard is a brake, not a lock.
 
 ## To push deliberately (product owner only)
 

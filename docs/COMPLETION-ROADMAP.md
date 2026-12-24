@@ -3,21 +3,20 @@
 Written 19 Dec 2026, updated 24 Dec 2026, from [PRODUCT-TRACEABILITY.md](PRODUCT-TRACEABILITY.md). Every item names its
 traceability ID.
 
-**Status: Gate 1 is OPEN and P3 is FAIL.** Nothing here has been deployed or provisioned, and
-nothing has been pushed.
+**Status: Gate 1 is OPEN and P3 is FAIL.** Nothing here has been deployed or provisioned.
+Commits up to `fdabf88` were pushed on 24 Dec 2026; later ones are local.
 
 Markers: ⚖️ = counsel needed; **PO** = product owner decision.
 
 ## A. Engineering work (can be done locally, no outside dependency)
 
 **Done since 19 Dec:** A1 browser journey, A2 restore of unsaved edits, A3 bilingual check, A4 two-phase
-archive, A5 portrait image, A10 dependency advisories, plus the defects in SECURITY-AUDIT.md (6 to 16).
+archive, A5 portrait image, A6 interface texts, A10 dependency advisories, CI (D54), reference images (D34), plus the defects in SECURITY-AUDIT.md (6 to 16).
 
 **Left, none of it needed for the closed beta:**
 
 | # | Item | IDs | Priority | Why it waits |
 |---|---|---|---|---|
-| A6 | Move interface texts out of components | L10N-1 | P3 | The interface is English only by decision |
 | A7 | Blurred photo placeholders | MED-5 | P3 | No design uses them, and uploads are off |
 | A8 | Preload the shared Marathi face on the landing page | PERF-1 | P3 | Depends on the font decision (D-4) |
 | A9 | Patrika: corner marks appear only on the last printed page | DSG-2 | P3 | Design question for Gate 2 |

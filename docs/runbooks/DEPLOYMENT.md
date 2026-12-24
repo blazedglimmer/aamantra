@@ -9,24 +9,37 @@ open. This is the order to follow once the product owner authorises it.
    and counsel's review of the texts ⚖️.
 2. **Accounts and spending**, each authorised by the product owner: hosting, database, two file stores,
    email, error tracking, log drain.
-3. **Environment variables:** every key in `.env.example`, with fresh values for each environment. The app
-   refuses to start serving with an unsafe production configuration and names every problem at once
+3. **Environment variables:** every key in `.env.example`, with fresh values for each environment.
+   **`APP_ENV` must be set to `staging` or `production`.** There is no default: without it, with another
+   value, or with `local` on a hosting platform or a public address, `/api/ready` answers
+   503, nobody can sign in, and no sign-in code is written or shown (`test/e2e/config.test.ts`). The app refuses to start serving with an unsafe production configuration and names every problem at once
    (`src/lib/env.ts`, tested in `test/unit/env.test.ts`).
 4. **Function limits:** renders and jobs ask for up to 300 seconds and Chromium needs memory. Check them
    against the chosen plan. `npm run check:bundle` measures the function sizes (about 95 MB for those that
    render; the check fails above 250 MB).
 
+## Automatic checks (CI)
+
+`.github/workflows/ci.yml` runs on every push to `main` (D54). It only checks: it holds no secrets and deploys
+nothing. **It has not run on GitHub yet**, because nothing has been pushed since it was written.
+- The job **"PDF output" fails while P3 is open**, so the run as a whole is red. The job **"Everything except
+  print"** shows whether anything else broke. Do not deploy a commit whose second job is not green.
+- GitHub checks the newest commit of each push, not each commit inside it.
+- The staging deployment that ADR-025 puts after CI is not built: nothing is provisioned.
+
 ## Each deployment
 
 1. Clean tree, then: `npm ci`, `npm run typecheck`, `npm run lint`, `npm run test:unit`,
-   `npm run test:integration`, `npm run test:pdf`, `npm run build`, `npm run check:bundle`,
+   `npm run test:integration`, `npm run test:pdf`, `npm run test:visual`, `npm run build`, `npm run check:bundle`,
    and `npm run test:e2e` against `npm start`.
    Today `test:pdf` fails its two P3 tests. That is Gate 1, not something to skip.
 2. `npm audit` must be clean, or every finding must be recorded in `docs/SECURITY-AUDIT.md`.
 3. **Migrate first:** `npm run db:migrate` as `aamantra_migrate`. It also refreshes the grants. Migrations
    must keep the running version working: add first, remove in a later release.
 4. Deploy the application with the runtime role's `DATABASE_URL` only.
-5. Check `/api/ready` (configuration, database and schema), sign in, open a live invitation, and download
+5. Check `/api/ready` (configuration, database and schema), and that `/dev/outbox` answers 404. **Enrol every
+   admin's authenticator before inviting anyone:** until an admin has enrolled, whoever can read that admin's
+   email could enrol a device of their own. Then sign in, open a live invitation, and download
    one PDF. Rendering on the host (`RENDERER=sparticuz`) has **never been run**: compare its first output
    with the local files.
 6. Call each cron job once by hand and check `/api/cron/health`.

@@ -35,10 +35,24 @@ contracts or regulators require one).
 | 10 | Packaging | Every server function would have shipped the local `.data` folder: the development database and emailed sign-in codes | **High** if deployed (nothing was) | **Fixed**; `npm run check:bundle` fails if it returns |
 | 11 | Address privacy | "City only" places still showed the place's name, and hidden places left a trace | Medium (the builder promised otherwise) | **Fixed** (`idoc.test.ts`) |
 | 12 | Takedown | Needed only the 12-hour step-up; the plan asks for a fresh code | Low | **Fixed** |
-| 13 | Consent | Signed-in people without current consents could use pages directly | Medium ⚖️ | **Fixed**: checked on every page and action |
-| 14 | Restore | A restored backup would have brought deleted and taken-down content back (D50 not built), and the log could not replace the lost audit table because IDs were scrubbed | Medium | **Fixed**: `npm run db:replay` (`replay.test.ts`) |
+| 13 | Consent | Signed-in people without current consents could use pages directly | Medium ⚖️ | Was incomplete when first marked fixed: previews, downloads, photos and uploads were missed. **Completed** 24 Dec: see F-2 |
+| 14 | Restore | A restored backup would have brought deleted and taken-down content back (D50 not built), and the log could not replace the lost audit table because IDs were scrubbed | Medium | **Fixed**: `npm run db:replay` (`replay.test.ts`). Link changes, withdrawals and rejections were missing until 24 Dec: see F-4 |
 | 15 | Transport | No HSTS header | Low | **Fixed**: one year, without subdomains until the domain is decided |
 | 16 | Rate limits | Renders were not limited per celebration | Low (cost) | **Fixed**: 30 an hour |
+
+### Third round: findings of the acceptance audit, 24 Dec 2026
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| F-1 | Without `APP_ENV` a deployment ran in local mode and showed sign-in codes at `/dev/outbox` | **High** if deployed that way (nothing is) | **Fixed**: no default; `local` is refused on a hosting platform or a public address; the outbox needs local mode, the local transport and a request from this computer (`env.test.ts`, `test/e2e/config.test.ts`) |
+| F-1b | Found while fixing F-1: `next build` stored the developer's own outbox in the build output. A **correctly configured** production server handed it to anyone through page prefetching. Confirmed on the old build: 33 sign-in codes and 50 (synthetic) addresses | **High** if deployed (nothing was) | **Fixed**: the page is never prerendered; `check:bundle` fails if any built page holds outbox content; `config.test.ts` asks in all four request forms |
+| F-2 | Previews, downloads, photos and uploads ignored missing consent | Low to medium ⚖️ | **Fixed** in the routes and again in the services (`route-guards.test.ts`, `consent.test.ts`, `journey.test.ts`). The same change closes previews and photos for accounts waiting for deletion |
+| F-3 | No test that an enrolled second factor cannot be replaced | Low | **Test added** (`journey.test.ts`, 10 variants). No gap was found: Better Auth refuses. The test is there for its next upgrade |
+| F-4 | A restore did not replay link changes, withdrawals and rejections, and the log could bring back something that had been rolled back | Low to medium | **Fixed** (`replay.test.ts`). Limits: [BACKUP-AND-RESTORE](runbooks/BACKUP-AND-RESTORE.md) |
+| F-5 | Until an admin enrols, whoever reads that admin's email can enrol a device | Medium until enrolled | **Open: procedure only.** The deployment runbook now says to enrol admins before inviting anyone |
+
+**By design, not covered by F-2:** admin pages do not ask an admin for consent, and family review links and
+guest pages are for people without an account ⚖️.
 
 ## Checked and found sound (with the evidence)
 

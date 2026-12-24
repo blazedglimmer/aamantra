@@ -117,7 +117,7 @@ Test files:
 | PERF-1 | Fonts ≤ 200 KB per page (UX §9; D29 trigger) | `rendering/fonts.ts`, `public/fonts` | t:fonts | **NI** (TTF, all faces declared; > 2.9 MB on some pages) | PI: WOFF2 subsets. Guest en 72.5 KB, sign-in 63.8 KB (within 200 KB); guest mr 336 KB, landing 390 KB (over 200 KB, within the revised budgets in FONT-BUDGET.md) | **PO: accept the revised Marathi budget, or choose an option in FONT-BUDGET.md**; native review of subset output HV | P1 |
 | PERF-2 | Guest LCP p75 ≤ 2.0 s on entry-level Android | — | — | HV | HV | Device testing (S6) | P1 |
 | A11Y-1 | WCAG AA contrast, 200 % text, keyboard, screen readers (Devanagari) | app components; `--color-ink-3` raised to AA contrast | t:a11y (axe on 16 pages, keyboard walk, reflow at 320 px) | **INV** (not audited) | PI (automated only; not a WCAG conformance claim) | TalkBack/VoiceOver with Devanagari, largest text size HV | P1 |
-| L10N-1 | UI strings externalised; locales from config | `app/_components/labels.ts`, `env.ts` | t:unit | PI (UI strings inline in components) | PI | Externalise before any UI translation (L3 is English-only at beta) | P3 |
+| L10N-1 | UI strings externalised; locales from config | `src/ui/text.ts`, `src/ui/en/*`, `env.ts` | t:unit (ui-text) | PI (UI strings inline in components) | IV (English only, as approved) | A second interface language needs its own decision and review | P3 |
 | L10N-2 | Marathi/English content; Hindi/Gujarati engine-level only | `content/*`, `fonts.ts` | t:pdf | INV | INV | Native review HV | P1 |
 | PRT-1 | A4/A5 within ±0.1 pt (P3) | `renderer.ts` | t:pdf | **FAIL** | **FAIL** | See TEST-REPORT §P3 | P1 |
 | PRT-2 | Physical print validation, viewer compatibility | — | — | HV | HV | Gate 1 | P1 |

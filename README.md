@@ -34,6 +34,7 @@ npm run typecheck && npm run lint
 npm run test:unit
 npm run test:integration          # needs npm run db:start
 npm run test:pdf                  # exits 1 while P3 fails; this is intended
+npm run test:visual               # reference images; Windows and one pinned Chrome build
 npm run build && npm start        # then, in another terminal:
 npm run test:e2e
 ```
