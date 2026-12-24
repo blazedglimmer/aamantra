@@ -22,7 +22,7 @@ async function run(): Promise<Readiness> {
   const config = await check("config", () => env());
   const database = config && await check("database", () => db().$queryRaw`SELECT 1`);
   // One column from the newest migration: fails if the code is ahead of the database.
-  const schema = database && await check("schema", () => db().$queryRaw`SELECT "nextAttemptAt" FROM "EmailMessage" LIMIT 0`);
+  const schema = database && await check("schema", () => db().$queryRaw`SELECT "seq" FROM "AuditLog" LIMIT 0`);
   return { ok: config && database && schema, checks: { config, database, schema } };
 }
 export function readiness(): Promise<Readiness> {

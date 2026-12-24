@@ -54,3 +54,18 @@ for (const [what, change] of [
 test("control: with the consents in place the same calls work", async () => {
   for (const [name, run] of calls.filter(([n]) => !["archive", "create", "submit", "unpublish"].includes(n))) assert.equal(await code(run()), "ok", name);
 });
+
+// F-6. A review link needs no account, so nothing else would stop it from showing what has been closed.
+test("a family review link ends with a takedown, a deletion, or the owner's request to delete the account", async () => {
+  const pub = await import("../../src/modules/publishing/service.ts"), svc = await import("../../src/modules/celebrations/service.ts"), account = await import("../../src/modules/auth/account.ts");
+  const adminId = (await db().user.findUniqueOrThrow({ where: { email: "admin@example.test" } })).id;
+  const token = (await pub.createReviewLink(owner.id, id)).split("/review/")[1], shown = async () => (await pub.resolveReviewToken(token)) === id;
+  const inv = (await db().invitation.findUniqueOrThrow({ where: { celebrationId: id } })).id;
+  assert.equal(await shown(), true);
+  await pub.takeDown(adminId, inv, "reported by the family"); assert.equal(await shown(), false, "taken down");
+  await pub.restoreFromTakedown(adminId, inv); assert.equal(await shown(), true);
+  await svc.softDeleteCelebration(owner.id, id); assert.equal(await shown(), false, "deleted");
+  await svc.restoreCelebration(owner.id, id); assert.equal(await shown(), true);
+  await account.requestDeletion(owner.id, "consent-owner@example.test"); assert.equal(await shown(), false, "account deletion requested");
+  await account.restoreAccount(owner.id); assert.equal(await shown(), true);
+});

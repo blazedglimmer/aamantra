@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { auth } from "./auth.ts";
 import { isAdminEmail } from "./allowlist.ts";
 import { hasCurrentConsents, requireConsent } from "./consent.ts";
+import { adminReady } from "./setup.ts";
 import { env } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { signToken, verifyToken } from "../../lib/crypto.ts";
@@ -33,6 +34,7 @@ export async function requireUserPage(next?: string, opts: { consent?: boolean }
   const s = await getSession();
   if (!s) redirect(`/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   if (s.user.deletionRequestedAt) redirect("/settings/restore");
+  if (opts.consent !== false && !(await adminReady())) redirect(s.user.isAdmin ? "/admin/verify" : "/sign-in"); // which says why
   if (opts.consent !== false && !(await hasCurrentConsents(s.user.id))) redirect(`/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   return s;
 }

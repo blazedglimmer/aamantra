@@ -6,12 +6,13 @@ import { db, type Tx } from "../../lib/db.ts";
 import { env, isLocal } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
-import { audit, auditCommitted } from "../../lib/audit.ts";
+import { audit, auditedTransaction } from "../../lib/audit.ts";
 import { hmacHex, randomSuffix, signToken, verifyToken } from "../../lib/crypto.ts";
 import { sendEmail } from "../../lib/email/send.ts";
 import { adminReviewNeeded, invitationApproved, invitationRejected, invitationRestored, invitationTakenDown, submissionReceived } from "../../lib/email/templates.ts";
 import { captureError } from "../../lib/observability.ts";
 import { requireRole } from "../auth/access.ts";
+import { requireEnrolledAdmin } from "../auth/setup.ts";
 import { loadCelebration, toSource } from "../celebrations/service.ts";
 import { assembleIdoc, blockingIssues, completenessIssues, IDOC_SCHEMA, RENDERER_VERSION, type IDoc } from "../rendering/idoc.ts";
 import { lockCelebration, NO_REVIEW, onHold, ownerEmails, preparePublicPhotos, settlePublicState, withCelebrationLock, type LockedCelebration } from "./lifecycle.ts";
@@ -144,6 +145,9 @@ function assertReviewed(c: LockedCelebration, versionId: string) {
 }
 
 export async function approve(actor: { type: "ADMIN" | "SYSTEM"; id?: string }, invitationId: string, versionId: string) {
+  // SYSTEM is afterSubmit() with review switched off, which env() refuses outside local development.
+  if (actor.type === "ADMIN") await requireEnrolledAdmin(actor.id ?? "");
+  else if (env().PUBLICATION_REQUIRES_APPROVAL) throw new AppError("FORBIDDEN", "An admin has to approve this.");
   const celebrationId = await celebrationOf(invitationId);
   const v = await db().invitationVersion.findFirst({ where: { id: versionId, invitationId } });
   if (!v) throw new AppError("NOT_FOUND", "Not found");
@@ -191,6 +195,7 @@ async function expireSupersededDownloads(tx: Tx, invitationId: string, liveVersi
 }
 
 export async function reject(adminId: string, invitationId: string, versionId: string, reason: string) {
+  await requireEnrolledAdmin(adminId);
   const r = reason.trim().slice(0, 500);
   if (r.length < 5) throw new AppError("INVALID", "Give the creator a short reason.");
   const celebrationId = await celebrationOf(invitationId);
@@ -232,17 +237,17 @@ export async function republish(userId: string, celebrationId: string) {
   };
   const live = await withCelebrationLock(celebrationId, async (tx, c) => tx.invitationVersion.findUniqueOrThrow({ where: { id: check(c).liveVersionId! }, select: { mediaAssetIds: true } }));
   await preparePublicPhotos(celebrationId, live.mediaAssetIds);
-  let done: { invitationId: string; entry: string };
+  let done: { invitationId: string };
   try {
     done = await withCelebrationLock(celebrationId, async (tx, c) => {
       const inv = check(c);
       await tx.invitation.update({ where: { id: inv.id }, data: { status: "PUBLISHED" } });
-      return { invitationId: inv.id, entry: await audit({ type: "USER", id: userId }, { action: "publish.republish", targetType: "Invitation", targetId: inv.id }, tx) };
+      await audit({ type: "USER", id: userId }, { action: "publish.republish", targetType: "Invitation", targetId: inv.id }, tx);
+      return { invitationId: inv.id };
     });
   } catch (e) { await settlePublicState(celebrationId); throw e; }
-  auditCommitted(done.entry);
   await settlePublicState(celebrationId);
-  return { invitationId: done.invitationId };
+  return done;
 }
 
 // Rollback = submit an earlier version's snapshot again; it goes through review like any change, with
@@ -334,6 +339,7 @@ export async function liftTakedown(tx: Tx, c: LockedCelebration) {
 }
 
 export async function takeDown(adminId: string, invitationId: string, reason: string) {
+  await requireEnrolledAdmin(adminId);
   const r = reason.trim().slice(0, 500);
   if (r.length < 5) throw new AppError("INVALID", "Record a reason.");
   const celebrationId = await celebrationOf(invitationId);
@@ -350,15 +356,15 @@ export async function takeDown(adminId: string, invitationId: string, reason: st
 }
 
 export async function restoreFromTakedown(adminId: string, invitationId: string) {
+  await requireEnrolledAdmin(adminId);
   const celebrationId = await celebrationOf(invitationId);
   const done = await withCelebrationLock(celebrationId, async (tx, c) => {
     const inv = c.invitation!;
     if (inv.status !== "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation is not taken down.");
     await liftTakedown(tx, c);
-    const entry = await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId, meta: { celebrationId } }, tx);
-    return { emails: ownerEmails(c), at: inv.takenDownAt?.getTime() ?? 0, entry };
+    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId, meta: { celebrationId } }, tx);
+    return { emails: ownerEmails(c), at: inv.takenDownAt?.getTime() ?? 0 };
   });
-  auditCommitted(done.entry);
   await settlePublicState(celebrationId);
   for (const to of done.emails) await sendEmail(invitationRestored(to, `${env().APP_URL}/c/${celebrationId}/share`), { key: `${invitationId}:${done.at}:${to}` }).catch((e) => captureError(e, { area: "email", op: "admin.takedown_lift" }));
 }
@@ -394,7 +400,7 @@ export async function createReviewLink(userId: string, celebrationId: string) {
   await requireRole(userId, celebrationId, ["OWNER"]);
   await enforce(POLICIES.reviewLinkUser, userId);
   // Under the lock: a first submission at the same moment also creates this row.
-  const inv = await db().$transaction(async (tx) => {
+  const inv = await auditedTransaction(async (tx) => {
     const row = (await lockCelebration(tx, celebrationId)).invitation ?? (await tx.invitation.create({ data: { celebrationId } }));
     await audit({ type: "USER", id: userId }, { action: "review_link.create", targetType: "Invitation", targetId: row.id }, tx);
     return row;
@@ -415,8 +421,9 @@ export async function revokeReviewLinks(userId: string, celebrationId: string) {
 export async function resolveReviewToken(token: string) {
   const p = verifyToken<{ c: string; v: number; exp: number }>(env().REVIEW_LINK_KEY, token);
   if (!p || typeof p.c !== "string") return null;
-  const inv = await db().invitation.findUnique({ where: { celebrationId: p.c }, select: { reviewTokenVersion: true, celebration: { select: { deletedAt: true } } } });
-  if (!inv || inv.reviewTokenVersion !== p.v || inv.celebration.deletedAt) return null;
+  const inv = await db().invitation.findUnique({ where: { celebrationId: p.c }, select: { reviewTokenVersion: true, status: true, celebration: { select: { deletedAt: true, memberships: { where: { role: "OWNER", user: { deletionRequestedAt: { not: null } } }, select: { userId: true } } } } } });
+  // Closed for guests means closed here too: taken down, deleted, or its owner has asked to be deleted.
+  if (!inv || inv.reviewTokenVersion !== p.v || inv.status === "TAKEN_DOWN" || inv.celebration.deletedAt || inv.celebration.memberships.length) return null;
   return p.c;
 }
 

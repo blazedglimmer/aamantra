@@ -4,6 +4,7 @@
 import "server-only";
 import { db } from "../../lib/db.ts";
 import { AppError } from "../../lib/errors.ts";
+import { requireAdminReady } from "./setup.ts";
 
 export const NOTICE_VERSIONS = { TERMS: "2027-01-draft", PRIVACY_NOTICE: "2027-01-draft", AGE_ATTESTATION: "2027-01-draft" } as const; // ⚖️ drafts pending counsel review
 
@@ -12,6 +13,8 @@ export async function hasCurrentConsents(userId: string) {
   return (Object.entries(NOTICE_VERSIONS) as [keyof typeof NOTICE_VERSIONS, string][]).every(([p, v]) => rows.some((r) => r.purpose === p && r.noticeVersion === v));
 }
 
+/** Every use of the product passes here, so the opening check (setup.ts) is made here too. */
 export async function requireConsent(userId: string) {
+  await requireAdminReady();
   if (!(await hasCurrentConsents(userId))) throw new AppError("PRECONDITION", "Please accept the current Terms and Privacy notice first: open your dashboard to continue.");
 }

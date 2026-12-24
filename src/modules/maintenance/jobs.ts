@@ -9,7 +9,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { db } from "../../lib/db.ts";
 import { LIMITS } from "../../lib/limits.ts";
-import { audit } from "../../lib/audit.ts";
+import { audit, auditedTransaction } from "../../lib/audit.ts";
 import { logInfo } from "../../lib/logger.ts";
 import { captureError, scrubValue } from "../../lib/observability.ts";
 import { timed } from "../../lib/metrics.ts";
@@ -148,7 +148,8 @@ type PurgeOutcome = "purged" | "gone" | "kept";
 // Everything runs under the celebration's lock, so a hold placed at the same moment either stops the
 // purge or finds nothing left. Files go first: if a deletion fails the rows stay and the next run
 // repeats it. Never touches content on legal hold, nor a celebration with a HELD photo.
-export async function purgeCelebration(id: string): Promise<PurgeOutcome> {
+// `record: false` is for the restore replay, which keeps the original entry instead of adding a new one.
+export async function purgeCelebration(id: string, opts: { record?: boolean } = {}): Promise<PurgeOutcome> {
   if (!(await db().celebration.findUnique({ where: { id }, select: { id: true } }))) return "gone";
   return withCelebrationLock(id, async (tx, locked) => {
     if (onHold(locked)) return "kept";
@@ -165,25 +166,25 @@ export async function purgeCelebration(id: string): Promise<PurgeOutcome> {
     await tx.person.updateMany({ where: { celebrationId: id }, data: { photoId: null } });
     await tx.mediaAsset.deleteMany({ where: { celebrationId: id } });
     await tx.celebration.delete({ where: { id } }); // cascades: memberships, people, events, venues, invitation, versions, stats
-    await audit({ type: "SYSTEM" }, { action: "purge.celebration", targetType: "Celebration", targetId: id }, tx);
+    if (opts.record !== false) await audit({ type: "SYSTEM" }, { action: "purge.celebration", targetType: "Celebration", targetId: id }, tx);
     return "purged";
   }, { timeoutMs: 120_000 });
 }
 
 /** Removes an account and everything it owns. "kept" if something it owns is on hold: finished later. */
-export async function purgeUser(id: string): Promise<PurgeOutcome> {
+export async function purgeUser(id: string, opts: { record?: boolean } = {}): Promise<PurgeOutcome> {
   const u = await db().user.findUnique({ where: { id }, select: { email: true, memberships: { select: { celebrationId: true, role: true } } } });
   if (!u) return "gone";
   const outcomes: PurgeOutcome[] = [];
-  for (const m of u.memberships) if (m.role === "OWNER") outcomes.push(await purgeCelebration(m.celebrationId));
+  for (const m of u.memberships) if (m.role === "OWNER") outcomes.push(await purgeCelebration(m.celebrationId, opts));
   if (outcomes.includes("kept")) return "kept";
-  await db().$transaction(async (tx) => {
+  await auditedTransaction(async (tx) => {
     await tx.membership.deleteMany({ where: { userId: id } });
     await tx.verification.deleteMany({ where: { identifier: { endsWith: `-otp-${u.email}` } } });
     await tx.emailMessage.deleteMany({ where: { to: u.email } });
     await tx.user.delete({ where: { id } }); // sessions, accounts, 2FA cascade
     // ConsentRecord and AuditLog keep the pseudonymous user id for their retention periods ⚖️.
-    await audit({ type: "SYSTEM" }, { action: "purge.user", targetType: "User", targetId: id }, tx);
+    if (opts.record !== false) await audit({ type: "SYSTEM" }, { action: "purge.user", targetType: "User", targetId: id }, tx);
   });
   return "purged";
 }

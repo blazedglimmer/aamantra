@@ -3,8 +3,9 @@
 import "server-only";
 import { db } from "../../lib/db.ts";
 import { AppError } from "../../lib/errors.ts";
-import { audit, auditCommitted } from "../../lib/audit.ts";
+import { audit, auditedTransaction } from "../../lib/audit.ts";
 import { LIMITS } from "../../lib/limits.ts";
+import { requireEnrolledAdmin } from "../auth/setup.ts";
 import { slugHash, SLUG_RE } from "../publishing/service.ts";
 import { dropExportsWithPhoto } from "../exports/service.ts";
 import { captureError } from "../../lib/observability.ts";
@@ -42,9 +43,10 @@ export async function lookup(q: string) {
 }
 
 export async function holdMedia(adminId: string, assetId: string, reason: string) {
+  await requireEnrolledAdmin(adminId);
   const a = /^[0-9a-f-]{36}$/i.test(assetId) ? await db().mediaAsset.findUnique({ where: { id: assetId }, select: { celebrationId: true } }) : null;
   if (!a) throw new AppError("NOT_FOUND", "Not found");
-  await db().$transaction(async (tx) => {
+  await auditedTransaction(async (tx) => {
     await tx.mediaAsset.update({ where: { id: assetId }, data: { status: "HELD", failureCode: reason.slice(0, 60) } });
     await audit({ type: "ADMIN", id: adminId }, { action: "admin.media_hold", targetType: "MediaAsset", targetId: assetId }, tx);
   });
@@ -54,15 +56,15 @@ export async function holdMedia(adminId: string, assetId: string, reason: string
 }
 
 export async function setLegalHold(adminId: string, celebrationId: string, on: boolean) {
+  await requireEnrolledAdmin(adminId);
   if (!/^[0-9a-f-]{36}$/i.test(celebrationId)) throw new AppError("NOT_FOUND", "Not found");
-  const entry = await withCelebrationLock(celebrationId, async (tx, c) => {
+  await withCelebrationLock(celebrationId, async (tx, c) => {
     // Without its hold, taken-down content would be purged by the next nightly run.
     if (!on && c.invitation?.status === "TAKEN_DOWN") throw new AppError("PRECONDITION", "Taken-down content stays on hold. Lift the takedown instead.");
     const until = new Date(Date.now() + LIMITS.legalHoldDays * 864e5);
     await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: !on ? null : c.legalHoldUntil && c.legalHoldUntil > until ? c.legalHoldUntil : until } });
-    return audit({ type: "ADMIN", id: adminId }, { action: on ? "admin.legal_hold" : "admin.legal_hold_lift", targetType: "Celebration", targetId: celebrationId }, tx);
+    await audit({ type: "ADMIN", id: adminId }, { action: on ? "admin.legal_hold" : "admin.legal_hold_lift", targetType: "Celebration", targetId: celebrationId }, tx);
   });
-  if (!on) auditCommitted(entry);
 }
 
 // ---- Abuse reports ------------------------------------------------------------------------------------
@@ -87,8 +89,9 @@ export async function listReports(status: "OPEN" | "ACTIONED" | "DISMISSED" = "O
 }
 
 export async function resolveReport(adminId: string, reportId: string, outcome: "ACTIONED" | "DISMISSED") {
+  await requireEnrolledAdmin(adminId);
   if (!/^[0-9a-f-]{36}$/i.test(reportId)) throw new AppError("NOT_FOUND", "Not found");
-  await db().$transaction(async (tx) => {
+  await auditedTransaction(async (tx) => {
     const r = await tx.abuseReport.updateMany({ where: { id: reportId, status: "OPEN" }, data: { status: outcome, resolvedAt: new Date(), resolvedById: adminId } });
     if (r.count !== 1) throw new AppError("CONFLICT", "This report has already been handled.");
     await audit({ type: "ADMIN", id: adminId }, { action: `report.${outcome.toLowerCase()}`, targetType: "AbuseReport", targetId: reportId }, tx);

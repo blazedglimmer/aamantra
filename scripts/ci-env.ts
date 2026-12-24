@@ -13,7 +13,7 @@ const vars: Record<string, string> = {
   DATABASE_URL_MIGRATE: `postgresql://aamantra_migrate:${migratePw}@127.0.0.1:${port}/${db}`,
   LOCAL_PG_PORT: String(port), LOCAL_PG_SUPER_PASSWORD: superPw, LOCAL_PG_MIGRATE_PASSWORD: migratePw, LOCAL_PG_APP_PASSWORD: appPw,
   BETTER_AUTH_SECRET: secret(), SLUG_PEPPER: secret(), REVIEW_LINK_KEY: secret(), RENDER_TOKEN_KEY: secret(), ADMIN_STEPUP_KEY: secret(), CRON_SECRET: secret(),
-  ADMIN_EMAILS: "admin@example.test", BETA_ALLOWLIST_ENABLED: "true", BETA_ALLOWLIST_KEY: allowlistKey,
+  ADMIN_EMAILS: "admin@example.test,setup-admin@example.test", BETA_ALLOWLIST_ENABLED: "true", BETA_ALLOWLIST_KEY: allowlistKey,
   BETA_ALLOWLIST_HMACS: ["admin", "creator", "second"].map((n) => hmacHex(allowlistKey, `${n}@example.test`)).join(","),
   EMAIL_TRANSPORT: "outbox", EMAIL_FROM: '"Aamantra <no-reply@example.invalid>"', STORAGE_DRIVER: "local", RENDERER: "local",
   PUBLICATION_REQUIRES_APPROVAL: "true", PHOTO_UPLOADS_ENABLED: "true", CUSTOMER_LOCALES: "en,mr",

@@ -67,6 +67,7 @@ function deploymentProblems(e: Env): string[] {
   need(e.RENDERER === "sparticuz" || e.CHROMIUM_PATH, "RENDERER=local needs CHROMIUM_PATH");
   need(e.PUBLICATION_REQUIRES_APPROVAL, "publication without admin approval is local-only (D52)");
   need(e.ADMIN_EMAILS.length, "ADMIN_EMAILS is empty, so nobody could approve an invitation");
+  need(!e.ADMIN_EMAILS.some((a) => /@example\.|\.(test|invalid|example|localhost)$/i.test(a)), "ADMIN_EMAILS contains a synthetic address");
   need(!e.BETA_ALLOWLIST_ENABLED || e.BETA_ALLOWLIST_KEY.length >= 32, "BETA_ALLOWLIST_KEY must be at least 32 characters");
   need(new Set(SECRETS.map((k) => e[k])).size === SECRETS.length, "every secret must be different");
   for (const k of SECRETS) need(new Set(e[k]).size >= 12 && !/change.?me|placeholder|example|your.?secret/i.test(e[k]), `${k} looks like a placeholder`);

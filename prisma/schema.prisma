@@ -358,6 +358,7 @@ model ExportArtifact {
 
 model AuditLog {
   id         String   @id @default(uuid(7)) @db.Uuid
+  seq        Int      @default(autoincrement()) // order and completeness for the restore replay (0003)
   at         DateTime @default(now())
   actorType  String // USER | ADMIN | SYSTEM
   actorId    String?
@@ -369,6 +370,7 @@ model AuditLog {
   @@index([targetType, targetId, at])
   @@index([actorId, at])
   @@index([at])
+  @@index([seq])
 }
 
 model AbuseReport {

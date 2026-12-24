@@ -8,7 +8,7 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { db, type Tx } from "../../lib/db.ts";
 import { AppError, invalid } from "../../lib/errors.ts";
 import { LIMITS, POLICY_VERSION } from "../../lib/limits.ts";
-import { audit, auditCommitted } from "../../lib/audit.ts";
+import { audit, auditedTransaction } from "../../lib/audit.ts";
 import { env } from "../../lib/env.ts";
 import { requireRole } from "../auth/access.ts";
 import { requireConsent } from "../auth/consent.ts";
@@ -45,7 +45,7 @@ export async function createCelebration(userId: string, input: z.input<typeof Ba
   if (!b.contentLocales.every((l) => allowed.includes(l))) throw invalid("That language is not available yet.");
   const count = await db().membership.count({ where: { userId, celebration: { deletedAt: null } } });
   if (count >= LIMITS.celebrationsPerUser) throw new AppError("RATE_LIMITED", `You can have up to ${LIMITS.celebrationsPerUser} celebrations.`);
-  return db().$transaction(async (tx) => {
+  return auditedTransaction(async (tx) => {
     const c = await tx.celebration.create({
       data: {
         type: b.type, typeLabel: b.typeLabel ?? undefined, traditionPack: b.traditionPack, contentLocales: b.contentLocales, primaryLocale: b.primaryLocale,
@@ -71,7 +71,7 @@ export async function importLocalDraft(userId: string, input: z.input<typeof Loc
   if (!d.basics.contentLocales.every((l) => allowed.includes(l))) throw invalid("That language is not available yet.");
   for (const p of d.principals) assertLocales(d.basics.contentLocales, p.name, p.honorific, p.roleLabel, p.parentName, p.parentKin);
   try {
-    return await db().$transaction(async (tx) => {
+    return await auditedTransaction(async (tx) => {
       const c = await tx.celebration.create({
         data: {
           type: d.basics.type, typeLabel: d.basics.typeLabel ?? undefined, traditionPack: d.basics.traditionPack, contentLocales: d.basics.contentLocales, primaryLocale: d.basics.primaryLocale,
@@ -340,7 +340,7 @@ export async function duplicateCelebration(userId: string, id: string) {
   const src = toSource(c);
   const count = await db().membership.count({ where: { userId, celebration: { deletedAt: null } } });
   if (count >= LIMITS.celebrationsPerUser) throw new AppError("RATE_LIMITED", `You can have up to ${LIMITS.celebrationsPerUser} celebrations.`);
-  return db().$transaction(async (tx) => {
+  return auditedTransaction(async (tx) => {
     const n = await tx.celebration.create({
       data: { type: c.type, typeLabel: c.typeLabel ?? undefined, traditionPack: c.traditionPack, contentLocales: c.contentLocales, primaryLocale: c.primaryLocale, designKey: c.designKey, designOptions: c.designOptions ?? {}, content: c.content ?? {}, policyVersion: POLICY_VERSION, createdById: userId, memberships: { create: { userId, role: "OWNER" } } },
     });
@@ -376,12 +376,12 @@ export async function softDeleteCelebration(userId: string, id: string) {
 
 export async function restoreCelebration(userId: string, id: string) {
   await requireRole(userId, id, ["OWNER"], { allowDeleted: true });
-  auditCommitted(await withCelebrationLock(id, async (tx, c) => {
+  await withCelebrationLock(id, async (tx, c) => {
     if (!c.deletedAt) return;
     if (Date.now() - c.deletedAt.getTime() > LIMITS.restoreWindowDays * 864e5) throw new AppError("PRECONDITION", "The 30-day restore window has passed.");
     await tx.celebration.update({ where: { id }, data: { deletedAt: null } });
-    return audit({ type: "USER", id: userId }, { action: "celebration.restore", targetType: "Celebration", targetId: id }, tx);
-  }));
+    await audit({ type: "USER", id: userId }, { action: "celebration.restore", targetType: "Celebration", targetId: id }, tx);
+  });
   await settlePublicState(id);
 }
 

@@ -9,6 +9,7 @@ export const signIn = {
   if: "If",
   isOnTheBetaList: "is on the beta list, a code is on its way. It expires in 10 minutes.",
   sixDigitCode: "6-digit code",
+  notOpenYet: "Aamantra is not open yet. Until it opens, sign-in codes are sent to its administrators only.",
   signIn: "Sign in",
   useADifferentEmail: "Use a different email",
   aamantraIsInAClosed: "Aamantra is in a closed beta. Use the email address your invitation was sent to.",

@@ -10,5 +10,8 @@ REVOKE UPDATE ON "InvitationVersion" FROM aamantra_app;
 REVOKE DELETE ON "Slug" FROM aamantra_app;
 -- Audit log: append-only for the application.
 REVOKE UPDATE, DELETE ON "AuditLog" FROM aamantra_app;
+-- Numbers for new audit entries: take the next one, and read where the counter is; never set it.
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM aamantra_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO aamantra_app;
 -- Migration bookkeeping is not the application's business.
 REVOKE ALL ON "_prisma_migrations" FROM aamantra_app;

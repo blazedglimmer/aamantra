@@ -26,9 +26,9 @@ function write(level: "info" | "warn" | "error", event: string, fields?: Fields)
 // scrubbing, every value must have the shape of an ID, a code, a time, a number or a flag.
 const ID = /^[A-Za-z0-9-]{8,64}$/, CODE = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/, TIME = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/;
 const shaped = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v) ? v : null);
-export function logAudit(e: { id: string; at: Date; actorType: string; actorId: string | null; action: string; targetType: string; targetId: string; meta?: unknown }) {
+export function logAudit(e: { id: string; seq: number; at: Date; actorType: string; actorId: string | null; action: string; targetType: string; targetId: string; meta?: unknown }) {
   const meta = Object.fromEntries(Object.entries((e.meta as Record<string, unknown> | null) ?? {}).filter(([k, v]) => CODE.test(k) && (v === null || typeof v === "number" || typeof v === "boolean" || UUIDS.test(String(v)) || HASH.test(String(v)) || TIME.test(String(v)))));
-  console.info(JSON.stringify({ t: new Date().toISOString(), level: "info", event: "audit", ...context(), id: shaped(e.id, ID), at: e.at.toISOString(), actorType: shaped(e.actorType, CODE), actorId: shaped(e.actorId, ID), action: shaped(e.action, CODE), targetType: shaped(e.targetType, CODE), targetId: shaped(e.targetId, ID), meta }));
+  console.info(JSON.stringify({ t: new Date().toISOString(), level: "info", event: "audit", ...context(), id: shaped(e.id, ID), seq: e.seq, at: e.at.toISOString(), actorType: shaped(e.actorType, CODE), actorId: shaped(e.actorId, ID), action: shaped(e.action, CODE), targetType: shaped(e.targetType, CODE), targetId: shaped(e.targetId, ID), meta }));
 }
 export const logAuditCommitted = (id: string) => console.info(JSON.stringify({ t: new Date().toISOString(), level: "info", event: "audit.committed", ...context(), id: shaped(id, ID) }));
 const UUIDS = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, HASH = /^[0-9a-f]{64}$/; // a link's keyed hash, never the link

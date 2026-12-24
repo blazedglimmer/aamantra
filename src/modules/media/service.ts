@@ -10,7 +10,7 @@ import { db } from "../../lib/db.ts";
 import { env } from "../../lib/env.ts";
 import { AppError, invalid } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
-import { audit } from "../../lib/audit.ts";
+import { audit, auditedTransaction } from "../../lib/audit.ts";
 import { logWarn } from "../../lib/logger.ts";
 import { sha256Hex } from "../../lib/crypto.ts";
 import { enforce, POLICIES } from "../../lib/rate-limit.ts";
@@ -245,7 +245,7 @@ export async function reorderGallery(userId: string, celebrationId: string, orde
 // retained version references the asset (DATABASE-DESIGN §4).
 export async function removePhoto(userId: string, assetId: string) {
   const a = await ownAsset(userId, assetId);
-  await db().$transaction(async (tx) => {
+  await auditedTransaction(async (tx) => {
     await tx.person.updateMany({ where: { photoId: assetId }, data: { photoId: null } });
     await tx.mediaAsset.update({ where: { id: assetId }, data: { removedAt: new Date(), isCover: false, galleryOrder: null } });
     await audit({ type: "USER", id: userId }, { action: "media.remove", targetType: "MediaAsset", targetId: assetId }, tx);

@@ -15,7 +15,7 @@ const DB = `aamantra_test_${path.basename(process.argv[1] ?? "adhoc").replace(/\
 const SETUP_LOCK = 740021;
 const need = (k: string) => { const v = process.env[k]; if (!v) throw new Error(`${k} is not set (copy .env.example to .env.local)`); return v; };
 
-export async function setupTestDb() {
+export async function setupTestDb(opts: { open?: boolean } = {}) {
   const port = Number(process.env.LOCAL_PG_PORT ?? 54329);
   const superPw = need("LOCAL_PG_SUPER_PASSWORD");
   const admin = new pg.Client({ host: "127.0.0.1", port, user: "postgres", password: superPw, database: "postgres" });
@@ -36,8 +36,10 @@ export async function setupTestDb() {
   process.env.PHOTO_UPLOADS_ENABLED = "true";
   process.env.SHARE_BASE_URL = "";
   process.env.APP_ENV = "local";
+  process.env.ADMIN_EMAILS = "admin@example.test,setup-admin@example.test";
   const { resetEnvForTests } = await import("../../src/lib/env.ts");
   resetEnvForTests();
+  if (opts.open !== false) await makeUser("setup-admin@example.test"); // nothing opens before an admin is enrolled (F-5)
   return { superUrl: url("postgres", superPw, port, DB), appUrl: process.env.DATABASE_URL, migrateUrl };
 }
 
@@ -49,10 +51,18 @@ export async function teardown() {
 
 // Creates a user row directly (the auth flow itself is covered by the HTTP smoke test). The user has
 // accepted the current notices unless the test is about someone who has not.
-export async function makeUser(email: string, opts: { consented?: boolean } = {}) {
+export async function makeUser(email: string, opts: { consented?: boolean; enrolled?: boolean } = {}) {
   const { db } = await import("../../src/lib/db.ts");
   const { NOTICE_VERSIONS } = await import("../../src/modules/auth/consent.ts");
   const u = await db().user.create({ data: { id: crypto.randomUUID(), email, name: email.split("@")[0], emailVerified: true } });
+  if (opts.enrolled ?? /^(setup-)?admin@/.test(email)) await enrol(u.id);
   if (opts.consented !== false) await db().consentRecord.createMany({ data: (Object.entries(NOTICE_VERSIONS) as [keyof typeof NOTICE_VERSIONS, string][]).map(([purpose, noticeVersion]) => ({ userId: u.id, purpose, noticeVersion, granted: true })) });
   return u;
+}
+
+/** What a finished two-step enrolment leaves behind (the real one is covered in test/e2e). */
+export async function enrol(userId: string) {
+  const { db } = await import("../../src/lib/db.ts");
+  await db().twoFactor.create({ data: { id: crypto.randomUUID(), userId, secret: "s", backupCodes: "b", verified: true } });
+  await db().user.update({ where: { id: userId }, data: { twoFactorEnabled: true } });
 }

@@ -11,6 +11,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { Prisma } from "../../generated/prisma/client.ts";
+import { auditedTransaction } from "../../lib/audit.ts";
 import { db, type Tx } from "../../lib/db.ts";
 import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
@@ -41,7 +42,7 @@ export async function lockCelebration(tx: Tx, celebrationId: string) {
 }
 
 export function withCelebrationLock<T>(celebrationId: string, fn: (tx: Tx, c: LockedCelebration) => Promise<T>, opts: { timeoutMs?: number } = {}) {
-  return db().$transaction(async (tx) => fn(tx, await lockCelebration(tx, celebrationId)), { timeout: opts.timeoutMs ?? 15_000, maxWait: 10_000 });
+  return auditedTransaction(async (tx) => fn(tx, await lockCelebration(tx, celebrationId)), { timeout: opts.timeoutMs ?? 15_000, maxWait: 10_000 });
 }
 
 export const onHold = (c: { legalHoldUntil: Date | null }) => !!c.legalHoldUntil && c.legalHoldUntil > new Date();

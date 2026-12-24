@@ -12,6 +12,9 @@ import { sendEmail } from "../../lib/email/send.ts";
 import { signInCode } from "../../lib/email/templates.ts";
 import { logInfo } from "../../lib/logger.ts";
 import { isAllowlisted } from "./allowlist.ts";
+import { mayEnter } from "./setup.ts";
+
+const notOpen = () => new APIError("FORBIDDEN", { message: "Aamantra is not open yet." });
 
 function create() {
   const cfg = env();
@@ -37,7 +40,17 @@ function create() {
         create: {
           before: async (user) => {
             if (!isAllowlisted(user.email)) throw new APIError("FORBIDDEN", { message: "Aamantra is invite-only during the closed beta." });
+            if (!(await mayEnter(user.email))) throw notOpen();
             return { data: { ...user, name: user.name || "" } };
+          },
+        },
+      },
+      session: {
+        create: {
+          // Also stops a code that was sent before the product closed again.
+          before: async (session) => {
+            const u = await db().user.findUnique({ where: { id: session.userId }, select: { email: true } });
+            if (!u || !(await mayEnter(u.email))) throw notOpen();
           },
         },
       },
@@ -52,6 +65,7 @@ function create() {
           if (type !== "sign-in") return;
           // Not allowlisted: send nothing, but answer like a success (no enumeration of invitees).
           if (!isAllowlisted(email)) { logInfo("auth.otp_not_allowlisted"); return; }
+          if (!(await mayEnter(email))) { logInfo("auth.otp_not_open"); return; } // the sign-in page says so to everyone
           await sendEmail(signInCode(email, otp), { key: crypto.randomUUID(), retry: false });
         },
       }),
