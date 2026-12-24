@@ -1,6 +1,6 @@
 // Account: consents, profile, deletion (30-day restore window) and restore.
 import "server-only";
-import { db } from "../../lib/db.ts";
+import { db, type Tx } from "../../lib/db.ts";
 import { audit } from "../../lib/audit.ts";
 import { env } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
@@ -51,18 +51,23 @@ export async function signOutOtherSessions(userId: string, currentSessionId: str
   });
 }
 
+/** The request itself. Also used by the restore replay. */
+export async function applyDeletionRequest(tx: Tx, userId: string, requestedAt: Date, ownedCelebrationIds: string[]) {
+  await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: requestedAt } });
+  for (const celebrationId of ownedCelebrationIds) { // always in id order, so two requests cannot deadlock
+    const inv = (await lockCelebration(tx, celebrationId)).invitation;
+    if (inv && (inv.status === "PUBLISHED" || inv.pendingVersionId)) await tx.invitation.update({ where: { id: inv.id }, data: { ...(inv.status === "PUBLISHED" ? { status: "UNPUBLISHED" as const } : {}), ...(inv.pendingVersionId ? NO_REVIEW : {}) } });
+  }
+  await tx.session.deleteMany({ where: { userId } });
+}
+
 // Deletion request: invitations go offline at once and leave the review queue; data is purged after 30
 // days unless restored. Restoring the account does not put pages back online by itself.
 export async function requestDeletion(userId: string, email: string) {
   const requestedAt = new Date();
   const owned = await db().membership.findMany({ where: { userId, role: "OWNER" }, select: { celebrationId: true }, orderBy: { celebrationId: "asc" } });
   await db().$transaction(async (tx) => {
-    await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: requestedAt } });
-    for (const { celebrationId } of owned) { // always in id order, so two requests cannot deadlock
-      const inv = (await lockCelebration(tx, celebrationId)).invitation;
-      if (inv && (inv.status === "PUBLISHED" || inv.pendingVersionId)) await tx.invitation.update({ where: { id: inv.id }, data: { ...(inv.status === "PUBLISHED" ? { status: "UNPUBLISHED" as const } : {}), ...(inv.pendingVersionId ? NO_REVIEW : {}) } });
-    }
-    await tx.session.deleteMany({ where: { userId } });
+    await applyDeletionRequest(tx, userId, requestedAt, owned.map((o) => o.celebrationId));
     await audit({ type: "USER", id: userId }, { action: "account.delete_request", targetType: "User", targetId: userId }, tx);
   }, { timeout: 30_000, maxWait: 10_000 });
   for (const { celebrationId } of owned) await settlePublicState(celebrationId);

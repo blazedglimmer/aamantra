@@ -109,6 +109,23 @@ test("dedupe: the same photo twice in one celebration is rejected as DUPLICATE",
   assert.equal(second.status, "REJECTED"); assert.equal(second.failureCode, "DUPLICATE");
 });
 
+test("finalising the same upload twice at once gives one finished photo, whichever run is slower", async () => {
+  const cid = await celebration();
+  for (let i = 0; i < 4; i++) {
+    const t = await media.initiateUpload(owner.id, cid, { size: 5000, type: "image/jpeg" });
+    fs.mkdirSync(path.dirname(rawFile(t.uploadKey)), { recursive: true });
+    fs.writeFileSync(rawFile(t.uploadKey), await jpeg(20 + i * 35));
+    const { db } = await import("../../src/lib/db.ts");
+    await db().mediaAsset.update({ where: { id: t.assetId }, data: { status: "UPLOADED" } });
+    const runs = await Promise.all([media.finalizeUpload(t.assetId), media.finalizeUpload(t.assetId), new Promise((r) => setTimeout(r, 15 * i)).then(() => media.finalizeUpload(t.assetId))]);
+    assert.ok(runs.some((r) => (r as { status: string }).status === "READY"), JSON.stringify(runs.map((r) => { const x = r as { status: string; failureCode: string | null }; return [i, x.status, x.failureCode]; })));
+    const a = await db().mediaAsset.findUniqueOrThrow({ where: { id: t.assetId } });
+    assert.equal(a.status, "READY"); assert.equal(a.uploadKey, null); assert.equal(a.failureCode, null);
+    assert.ok(!fs.existsSync(rawFile(t.uploadKey)), "raw file removed");
+    for (const k of Object.values(a.variants as Record<string, string>)) assert.ok(fs.existsSync(rawFile(k)), k);
+  }
+});
+
 test("photo cap holds under concurrent initiation (advisory lock)", async () => {
   const { LIMITS } = await import("../../src/lib/limits.ts");
   const cid = await celebration();

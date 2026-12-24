@@ -31,14 +31,14 @@ type Transport = (e: Email, idempotencyKey: string) => Promise<{ providerId?: st
 const outboxTransport: Transport = async (e) => {
   fs.mkdirSync(outboxDir(), { recursive: true });
   const id = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
-  fs.writeFileSync(path.join(outboxDir(), `${id}.json`), JSON.stringify({ id, at: new Date().toISOString(), from: env().EMAIL_FROM, ...e }, null, 2));
+  fs.writeFileSync(path.join(outboxDir(), `${id}.json`), JSON.stringify({ id, at: new Date().toISOString(), from: env().EMAIL_FROM, replyTo: env().EMAIL_REPLY_TO || undefined, ...e }, null, 2));
   return { providerId: `outbox:${id}` };
 };
 
 const resendTransport: Transport = async (e, idempotencyKey) => {
   const cfg = env();
   const { Resend } = await import("resend");
-  const res = await new Resend(cfg.RESEND_API_KEY).emails.send({ from: cfg.EMAIL_FROM, to: e.to, subject: e.subject, html: e.html, text: e.text, tags: [{ name: "kind", value: e.tag.replace(/[^a-zA-Z0-9_-]/g, "_") }] }, { idempotencyKey });
+  const res = await new Resend(cfg.RESEND_API_KEY).emails.send({ from: cfg.EMAIL_FROM, ...(cfg.EMAIL_REPLY_TO ? { replyTo: cfg.EMAIL_REPLY_TO } : {}), to: e.to, subject: e.subject, html: e.html, text: e.text, tags: [{ name: "kind", value: e.tag.replace(/[^a-zA-Z0-9_-]/g, "_") }] }, { idempotencyKey });
   if (res.error) throw new Error(`provider: ${res.error.message}`);
   return { providerId: res.data?.id };
 };

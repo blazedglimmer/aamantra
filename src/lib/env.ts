@@ -23,6 +23,8 @@ const Schema = z.object({
   CRON_SECRET: secret,
   EMAIL_TRANSPORT: z.enum(["outbox", "resend"]).default("outbox"),
   EMAIL_FROM: z.string().min(3),
+  // A monitored address (the grievance contact ⚖️). Replies go there; without it no message invites one.
+  EMAIL_REPLY_TO: z.string().default(""),
   RESEND_API_KEY: z.string().default(""),
   STORAGE_DRIVER: z.enum(["local", "vercel-blob"]).default("local"),
   BLOB_PRIVATE_READ_WRITE_TOKEN: z.string().default(""),
@@ -53,6 +55,7 @@ function deploymentProblems(e: Env): string[] {
   need(!e.SHARE_BASE_URL || /^https:\/\/[^/]+(\/.*)?$/.test(e.SHARE_BASE_URL), "SHARE_BASE_URL must use https");
   need(e.EMAIL_TRANSPORT !== "outbox", "EMAIL_TRANSPORT=outbox is local-only");
   need(!/@(example\.|localhost)|\.(test|invalid|example)>?$/i.test(e.EMAIL_FROM), "EMAIL_FROM is a placeholder address");
+  need(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.EMAIL_REPLY_TO), "EMAIL_REPLY_TO must be a monitored address: takedown messages tell people to reply");
   need(e.STORAGE_DRIVER !== "local", "STORAGE_DRIVER=local is local-only");
   if (e.STORAGE_DRIVER === "vercel-blob") {
     need(e.BLOB_PRIVATE_READ_WRITE_TOKEN && e.BLOB_PUBLIC_READ_WRITE_TOKEN, "BLOB_PRIVATE_READ_WRITE_TOKEN and BLOB_PUBLIC_READ_WRITE_TOKEN are required");

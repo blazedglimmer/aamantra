@@ -1,0 +1,46 @@
+// Restore replay (docs/runbooks/BACKUP-AND-RESTORE.md, D50). Point DATABASE_URL at the RESTORED
+// database, before any traffic reaches it, then:
+//   npm run db:replay -- --from-database            events read from OLD_DATABASE_URL (preferred)
+//   npm run db:replay -- --from-log drain.jsonl     events read from "audit" lines in a log export
+// Without --apply it only prints what it would do.
+import "./load-env.ts";
+import fs from "node:fs";
+import readline from "node:readline";
+import pg from "pg";
+
+const args = process.argv.slice(2), after = (f: string) => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
+const file = after("--from-log"), fromDb = args.includes("--from-database"), apply = args.includes("--apply");
+if (!!file === fromDb) { console.error("Use either --from-database or --from-log <file>."); process.exit(2); }
+const { parseAuditEvent, previewReplay, replayAudit } = await import("../src/modules/maintenance/replay.ts");
+const { db } = await import("../src/lib/db.ts");
+
+const events: NonNullable<ReturnType<typeof parseAuditEvent>>[] = [];
+if (fromDb) {
+  const old = process.env.OLD_DATABASE_URL;
+  if (!old || old === process.env.DATABASE_URL) { console.error("OLD_DATABASE_URL must name the database that was replaced, not the restored one."); process.exit(2); }
+  const c = new pg.Client({ connectionString: old });
+  await c.connect();
+  try {
+    await c.query("SET default_transaction_read_only = on");
+    for (const r of (await c.query(`SELECT row_to_json(a) AS e FROM "AuditLog" a ORDER BY at, id`)).rows) events.push(parseAuditEvent(r.e)!);
+  } finally { await c.end(); }
+} else {
+  let n = 0;
+  for await (const line of readline.createInterface({ input: fs.createReadStream(file!), crlfDelay: Infinity })) {
+    n++;
+    if (!line.includes('"audit"')) continue;
+    let v: unknown;
+    try { v = JSON.parse(line); } catch { console.error(`Line ${n} is not valid JSON. Fix the export; events must not be skipped.`); process.exit(2); }
+    const e = parseAuditEvent(v);
+    if (e) events.push(e);
+  }
+}
+console.log("Would replay:", JSON.stringify(await previewReplay(events), null, 2));
+let exit = 0;
+if (apply) {
+  const r = await replayAudit(events);
+  console.log("Done:", JSON.stringify(r, null, 2));
+  if (r.kept.length) { console.error(`${r.kept.length} purges were not repeated because the content is on hold in the restored database. Check them before going live.`); exit = 1; }
+} else console.log("Nothing was changed. Add --apply to run it.");
+await db().$disconnect();
+process.exit(exit);

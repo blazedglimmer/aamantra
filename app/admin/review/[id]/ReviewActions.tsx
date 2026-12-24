@@ -7,16 +7,15 @@ import { ErrorNote, Spinner, useAction } from "../../../_components/ui";
 // The decision names the version on screen: if the creator submitted a newer one meanwhile, the server
 // refuses and the admin reloads.
 export function Decide({ id, versionId }: { id: string; versionId: string }) {
-  const router = useRouter();
   const [reason, setReason] = useState("");
   const ap = useAction(approveAction);
   const rj = useAction(rejectAction);
   return (
     <div className="space-y-4">
-      <button className="btn btn-primary" disabled={ap.pending} onClick={async () => { const r = await ap.run(id, versionId); if (r.ok) router.push("/admin"); }}>{ap.pending && <Spinner />}Approve and publish</button>
+      <button className="btn btn-primary" disabled={ap.pending} onClick={() => void ap.run(id, versionId)}>{ap.pending && <Spinner />}Approve and publish</button>
       <div className="space-y-2">
         <textarea className="field" rows={3} aria-label="Reason shown to the creator" placeholder="Reason shown to the creator (required to reject)" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
-        <button className="btn btn-danger" disabled={rj.pending || reason.trim().length < 5} onClick={async () => { const r = await rj.run(id, versionId, reason); if (r.ok) router.push("/admin"); }}>Ask for changes</button>
+        <button className="btn btn-danger" disabled={rj.pending || reason.trim().length < 5} onClick={() => void rj.run(id, versionId, reason)}>Ask for changes</button>
       </div>
       <ErrorNote error={ap.error || rj.error} />
     </div>

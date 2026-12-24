@@ -1,5 +1,6 @@
 "use server";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { auth } from "@/src/modules/auth/auth.ts";
 import { adminState, getSession, requireAdmin, setAdminStepUp } from "@/src/modules/auth/session.ts";
 import * as pub from "@/src/modules/publishing/service.ts";
@@ -53,12 +54,21 @@ export async function stepUpAction(code: string): Promise<ActionResult> {
   });
 }
 
-export const approveAction = async (invitationId: string, versionId: string) => run(async (a) => {
-  const r = await pub.approve({ type: "ADMIN", id: a }, invitationId, String(versionId));
-  await renderOg(invitationId).catch((e) => captureError(e, { area: "render", op: "og" }));
-  return r.slug;
-});
-export const rejectAction = async (invitationId: string, versionId: string, reason: string) => run((a) => pub.reject(a, invitationId, String(versionId), String(reason ?? "")));
+// A decision returns to the queue from here, not from the browser: it also refreshes the open page, which
+// removes the decision panel, and a navigation started by that panel could be lost with it.
+export async function approveAction(invitationId: string, versionId: string) {
+  const r = await run(async (a) => {
+    await pub.approve({ type: "ADMIN", id: a }, invitationId, String(versionId));
+    await renderOg(invitationId).catch((e) => captureError(e, { area: "render", op: "og" }));
+  });
+  if (r.ok) redirect("/admin");
+  return r;
+}
+export async function rejectAction(invitationId: string, versionId: string, reason: string) {
+  const r = await run((a) => pub.reject(a, invitationId, String(versionId), String(reason ?? "")));
+  if (r.ok) redirect("/admin");
+  return r;
+}
 // A takedown needs a fresh code, not only the 12-hour step-up (SECURITY-AND-PRIVACY §2).
 export const takeDownAction = async (invitationId: string, reason: string, code: string) => run(async (a) => { await verifySecondFactor(a, code); return pub.takeDown(a, invitationId, String(reason ?? "")); });
 export const liftTakedownAction = async (invitationId: string) => run((a) => pub.restoreFromTakedown(a, invitationId));

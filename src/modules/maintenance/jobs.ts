@@ -148,7 +148,7 @@ type PurgeOutcome = "purged" | "gone" | "kept";
 // Everything runs under the celebration's lock, so a hold placed at the same moment either stops the
 // purge or finds nothing left. Files go first: if a deletion fails the rows stay and the next run
 // repeats it. Never touches content on legal hold, nor a celebration with a HELD photo.
-async function purgeCelebration(id: string): Promise<PurgeOutcome> {
+export async function purgeCelebration(id: string): Promise<PurgeOutcome> {
   if (!(await db().celebration.findUnique({ where: { id }, select: { id: true } }))) return "gone";
   return withCelebrationLock(id, async (tx, locked) => {
     if (onHold(locked)) return "kept";
@@ -170,6 +170,24 @@ async function purgeCelebration(id: string): Promise<PurgeOutcome> {
   }, { timeoutMs: 120_000 });
 }
 
+/** Removes an account and everything it owns. "kept" if something it owns is on hold: finished later. */
+export async function purgeUser(id: string): Promise<PurgeOutcome> {
+  const u = await db().user.findUnique({ where: { id }, select: { email: true, memberships: { select: { celebrationId: true, role: true } } } });
+  if (!u) return "gone";
+  const outcomes: PurgeOutcome[] = [];
+  for (const m of u.memberships) if (m.role === "OWNER") outcomes.push(await purgeCelebration(m.celebrationId));
+  if (outcomes.includes("kept")) return "kept";
+  await db().$transaction(async (tx) => {
+    await tx.membership.deleteMany({ where: { userId: id } });
+    await tx.verification.deleteMany({ where: { identifier: { endsWith: `-otp-${u.email}` } } });
+    await tx.emailMessage.deleteMany({ where: { to: u.email } });
+    await tx.user.delete({ where: { id } }); // sessions, accounts, 2FA cascade
+    // ConsentRecord and AuditLog keep the pseudonymous user id for their retention periods ⚖️.
+    await audit({ type: "SYSTEM" }, { action: "purge.user", targetType: "User", targetId: id }, tx);
+  });
+  return "purged";
+}
+
 // Deleted celebrations and accounts past the 30-day window, takedowns whose hold has ended, and removed
 // photos. Anything on legal hold or with a HELD photo is left alone and counted.
 async function purgeJob(): Promise<JobResult> {
@@ -188,22 +206,9 @@ async function purgeJob(): Promise<JobResult> {
   });
   for (const c of due) { try { if ((await purgeCelebration(c.id)) === "purged") celebrations++; else kept++; } catch (e) { errors++; fail("purge.celebration")(e); } }
 
-  const gone = await db().user.findMany({ where: { deletionRequestedAt: { lt: daysAgo(LIMITS.restoreWindowDays) } }, orderBy: { deletionRequestedAt: "asc" }, take: 50, select: { id: true, email: true, memberships: { select: { celebrationId: true, role: true } } } });
+  const gone = await db().user.findMany({ where: { deletionRequestedAt: { lt: daysAgo(LIMITS.restoreWindowDays) } }, orderBy: { deletionRequestedAt: "asc" }, take: 50, select: { id: true } });
   for (const u of gone) {
-    try {
-      const outcomes: PurgeOutcome[] = [];
-      for (const m of u.memberships) if (m.role === "OWNER") outcomes.push(await purgeCelebration(m.celebrationId));
-      if (outcomes.includes("kept")) { kept++; continue; } // finished once the hold ends
-      await db().$transaction(async (tx) => {
-        await tx.membership.deleteMany({ where: { userId: u.id } });
-        await tx.verification.deleteMany({ where: { identifier: { endsWith: `-otp-${u.email}` } } });
-        await tx.emailMessage.deleteMany({ where: { to: u.email } });
-        await tx.user.delete({ where: { id: u.id } }); // sessions, accounts, 2FA cascade
-        // ConsentRecord and AuditLog keep the pseudonymous user id for their retention periods ⚖️.
-        await audit({ type: "SYSTEM" }, { action: "purge.user", targetType: "User", targetId: u.id }, tx);
-      });
-      users++;
-    } catch (e) { errors++; fail("purge.user")(e); }
+    try { if ((await purgeUser(u.id)) === "purged") users++; else kept++; } catch (e) { errors++; fail("purge.user")(e); }
   }
 
   const removed = await db().mediaAsset.findMany({ where: { status: { not: "HELD" }, celebration: { OR: [{ legalHoldUntil: null }, { legalHoldUntil: { lt: now } }] }, OR: [{ removedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }, { status: { in: ["REJECTED", "FAILED"] }, updatedAt: { lt: daysAgo(LIMITS.rejectedMediaPurgeDays) } }] }, take: 100 });

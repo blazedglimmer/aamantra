@@ -295,6 +295,25 @@ export async function changeSlug(userId: string, celebrationId: string, wanted: 
 // ---- Takedown (admin) ------------------------------------------------------------------------------------
 // The content is always preserved for 180 days (DATABASE-DESIGN §7 ⚖️). The audit entry keeps the hold
 // that was in place before, so lifting the takedown restores that hold instead of dropping it.
+/** The takedown itself, under the celebration's lock. Also used by the restore replay. */
+export async function applyTakedown(tx: Tx, c: LockedCelebration, reason: string, takenDownAt: Date) {
+  const hold = new Date(takenDownAt.getTime() + LIMITS.legalHoldDays * 864e5);
+  const before = onHold(c) ? c.legalHoldUntil! : null;
+  await tx.invitation.update({ where: { id: c.invitation!.id }, data: { status: "TAKEN_DOWN", takenDownAt, takedownReason: reason, ...NO_REVIEW } });
+  if (!before || before < hold) await tx.celebration.update({ where: { id: c.id }, data: { legalHoldUntil: hold } });
+  return { holdBefore: before?.toISOString() ?? null };
+}
+
+/** The takedown's own hold ends with it; one that was ordered separately stays. */
+export async function liftTakedown(tx: Tx, c: LockedCelebration) {
+  const inv = c.invitation!;
+  const entry = await tx.auditLog.findFirst({ where: { targetType: "Invitation", targetId: inv.id, action: { in: ["admin.takedown", "admin.takedown_hold"] } }, orderBy: { at: "desc" }, select: { meta: true } });
+  const before = (entry?.meta as { holdBefore?: string | null } | null)?.holdBefore;
+  const ours = inv.takenDownAt ? inv.takenDownAt.getTime() + LIMITS.legalHoldDays * 864e5 : 0;
+  if (c.legalHoldUntil && Math.abs(c.legalHoldUntil.getTime() - ours) < 1000) await tx.celebration.update({ where: { id: c.id }, data: { legalHoldUntil: before && new Date(before) > new Date() ? new Date(before) : null } });
+  await tx.invitation.update({ where: { id: inv.id }, data: { status: inv.liveVersionId ? "UNPUBLISHED" : "DRAFT", takenDownAt: null, takedownReason: null } });
+}
+
 export async function takeDown(adminId: string, invitationId: string, reason: string) {
   const r = reason.trim().slice(0, 500);
   if (r.length < 5) throw new AppError("INVALID", "Record a reason.");
@@ -302,11 +321,8 @@ export async function takeDown(adminId: string, invitationId: string, reason: st
   const takenDownAt = new Date();
   const emails = await withCelebrationLock(celebrationId, async (tx, c) => {
     if (c.invitation?.status === "TAKEN_DOWN") return null;
-    const hold = new Date(takenDownAt.getTime() + LIMITS.legalHoldDays * 864e5);
-    const before = onHold(c) ? c.legalHoldUntil! : null;
-    await tx.invitation.update({ where: { id: invitationId }, data: { status: "TAKEN_DOWN", takenDownAt, takedownReason: r, ...NO_REVIEW } });
-    if (!before || before < hold) await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: hold } });
-    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown", targetType: "Invitation", targetId: invitationId, meta: { celebrationId, holdBefore: before?.toISOString() ?? null } }, tx);
+    const { holdBefore } = await applyTakedown(tx, c, r, takenDownAt);
+    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown", targetType: "Invitation", targetId: invitationId, meta: { celebrationId, holdBefore } }, tx);
     return ownerEmails(c);
   });
   const filesRemoved = await settlePublicState(celebrationId);
@@ -319,12 +335,7 @@ export async function restoreFromTakedown(adminId: string, invitationId: string)
   const done = await withCelebrationLock(celebrationId, async (tx, c) => {
     const inv = c.invitation!;
     if (inv.status !== "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation is not taken down.");
-    // The takedown's own hold ends with it; one that was ordered separately stays.
-    const entry = await tx.auditLog.findFirst({ where: { targetType: "Invitation", targetId: invitationId, action: { in: ["admin.takedown", "admin.takedown_hold"] } }, orderBy: { at: "desc" }, select: { meta: true } });
-    const before = (entry?.meta as { holdBefore?: string | null } | null)?.holdBefore;
-    const ours = inv.takenDownAt ? inv.takenDownAt.getTime() + LIMITS.legalHoldDays * 864e5 : 0;
-    if (c.legalHoldUntil && Math.abs(c.legalHoldUntil.getTime() - ours) < 1000) await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: before && new Date(before) > new Date() ? new Date(before) : null } });
-    await tx.invitation.update({ where: { id: invitationId }, data: { status: inv.liveVersionId ? "UNPUBLISHED" : "DRAFT", takenDownAt: null, takedownReason: null } });
+    await liftTakedown(tx, c);
     await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId, meta: { celebrationId } }, tx);
     return { emails: ownerEmails(c), at: inv.takenDownAt?.getTime() ?? 0 };
   });

@@ -103,6 +103,27 @@ test("on narrow phones no page scrolls sideways", async () => stopAt("narrow", c
   await goto(c, `/c/${id}/edit/review`);
 }));
 
+test("creator: edits that could not be saved are offered back after a reload", async () => stopAt("backup", c, async () => {
+  await goto(c, `/c/${id}/edit/words`);
+  const label = await c.$eval("main textarea, main input[aria-label]", (e) => e.getAttribute("aria-label")!);
+  const value = () => c.$eval(`[aria-label="${label}"]`, (e) => (e as HTMLInputElement).value);
+  await c.setOfflineMode(true);
+  await fill(c, label, "Kept on this phone");
+  await sees(c, /Not saved: kept on this device/);
+  await c.setOfflineMode(false);
+  // This step cut the connection itself: that one message is expected here, and nowhere else.
+  for (let i = problems.length - 1; i >= 0; i--) if (/ERR_INTERNET_DISCONNECTED/.test(problems[i])) problems.splice(i, 1);
+  await c.reload({ waitUntil: "load" }); // the "leave page?" question is accepted
+  await sees(c, /You have unsaved edits from/);
+  assert.notEqual(await value(), "Kept on this phone");
+  await click(c, /^Restore them$/);
+  assert.equal(await value(), "Kept on this phone");
+  await sees(c, /All changes saved/);
+  await goto(c, `/c/${id}/edit/words`);
+  assert.equal(await value(), "Kept on this phone"); assert.doesNotMatch(await c.evaluate(() => document.body.innerText), /unsaved edits/);
+  await goto(c, `/c/${id}/edit/review`);
+}));
+
 test("creator: submit for review", async () => stopAt("submit", c, async () => {
   await click(c, /^Continue to publish$/);
   await at(c, /\/share$/);

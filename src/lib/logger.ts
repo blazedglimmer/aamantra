@@ -21,6 +21,17 @@ function write(level: "info" | "warn" | "error", event: string, fields?: Fields)
   else console.info(out);
 }
 
+// Audit events also go to the log drain, which outlives a database restored from a backup (D50: the
+// replay reads them from there). They need their full IDs, which scrub() would remove, so instead of
+// scrubbing, every value must have the shape of an ID, a code, a time, a number or a flag.
+const ID = /^[A-Za-z0-9-]{8,64}$/, CODE = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/, TIME = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/;
+const shaped = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v) ? v : null);
+export function logAudit(e: { id: string; at: Date; actorType: string; actorId: string | null; action: string; targetType: string; targetId: string; meta?: unknown }) {
+  const meta = Object.fromEntries(Object.entries((e.meta as Record<string, unknown> | null) ?? {}).filter(([k, v]) => CODE.test(k) && (v === null || typeof v === "number" || typeof v === "boolean" || UUIDS.test(String(v)) || TIME.test(String(v)))));
+  console.info(JSON.stringify({ t: new Date().toISOString(), level: "info", event: "audit", ...context(), id: shaped(e.id, ID), at: e.at.toISOString(), actorType: shaped(e.actorType, CODE), actorId: shaped(e.actorId, ID), action: shaped(e.action, CODE), targetType: shaped(e.targetType, CODE), targetId: shaped(e.targetId, ID), meta }));
+}
+const UUIDS = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 export const logInfo = (event: string, fields?: Fields) => write("info", event, fields);
 export const logWarn = (event: string, fields?: Fields) => write("warn", event, fields);
 export function logError(event: string, err: unknown, fields?: Fields) {
