@@ -239,7 +239,7 @@ test("purge never deletes a held photo, nor the celebration or account it belong
 });
 
 test("purging an account keeps its consent records under the pseudonymous id", async () => {
-  const u = await makeUser("consent-kept@example.test");
+  const u = await makeUser("consent-kept@example.test", { consented: false });
   await account.recordConsents(u.id, { terms: true, privacy: true, age: true });
   await account.requestDeletion(u.id, "consent-kept@example.test");
   await db().user.update({ where: { id: u.id }, data: { deletionRequestedAt: days(-40) } });

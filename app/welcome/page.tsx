@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUserPage } from "@/src/modules/auth/session.ts";
-import { hasCurrentConsents } from "@/src/modules/auth/account.ts";
+import { hasCurrentConsents } from "@/src/modules/auth/consent.ts";
 import { safeNext } from "@/src/lib/safe-next.ts";
 import { Logo } from "../_components/Logo";
 import { WelcomeFlow } from "./WelcomeFlow";

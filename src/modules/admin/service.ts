@@ -3,7 +3,7 @@
 import "server-only";
 import { db } from "../../lib/db.ts";
 import { AppError } from "../../lib/errors.ts";
-import { audit } from "../../lib/audit.ts";
+import { audit, auditCommitted } from "../../lib/audit.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { slugHash, SLUG_RE } from "../publishing/service.ts";
 import { dropExportsWithPhoto } from "../exports/service.ts";
@@ -55,13 +55,14 @@ export async function holdMedia(adminId: string, assetId: string, reason: string
 
 export async function setLegalHold(adminId: string, celebrationId: string, on: boolean) {
   if (!/^[0-9a-f-]{36}$/i.test(celebrationId)) throw new AppError("NOT_FOUND", "Not found");
-  await withCelebrationLock(celebrationId, async (tx, c) => {
+  const entry = await withCelebrationLock(celebrationId, async (tx, c) => {
     // Without its hold, taken-down content would be purged by the next nightly run.
     if (!on && c.invitation?.status === "TAKEN_DOWN") throw new AppError("PRECONDITION", "Taken-down content stays on hold. Lift the takedown instead.");
     const until = new Date(Date.now() + LIMITS.legalHoldDays * 864e5);
     await tx.celebration.update({ where: { id: celebrationId }, data: { legalHoldUntil: !on ? null : c.legalHoldUntil && c.legalHoldUntil > until ? c.legalHoldUntil : until } });
-    await audit({ type: "ADMIN", id: adminId }, { action: on ? "admin.legal_hold" : "admin.legal_hold_lift", targetType: "Celebration", targetId: celebrationId }, tx);
+    return audit({ type: "ADMIN", id: adminId }, { action: on ? "admin.legal_hold" : "admin.legal_hold_lift", targetType: "Celebration", targetId: celebrationId }, tx);
   });
+  if (!on) auditCommitted(entry);
 }
 
 // ---- Abuse reports ------------------------------------------------------------------------------------

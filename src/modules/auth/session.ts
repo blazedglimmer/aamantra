@@ -6,7 +6,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth.ts";
 import { isAdminEmail } from "./allowlist.ts";
-import { hasCurrentConsents } from "./account.ts";
+import { hasCurrentConsents, requireConsent } from "./consent.ts";
 import { env } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { signToken, verifyToken } from "../../lib/crypto.ts";
@@ -27,7 +27,8 @@ export async function getSession(): Promise<Session | null> {
 
 // For pages: redirect to sign-in. For actions and routes: throw UNAUTHENTICATED.
 // Both also need the current Terms, Privacy and age consents; only the consent step itself and the
-// account pages (settings, deletion) pass consent: false.
+// account pages (settings, deletion) pass consent: false. Route handlers use requireUser() too, never
+// getSession(), which checks neither consent nor a pending deletion (test/unit/route-guards.test.ts).
 export async function requireUserPage(next?: string, opts: { consent?: boolean } = {}): Promise<Session> {
   const s = await getSession();
   if (!s) redirect(`/sign-in${next ? `?next=${encodeURIComponent(next)}` : ""}`);
@@ -40,7 +41,7 @@ export async function requireUser(opts: { consent?: boolean } = {}): Promise<Ses
   const s = await getSession();
   if (!s) throw new AppError("UNAUTHENTICATED", "Please sign in again.");
   if (s.user.deletionRequestedAt) throw new AppError("FORBIDDEN", "This account is scheduled for deletion.");
-  if (opts.consent !== false && !(await hasCurrentConsents(s.user.id))) throw new AppError("PRECONDITION", "Please accept the current Terms and Privacy notice first: open your dashboard to continue.");
+  if (opts.consent !== false) await requireConsent(s.user.id);
   return s;
 }
 

@@ -6,7 +6,7 @@ import { db, type Tx } from "../../lib/db.ts";
 import { env, isLocal } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { LIMITS } from "../../lib/limits.ts";
-import { audit } from "../../lib/audit.ts";
+import { audit, auditCommitted } from "../../lib/audit.ts";
 import { hmacHex, randomSuffix, signToken, verifyToken } from "../../lib/crypto.ts";
 import { sendEmail } from "../../lib/email/send.ts";
 import { adminReviewNeeded, invitationApproved, invitationRejected, invitationRestored, invitationTakenDown, submissionReceived } from "../../lib/email/templates.ts";
@@ -232,17 +232,17 @@ export async function republish(userId: string, celebrationId: string) {
   };
   const live = await withCelebrationLock(celebrationId, async (tx, c) => tx.invitationVersion.findUniqueOrThrow({ where: { id: check(c).liveVersionId! }, select: { mediaAssetIds: true } }));
   await preparePublicPhotos(celebrationId, live.mediaAssetIds);
-  let invitationId: string;
+  let done: { invitationId: string; entry: string };
   try {
-    invitationId = await withCelebrationLock(celebrationId, async (tx, c) => {
+    done = await withCelebrationLock(celebrationId, async (tx, c) => {
       const inv = check(c);
       await tx.invitation.update({ where: { id: inv.id }, data: { status: "PUBLISHED" } });
-      await audit({ type: "USER", id: userId }, { action: "publish.republish", targetType: "Invitation", targetId: inv.id }, tx);
-      return inv.id;
+      return { invitationId: inv.id, entry: await audit({ type: "USER", id: userId }, { action: "publish.republish", targetType: "Invitation", targetId: inv.id }, tx) };
     });
   } catch (e) { await settlePublicState(celebrationId); throw e; }
+  auditCommitted(done.entry);
   await settlePublicState(celebrationId);
-  return { invitationId };
+  return { invitationId: done.invitationId };
 }
 
 // Rollback = submit an earlier version's snapshot again; it goes through review like any change, with
@@ -285,11 +285,30 @@ export async function changeSlug(userId: string, celebrationId: string, wanted: 
     if ((await tx.slug.count({ where: { invitationId: inv.id } })) >= 5) throw new AppError("RATE_LIMITED", "This link has been changed too many times.");
     await tx.slug.updateMany({ where: { invitationId: inv.id, status: "ACTIVE" }, data: { status: "REDIRECT" } });
     const n = await createActiveSlug(tx, inv.id, prefix);
-    await audit({ type: "USER", id: userId }, { action: "slug.change", targetType: "Invitation", targetId: inv.id }, tx);
+    // The hash, never the link (it contains names): enough for a restore replay to recognise the new link.
+    await audit({ type: "USER", id: userId }, { action: "slug.change", targetType: "Invitation", targetId: inv.id, meta: { slugHash: n.slugHash } }, tx);
     return n;
   });
   await settlePublicState(celebrationId);
   return s.slug!;
+}
+
+/**
+ * Restore replay of a link change: the old link may only redirect again, as it did before the loss.
+ * `known` is the new link if the old database could still be read. Otherwise only its hash is known, so
+ * the invitation gets a fresh link, and the lost one is kept as a redirect to it: links that the family
+ * has already shared keep working. Returns "relinked" then, because the owner sees a new link.
+ */
+export async function replaySlugChange(tx: Tx, c: LockedCelebration, e: { id: string; slugHash: string | null; known: string | null }): Promise<"exact" | "relinked" | "none"> {
+  const inv = c.invitation;
+  if (!inv?.slugs.length) return "none"; // its first approval came after the backup, so there is no link to replace
+  if (e.known && slugHash(e.known) !== e.slugHash) throw new Error("SLUG_PEPPER is not the one the links were made with");
+  await tx.slug.updateMany({ where: { invitationId: inv.id, status: "ACTIVE" }, data: { status: "REDIRECT" } });
+  if (e.known && e.slugHash) { await tx.slug.create({ data: { slug: e.known, slugHash: e.slugHash, invitationId: inv.id, status: "ACTIVE" } }); return "exact"; }
+  await createActiveSlug(tx, inv.id, "invite"); // not the old prefix: it may hold the name the owner wanted gone
+  // Guests are found by hash alone, so the placeholder text is never shown or matched.
+  if (e.slugHash) await tx.slug.create({ data: { slug: `lost-in-restore-${e.id}`, slugHash: e.slugHash, invitationId: inv.id, status: "REDIRECT" } });
+  return "relinked";
 }
 
 // ---- Takedown (admin) ------------------------------------------------------------------------------------
@@ -336,9 +355,10 @@ export async function restoreFromTakedown(adminId: string, invitationId: string)
     const inv = c.invitation!;
     if (inv.status !== "TAKEN_DOWN") throw new AppError("PRECONDITION", "This invitation is not taken down.");
     await liftTakedown(tx, c);
-    await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId, meta: { celebrationId } }, tx);
-    return { emails: ownerEmails(c), at: inv.takenDownAt?.getTime() ?? 0 };
+    const entry = await audit({ type: "ADMIN", id: adminId }, { action: "admin.takedown_lift", targetType: "Invitation", targetId: invitationId, meta: { celebrationId } }, tx);
+    return { emails: ownerEmails(c), at: inv.takenDownAt?.getTime() ?? 0, entry };
   });
+  auditCommitted(done.entry);
   await settlePublicState(celebrationId);
   for (const to of done.emails) await sendEmail(invitationRestored(to, `${env().APP_URL}/c/${celebrationId}/share`), { key: `${invitationId}:${done.at}:${to}` }).catch((e) => captureError(e, { area: "email", op: "admin.takedown_lift" }));
 }

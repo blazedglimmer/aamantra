@@ -1,7 +1,7 @@
 // Account: consents, profile, deletion (30-day restore window) and restore.
 import "server-only";
 import { db, type Tx } from "../../lib/db.ts";
-import { audit } from "../../lib/audit.ts";
+import { audit, auditCommitted } from "../../lib/audit.ts";
 import { env } from "../../lib/env.ts";
 import { AppError } from "../../lib/errors.ts";
 import { sendEmail } from "../../lib/email/send.ts";
@@ -9,13 +9,7 @@ import { accountDeletionScheduled } from "../../lib/email/templates.ts";
 import { captureError } from "../../lib/observability.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { lockCelebration, NO_REVIEW, settlePublicState } from "../publishing/lifecycle.ts";
-
-export const NOTICE_VERSIONS = { TERMS: "2027-01-draft", PRIVACY_NOTICE: "2027-01-draft", AGE_ATTESTATION: "2027-01-draft" } as const; // ⚖️ drafts pending counsel review
-
-export async function hasCurrentConsents(userId: string) {
-  const rows = await db().consentRecord.findMany({ where: { userId, purpose: { in: ["TERMS", "PRIVACY_NOTICE", "AGE_ATTESTATION"] }, granted: true }, select: { purpose: true, noticeVersion: true } });
-  return (Object.entries(NOTICE_VERSIONS) as [keyof typeof NOTICE_VERSIONS, string][]).every(([p, v]) => rows.some((r) => r.purpose === p && r.noticeVersion === v));
-}
+import { NOTICE_VERSIONS } from "./consent.ts";
 
 // Onboarding demand question (PRD §3): which languages beyond English and Marathi families want.
 // Hindi and Gujarati are not offered at beta; the answer is optional and only measures demand.
@@ -78,8 +72,8 @@ export async function restoreAccount(userId: string) {
   const u = await db().user.findUniqueOrThrow({ where: { id: userId }, select: { deletionRequestedAt: true } });
   if (!u.deletionRequestedAt) return;
   if (Date.now() - u.deletionRequestedAt.getTime() > LIMITS.restoreWindowDays * 864e5) throw new AppError("PRECONDITION", "The restore window has passed.");
-  await db().$transaction(async (tx) => {
+  auditCommitted(await db().$transaction(async (tx) => {
     await tx.user.update({ where: { id: userId }, data: { deletionRequestedAt: null } });
-    await audit({ type: "USER", id: userId }, { action: "account.restore", targetType: "User", targetId: userId }, tx);
-  });
+    return audit({ type: "USER", id: userId }, { action: "account.restore", targetType: "User", targetId: userId }, tx);
+  }));
 }

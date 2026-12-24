@@ -7,6 +7,8 @@ if (process.env.APP_ENV !== "local") { console.error("db:seed runs only with APP
 const { db } = await import("../src/lib/db.ts");
 const svc = await import("../src/modules/celebrations/service.ts");
 const pub = await import("../src/modules/publishing/service.ts");
+const { hasCurrentConsents } = await import("../src/modules/auth/consent.ts");
+const { recordConsents } = await import("../src/modules/auth/account.ts");
 
 // Local test runs (e2e) start with fresh shared rate-limit counters.
 await db().rateLimitBucket.deleteMany({});
@@ -17,6 +19,9 @@ async function user(email: string, name: string) {
 
 const creator = await user("creator@example.test", "Synthetic Creator");
 const admin = await user((process.env.ADMIN_EMAILS ?? "admin@example.test").split(",")[0].trim(), "Synthetic Admin");
+
+// The services refuse people who have not accepted the notices; the admin accepts them in the browser.
+if (!(await hasCurrentConsents(creator.id))) await recordConsents(creator.id, { terms: true, privacy: true, age: true });
 
 if ((await svc.listCelebrations(creator.id)).length === 0) {
   const c = await svc.createCelebration(creator.id, { type: "WEDDING", typeLabel: null, traditionPack: "mr-wedding@1", contentLocales: ["mr", "en"], primaryLocale: "mr", numerals: "native" });

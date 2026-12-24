@@ -7,18 +7,26 @@
 // replayed by an earlier run, so a run can be repeated. Replayed events are added to the restored
 // AuditLog with their original ID, time and actor. The run stops at the first failure, because later
 // events may depend on the one that failed; fix the cause and run it again.
+//
+// Nothing that had ended may return. So a submission that was withdrawn, rejected or replaced leaves the
+// review queue, a replaced link only redirects, and an event that would bring something back is applied
+// only if it is known to have been committed (the log is written just before the commit).
 import "server-only";
 import { Prisma } from "../../generated/prisma/client.ts";
 import { db, type Tx } from "../../lib/db.ts";
+import { BRINGS_BACK } from "../../lib/audit.ts";
 import { LIMITS } from "../../lib/limits.ts";
 import { applyDeletionRequest } from "../auth/account.ts";
 import { dropExportsWithPhoto } from "../exports/service.ts";
-import { applyTakedown, liftTakedown } from "../publishing/service.ts";
+import { applyTakedown, liftTakedown, replaySlugChange } from "../publishing/service.ts";
 import { NO_REVIEW, settlePublicState, withCelebrationLock, type LockedCelebration } from "../publishing/lifecycle.ts";
 import { purgeCelebration, purgeUser } from "./jobs.ts";
 
 export type AuditEvent = { id: string; at: Date; actorType: string; actorId: string | null; action: string; targetType: string; targetId: string; meta: Record<string, unknown> | null };
-export type ReplayResult = { events: number; known: number; applied: Record<string, number>; absent: number; recorded: number; kept: string[] };
+export type ReplayResult = { events: number; known: number; applied: Record<string, number>; absent: number; recorded: number; kept: string[]; unconfirmed: string[]; relinked: string[] };
+/** What the source knows beyond the events. `committed`: IDs the log confirms; leave it out when the events
+ *  come from the old database, where every row is committed. `links`: slugs by hash, from the old database. */
+export type ReplaySource = { committed?: ReadonlySet<string>; links?: ReadonlyMap<string, string> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -37,21 +45,42 @@ export function parseAuditEvent(v: unknown): AuditEvent | null {
 
 const record = (tx: Tx, e: AuditEvent) => tx.auditLog.createMany({ data: [{ ...e, meta: (e.meta as Prisma.InputJsonValue) ?? undefined }], skipDuplicates: true });
 
-type Outcome = "applied" | "absent" | "recorded" | "kept";
-type Change = (tx: Tx, c: LockedCelebration, e: AuditEvent) => Promise<unknown>;
+type Outcome = "applied" | "absent" | "recorded" | "kept" | "unconfirmed" | "relinked";
+type Change = (tx: Tx, c: LockedCelebration, e: AuditEvent, src: ReplaySource) => Promise<unknown>;
 
 const holdFrom = (at: Date) => new Date(at.getTime() + LIMITS.legalHoldDays * 864e5);
 const removePhoto = async (tx: Tx, id: string, data: Prisma.MediaAssetUpdateInput) => { await tx.person.updateMany({ where: { photoId: id }, data: { photoId: null } }); await tx.mediaAsset.update({ where: { id }, data }); };
 
-// What each event does to the restored rows. Everything else (sign-ins, exports, submissions, approvals)
-// is only recorded: content written after the backup is gone and cannot be rebuilt from IDs.
+// A submission made after the backup is lost, but it replaced whatever was waiting then.
+const replaced: Change = async (tx, c) => { if (!c.invitation || c.invitation.reviewState === "NONE") return "recorded"; await tx.invitation.update({ where: { id: c.invitation.id }, data: { ...NO_REVIEW, reviewReason: null } }); };
+
+// What each event does to the restored rows; a change that finds nothing to do answers "recorded".
+// Everything else (sign-ins, exports, approvals) is only recorded: content written after the backup is
+// gone and cannot be rebuilt from IDs, and an approval is not repeated without a person looking.
 const CHANGES: Record<string, Change> = {
   "celebration.delete": async (tx, c, e) => {
     await tx.celebration.update({ where: { id: c.id }, data: { deletedAt: e.at } });
     if (c.invitation?.pendingVersionId) await tx.invitation.update({ where: { id: c.invitation.id }, data: NO_REVIEW });
   },
   "celebration.restore": (tx, c) => tx.celebration.update({ where: { id: c.id }, data: { deletedAt: null } }),
-  "publish.unpublish": async (tx, c) => { if (c.invitation?.status === "PUBLISHED") await tx.invitation.update({ where: { id: c.invitation.id }, data: { status: "UNPUBLISHED" } }); },
+  "publish.submit": replaced,
+  "publish.rollback_submit": replaced,
+  "publish.withdraw": replaced,
+  // The admin's words are not in the audit log; the owner has them by email. The state holds even if the
+  // rejected version itself was submitted after the backup.
+  "publish.reject": async (tx, c, e) => { await tx.invitation.update({ where: { id: c.invitation!.id }, data: { pendingVersionId: null, reviewState: "REJECTED", reviewReason: "This submission was not approved. The reason is in the email we sent you.", reviewedAt: e.at, reviewedById: e.actorId } }); },
+  "slug.change": (tx, c, e, src) => {
+    const slugHash = typeof e.meta?.slugHash === "string" ? e.meta.slugHash : null;
+    return replaySlugChange(tx, c, { id: e.id, slugHash, known: (slugHash && src.links?.get(slugHash)) || null }).then((r) => (r === "none" ? "recorded" : r === "relinked" ? "relinked" : undefined));
+  },
+  "publish.unpublish": async (tx, c) => {
+    const inv = c.invitation;
+    if (inv?.status === "PUBLISHED") await tx.invitation.update({ where: { id: inv.id }, data: { status: "UNPUBLISHED" } });
+    // Not online here: the approval came after the backup. Its version must not wait in the queue, where
+    // approving it again would put online what the owner had taken offline.
+    else if (inv?.pendingVersionId) await tx.invitation.update({ where: { id: inv.id }, data: NO_REVIEW });
+    else return "recorded";
+  },
   "publish.republish": async (tx, c) => { if (c.invitation?.status === "UNPUBLISHED" && c.invitation.liveVersionId) await tx.invitation.update({ where: { id: c.invitation.id }, data: { status: "PUBLISHED" } }); },
   "review_link.revoke": (tx, c) => tx.invitation.update({ where: { id: c.invitation!.id }, data: { reviewTokenVersion: { increment: 1 } } }),
   "admin.takedown": async (tx, c, e) => { if (c.invitation!.status !== "TAKEN_DOWN") await applyTakedown(tx, c, "Taken down before a database restore. The reason is in the earlier records.", e.at); },
@@ -70,7 +99,9 @@ async function celebrationOf(e: AuditEvent): Promise<string | null> {
   return null;
 }
 
-async function replayOne(e: AuditEvent, touched: Set<string>): Promise<Outcome> {
+async function replayOne(e: AuditEvent, touched: Set<string>, src: ReplaySource): Promise<Outcome> {
+  // Not recorded either, so that it is reported again until a person has settled it.
+  if (src.committed && !src.committed.has(e.id) && (BRINGS_BACK as readonly string[]).includes(e.action)) return "unconfirmed";
   const only = async (o: Outcome) => { await db().$transaction((tx) => record(tx, e)); return o; };
   if (e.action === "purge.celebration") {
     const r = UUID.test(e.targetId) ? await purgeCelebration(e.targetId) : "gone";
@@ -93,10 +124,10 @@ async function replayOne(e: AuditEvent, touched: Set<string>): Promise<Outcome> 
   if (!change) return only("recorded");
   const celebrationId = await celebrationOf(e);
   if (!celebrationId) return only("absent"); // created after the backup, or already purged
-  await withCelebrationLock(celebrationId, async (tx, c) => { await change(tx, c, e); await record(tx, e); });
+  const done = await withCelebrationLock(celebrationId, async (tx, c) => { const r = await change(tx, c, e, src); await record(tx, e); return r; });
   if (e.action === "admin.media_hold") await dropExportsWithPhoto(celebrationId, e.targetId);
   touched.add(celebrationId);
-  return "applied";
+  return done === "recorded" || done === "relinked" ? done : "applied";
 }
 
 /** The events the restored database does not have yet, oldest first. */
@@ -115,9 +146,9 @@ export async function previewReplay(events: AuditEvent[]) {
   return { events: total, known: total - todo.length, first: todo[0]?.at ?? null, last: todo.at(-1)?.at ?? null, actions };
 }
 
-export async function replayAudit(events: AuditEvent[]): Promise<ReplayResult> {
+export async function replayAudit(events: AuditEvent[], src: ReplaySource = {}): Promise<ReplayResult> {
   const { todo, total } = await missing(events);
-  const out: ReplayResult = { events: total, known: total - todo.length, applied: {}, absent: 0, recorded: 0, kept: [] };
+  const out: ReplayResult = { events: total, known: total - todo.length, applied: {}, absent: 0, recorded: 0, kept: [], unconfirmed: [], relinked: [] };
   // Sessions and codes in a backup may have been signed out since; unsent email may have been sent since.
   // Everyone signs in again, and nothing old is mailed twice.
   if (todo.length) {
@@ -128,9 +159,11 @@ export async function replayAudit(events: AuditEvent[]): Promise<ReplayResult> {
   const touched = new Set<string>();
   for (const e of todo) {
     let o: Outcome;
-    try { o = await replayOne(e, touched); } catch (err) { throw new Error(`Replay stopped at event ${e.id} (${e.action}). Nothing after it was applied.`, { cause: err }); }
-    if (o === "applied") out.applied[e.action] = (out.applied[e.action] ?? 0) + 1;
-    else if (o === "kept") out.kept.push(e.id);
+    try { o = await replayOne(e, touched, src); } catch (err) { throw new Error(`Replay stopped at event ${e.id} (${e.action}). Nothing after it was applied.`, { cause: err }); }
+    if (o === "applied" || o === "relinked") out.applied[e.action] = (out.applied[e.action] ?? 0) + 1;
+    if (o === "relinked" && !out.relinked.includes(e.targetId)) out.relinked.push(e.targetId);
+    if (o === "applied" || o === "relinked") continue;
+    if (o === "kept" || o === "unconfirmed") out[o].push(e.id);
     else out[o]++;
   }
   for (const id of touched) if (!(await settlePublicState(id))) throw new Error(`The public files of celebration ${id} could not be brought into line; run the replay's sweeper step again.`);

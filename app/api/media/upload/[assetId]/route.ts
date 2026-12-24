@@ -1,4 +1,4 @@
-import { getSession } from "@/src/modules/auth/session.ts";
+import { requireUser } from "@/src/modules/auth/session.ts";
 import { receiveLocalUpload } from "@/src/modules/media/service.ts";
 import { handle, jsonError } from "@/src/lib/action.ts";
 import { LIMITS } from "@/src/lib/limits.ts";
@@ -25,11 +25,10 @@ async function readLimited(req: Request, max: number): Promise<Buffer | null> {
 export async function PUT(req: Request, ctx: RouteContext<"/api/media/upload/[assetId]">) {
   const origin = req.headers.get("origin");
   if (origin && origin !== new URL(req.url).origin) return Response.json({ message: "Forbidden" }, { status: 403 });
-  const s = await getSession();
-  if (!s || s.user.deletionRequestedAt) return Response.json({ message: "Please sign in." }, { status: 401 });
-  if (Number(req.headers.get("content-length") ?? "0") > LIMITS.uploadMaxBytes) return Response.json({ message: "Photos can be up to 15 MB." }, { status: 413 });
   const { assetId } = await ctx.params;
   return handle(req, "media-upload", async () => {
+    const s = await requireUser();
+    if (Number(req.headers.get("content-length") ?? "0") > LIMITS.uploadMaxBytes) return Response.json({ message: "Photos can be up to 15 MB." }, { status: 413 });
     const body = await readLimited(req, LIMITS.uploadMaxBytes);
     if (!body) return Response.json({ message: "Photos can be up to 15 MB." }, { status: 413 });
     await receiveLocalUpload(s.user.id, assetId, body);

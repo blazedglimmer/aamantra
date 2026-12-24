@@ -22,4 +22,6 @@ export async function handle(req: Request, name: string, fn: () => Promise<Respo
 }
 export const plainError = (e: AppError) => new Response(e.message, { status: HTTP_STATUS[e.code], headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 export const jsonError = (e: AppError) => Response.json({ message: e.message }, { status: HTTP_STATUS[e.code], headers: { "Cache-Control": "no-store" } });
+/** For private files shown inside a page: only a missing consent is explained, everything else is "not found". */
+export const hiddenError = (e: AppError) => (e.code === "PRECONDITION" ? plainError(e) : new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } }));
 export { REQUEST_ID_HEADER };

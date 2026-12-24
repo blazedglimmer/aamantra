@@ -8,9 +8,10 @@ import { Prisma } from "../../generated/prisma/client.ts";
 import { db, type Tx } from "../../lib/db.ts";
 import { AppError, invalid } from "../../lib/errors.ts";
 import { LIMITS, POLICY_VERSION } from "../../lib/limits.ts";
-import { audit } from "../../lib/audit.ts";
+import { audit, auditCommitted } from "../../lib/audit.ts";
 import { env } from "../../lib/env.ts";
 import { requireRole } from "../auth/access.ts";
+import { requireConsent } from "../auth/consent.ts";
 import { NO_REVIEW, settlePublicState, withCelebrationLock } from "../publishing/lifecycle.ts";
 import type { Locale, LocalizedText } from "../content/locales.ts";
 import { getPack } from "../content/packs.ts";
@@ -38,6 +39,7 @@ async function bumpRevision(tx: Tx, id: string, baseRevision: number) {
 // ---- Create, import, list ---------------------------------------------------------------------
 
 export async function createCelebration(userId: string, input: z.input<typeof BasicsInput>) {
+  await requireConsent(userId);
   const b = parseInput(BasicsInput, input);
   const allowed = customerLocales();
   if (!b.contentLocales.every((l) => allowed.includes(l))) throw invalid("That language is not available yet.");
@@ -58,6 +60,7 @@ export async function createCelebration(userId: string, input: z.input<typeof Ba
 
 // One-time, idempotent import of the browser-only draft (D44): always a NEW celebration, never a merge.
 export async function importLocalDraft(userId: string, input: z.input<typeof LocalDraftInput>) {
+  await requireConsent(userId);
   const d = parseInput(LocalDraftInput, input);
   const existing = await db().celebration.findUnique({ where: { clientDraftId: d.clientDraftId }, include: { memberships: true } });
   if (existing) {
@@ -89,6 +92,7 @@ export async function importLocalDraft(userId: string, input: z.input<typeof Loc
 }
 
 export async function listCelebrations(userId: string) {
+  await requireConsent(userId);
   const rows = await db().celebration.findMany({
     where: { memberships: { some: { userId } }, deletedAt: null },
     orderBy: { updatedAt: "desc" },
@@ -372,16 +376,17 @@ export async function softDeleteCelebration(userId: string, id: string) {
 
 export async function restoreCelebration(userId: string, id: string) {
   await requireRole(userId, id, ["OWNER"], { allowDeleted: true });
-  await withCelebrationLock(id, async (tx, c) => {
+  auditCommitted(await withCelebrationLock(id, async (tx, c) => {
     if (!c.deletedAt) return;
     if (Date.now() - c.deletedAt.getTime() > LIMITS.restoreWindowDays * 864e5) throw new AppError("PRECONDITION", "The 30-day restore window has passed.");
     await tx.celebration.update({ where: { id }, data: { deletedAt: null } });
-    await audit({ type: "USER", id: userId }, { action: "celebration.restore", targetType: "Celebration", targetId: id }, tx);
-  });
+    return audit({ type: "USER", id: userId }, { action: "celebration.restore", targetType: "Celebration", targetId: id }, tx);
+  }));
   await settlePublicState(id);
 }
 
 export async function listDeleted(userId: string) {
+  await requireConsent(userId);
   return db().celebration.findMany({
     where: { memberships: { some: { userId } }, deletedAt: { not: null } },
     select: { id: true, deletedAt: true, typeLabel: true, traditionPack: true, people: { where: { principalOrder: { not: null } }, select: { name: true }, orderBy: { principalOrder: "asc" } } },

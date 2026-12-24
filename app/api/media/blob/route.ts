@@ -1,5 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { getSession } from "@/src/modules/auth/session.ts";
+import { requireUser } from "@/src/modules/auth/session.ts";
 import { authorizeBlobUpload, blobUploadCompleted } from "@/src/modules/media/service.ts";
 import { blobToken } from "@/src/modules/media/storage.ts";
 import { env } from "@/src/lib/env.ts";
@@ -27,8 +27,7 @@ async function upload(req: Request) {
       request: req,
       body,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
-        const s = await getSession();
-        if (!s || s.user.deletionRequestedAt) throw new AppError("UNAUTHENTICATED", "Please sign in.");
+        const s = await requireUser();
         return authorizeBlobUpload(s.user.id, pathname, clientPayload);
       },
       onUploadCompleted: async ({ blob, tokenPayload }) => { await blobUploadCompleted(blob.pathname, tokenPayload); },

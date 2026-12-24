@@ -47,8 +47,12 @@ export async function teardown() {
   if (process.env.LOCAL_DATA_DIR?.includes("aam-test-")) fs.rmSync(process.env.LOCAL_DATA_DIR, { recursive: true, force: true });
 }
 
-// Creates a user row directly (the auth flow itself is covered by the HTTP smoke test).
-export async function makeUser(email: string) {
+// Creates a user row directly (the auth flow itself is covered by the HTTP smoke test). The user has
+// accepted the current notices unless the test is about someone who has not.
+export async function makeUser(email: string, opts: { consented?: boolean } = {}) {
   const { db } = await import("../../src/lib/db.ts");
-  return db().user.create({ data: { id: crypto.randomUUID(), email, name: email.split("@")[0], emailVerified: true } });
+  const { NOTICE_VERSIONS } = await import("../../src/modules/auth/consent.ts");
+  const u = await db().user.create({ data: { id: crypto.randomUUID(), email, name: email.split("@")[0], emailVerified: true } });
+  if (opts.consented !== false) await db().consentRecord.createMany({ data: (Object.entries(NOTICE_VERSIONS) as [keyof typeof NOTICE_VERSIONS, string][]).map(([purpose, noticeVersion]) => ({ userId: u.id, purpose, noticeVersion, granted: true })) });
+  return u;
 }

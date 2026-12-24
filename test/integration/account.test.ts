@@ -22,11 +22,11 @@ test("language interest is optional, validated, and 'none' is exclusive", () => 
 });
 
 test("consent stores the demand answer with the consents; no answer leaves it empty", async () => {
-  const a = await makeUser("lang-a@example.test");
+  const a = await makeUser("lang-a@example.test", { consented: false });
   await account.recordConsents(a.id, { terms: true, privacy: true, age: true, languageInterest: ["gu", "other", "<script>"] });
   assert.deepEqual((await db().user.findUniqueOrThrow({ where: { id: a.id } })).languageInterest, ["gu", "other"]);
   assert.equal(await db().consentRecord.count({ where: { userId: a.id, granted: true } }), 3);
-  const b = await makeUser("lang-b@example.test");
+  const b = await makeUser("lang-b@example.test", { consented: false });
   await account.recordConsents(b.id, { terms: true, privacy: true, age: true });
   assert.deepEqual((await db().user.findUniqueOrThrow({ where: { id: b.id } })).languageInterest, []);
   await assert.rejects(account.recordConsents(b.id, { terms: true, privacy: false, age: true, languageInterest: ["hi"] }), /accept all three/);

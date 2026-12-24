@@ -149,6 +149,19 @@ test("an email-code session alone cannot read, replace or remove the admin's sec
     assert.equal(r.status, 404, p);
     assert.doesNotMatch(b, /secret|backupCodes/, p);
   }
+  // F-3. "enable" stays open for the first enrolment. For an enrolled admin it must neither replace the
+  // second factor nor hand out a new secret, whatever the request asks for (today Better Auth refuses).
+  const record = async () => (await db.query(`SELECT t.*, u."twoFactorEnabled" FROM "twoFactor" t JOIN "user" u ON u.id = t."userId" WHERE t."userId" = $1`, [adminId])).rows;
+  const enrolled = await record();
+  assert.deepEqual([enrolled.length, enrolled[0].verified, enrolled[0].twoFactorEnabled], [1, true, true]);
+  for (const [path, body] of [["enable", {}], ["enable", { method: "totp" }], ["enable", { method: "otp" }], ["enable", { method: "totp", issuer: "x" }], ["enable", { password: "" }], ["enable", { password: "guess" }], ["enable?force=true", { force: true, verified: true }], ["enable/", {}], ["ENABLE", {}], ["%65nable", {}]] as const) {
+    await db.query(`DELETE FROM "RateLimitBucket"`); // a 429 would prove nothing
+    const r = await fetch(`${BASE}/api/auth/two-factor/${path}`, { method: "POST", headers: { "Content-Type": "application/json", Origin: BASE, Cookie: ck }, body: JSON.stringify(body) });
+    const b = await r.text(), what = `${path} ${JSON.stringify(body)}`;
+    assert.ok(r.status >= 400 && r.status < 500 && r.status !== 429, `${what} answered ${r.status}`);
+    assert.doesNotMatch(b, /totpURI|otpauth|secret|backupCodes/i, what);
+    assert.deepEqual(await record(), enrolled, `${what} changed the second factor`);
+  }
   for (const p of ["update-user", "change-email", "delete-user", "list-sessions", "sign-up/email", "sign-in/email"]) assert.equal((await fetch(`${BASE}/api/auth/${p}`, { method: "POST", headers: { "Content-Type": "application/json", Origin: BASE, Cookie: ck }, body: "{}" })).status, 404, p);
   assert.equal((await db.query(`SELECT "twoFactorEnabled" AS e FROM "user" WHERE id = $1`, [adminId])).rows[0].e, true);
   await goto(a, "/admin");
@@ -249,14 +262,25 @@ test("health and readiness answer without authentication and reveal nothing else
   assert.equal((await fetch(`${BASE}/api/cron/health`)).status, 401);
 });
 
-test("signed-in people without the current consents are sent to the consent step from any page", async () => {
+test("signed-in people without the current consents are sent to the consent step from any page, and get no file or preview", async () => {
+  const ck = await cookies(creatorCtx), some = "0190a000-0000-7000-8000-000000000000";
+  const photo = (await db.query(`SELECT id FROM "MediaAsset" LIMIT 1`)).rows[0]?.id ?? some;
+  const private_ = [`/c/${id}/frame?lang=mr`, ...["what=draft&kind=PDF_A5&locale=mr", "what=draft&kind=PNG_PORTRAIT&locale=en", "what=published&kind=PNG_PORTRAIT&locale=mr", "what=qr&format=svg", "what=qr&format=png", "what=archive"].map((q) => `/c/${id}/download?${q}`), `/media/${photo}/480`, `/c/${some}/frame`, `/c/${some}/download?what=qr`];
+  const ask = (p: string) => fetch(BASE + p, { redirect: "manual", headers: { Cookie: ck } });
   const u = (await db.query(`SELECT id FROM "user" WHERE email = $1`, [CREATOR])).rows[0].id;
   const p = await creatorCtx.newPage();
   try {
     await db.query(`UPDATE "ConsentRecord" SET "noticeVersion" = 'old-' || "noticeVersion" WHERE "userId" = $1`, [u]);
+    // F-2: the same answer for every file, and for a celebration that does not exist.
+    for (const x of private_) { const r = await ask(x), b = await r.text(); assert.equal(r.status, 412, x); assert.match(b, /^Please accept the current Terms/, x); assert.match(r.headers.get("cache-control") ?? "", /no-store/, x); }
+    const up = await fetch(`${BASE}/api/media/upload/${some}`, { method: "PUT", headers: { Cookie: ck, Origin: BASE }, body: "x" });
+    assert.equal(up.status, 412);
     await goto(p, `/c/${id}/share`);
     await at(p, /^\/welcome$/);
     await goto(p, "/settings");
     assert.match(await text(p), /Delete account/, "leaving is always possible");
   } finally { await db.query(`UPDATE "ConsentRecord" SET "noticeVersion" = substr("noticeVersion", 5) WHERE "userId" = $1 AND "noticeVersion" LIKE 'old-%'`, [u]); await p.close(); }
+  // Control: with the consents back, the preview answers again, so it was the consent that was missing.
+  assert.equal((await ask(`/c/${id}/frame?lang=mr`)).status, 200);
+  assert.equal((await ask(`/c/${some}/frame`)).status, 404);
 });

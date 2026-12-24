@@ -1,5 +1,5 @@
 import { Readable } from "node:stream";
-import { getSession } from "@/src/modules/auth/session.ts";
+import { requireUser } from "@/src/modules/auth/session.ts";
 import { draftExport, EXPORT_KINDS, publishedExport, qrDownload } from "@/src/modules/exports/service.ts";
 import { openArchive } from "@/src/modules/exports/archive.ts";
 import { isLocale } from "@/src/modules/content/locales.ts";
@@ -13,8 +13,7 @@ const headers = (type: string, filename: string) => ({ "Content-Type": type, "Co
 // GET /c/<id>/download?what=draft|published|qr|archive&kind=PDF_A5&locale=mr&format=svg
 export const GET = (req: Request, ctx: RouteContext<"/c/[id]/download">) => handle(req, "download", async () => {
   const { id } = await ctx.params;
-  const s = await getSession();
-  if (!s || s.user.deletionRequestedAt) return new Response("Please sign in.", { status: 401 });
+  const s = await requireUser();
   const q = new URL(req.url).searchParams;
   const what = q.get("what");
   if (what === "archive") {
