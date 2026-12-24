@@ -59,7 +59,7 @@ export const sheetShot = (l: Locale, change: SheetChange): Shot => ({ name: `typ
 
 let browser: Browser | undefined;
 export async function openBrowser() {
-  browser = await puppeteer.launch({ executablePath: findLocalChrome(), headless: true, args: RENDER_ARGS });
+  browser = await puppeteer.launch({ executablePath: findLocalChrome(), headless: true, args: RENDER_ARGS, protocolTimeout: 45_000 });
   return { version: (await browser.version()).replace(/^.*\//, ""), platform: process.platform as string };
 }
 export const closeBrowser = async () => { await browser?.close(); };

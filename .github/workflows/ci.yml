@@ -52,13 +52,13 @@ jobs:
     name: Migrations, constraints, services, restore drill
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    services: &postgres
+    services:
       postgres:
         image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
         env: { POSTGRES_PASSWORD: throwaway-ci-only }
         ports: ["54329:5432"]
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
-    env: &pg
+    env:
       CI_PG_SUPER_PASSWORD: throwaway-ci-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,8 +68,7 @@ jobs:
       - run: npm ci
       - run: npm run db:generate
       - run: npm run ci:env
-      - &chrome-linux
-        name: Install the pinned Chrome
+      - name: Install the pinned Chrome
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           npx --no-install browsers install "chrome@$CHROME_VERSION" --path "$RUNNER_TEMP/chrome" --install-deps
@@ -80,8 +79,14 @@ jobs:
     name: Build, bundle, configuration, journeys, accessibility
     runs-on: ubuntu-24.04
     timeout-minutes: 35
-    services: *postgres
-    env: *pg
+    services:
+      postgres:
+        image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+        env: { POSTGRES_PASSWORD: throwaway-ci-only }
+        ports: ["54329:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      CI_PG_SUPER_PASSWORD: throwaway-ci-only
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -89,7 +94,11 @@ jobs:
         with: { node-version: 26.15.0, cache: npm }
       - run: npm ci
       - run: npm run ci:env
-      - *chrome-linux
+      - name: Install the pinned Chrome
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          npx --no-install browsers install "chrome@$CHROME_VERSION" --path "$RUNNER_TEMP/chrome" --install-deps
+          echo "CHROMIUM_PATH=$RUNNER_TEMP/chrome/chrome/linux-$CHROME_VERSION/chrome-linux64/chrome" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm run check:bundle
       - run: npm run db:setup
@@ -132,7 +141,11 @@ jobs:
         with: { node-version: 26.15.0, cache: npm }
       - run: npm ci
       - run: npm run ci:env
-      - *chrome-linux
+      - name: Install the pinned Chrome
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          npx --no-install browsers install "chrome@$CHROME_VERSION" --path "$RUNNER_TEMP/chrome" --install-deps
+          echo "CHROMIUM_PATH=$RUNNER_TEMP/chrome/chrome/linux-$CHROME_VERSION/chrome-linux64/chrome" >> "$GITHUB_ENV"
       - run: npm run test:pdf
 
   all-but-print:

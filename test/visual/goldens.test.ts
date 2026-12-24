@@ -30,7 +30,8 @@ test("the set is complete: every language and every design surface, no strays, n
   for (const n of names) assert.equal(sha256(golden(n)), m.images[n], `${n}.png is not the image that was accepted`);
 });
 
-describe("goldens", { concurrency: 3 }, () => {
+// One at a time: Chrome can stall when several pages are captured at once on a busy machine.
+describe("goldens", { concurrency: 1 }, () => {
   for (const s of SHOTS) test(s.name, async () => {
     const actual = await take(s), d = await compare(golden(s.name), actual);
     if (d.size || d.pixels > LIMIT) {
@@ -44,7 +45,7 @@ describe("goldens", { concurrency: 3 }, () => {
 });
 
 // The comparison must notice the mistakes that matter in Marathi. Each control breaks one thing on purpose.
-describe("controls: a broken sheet is always noticed", { concurrency: 3 }, () => {
+describe("controls: a broken sheet is always noticed", { concurrency: 1 }, () => {
   const broken: [string, Locale, SheetChange][] = [
     ["Hindi letterforms in Marathi text (lang lost)", "mr", { lang: "hi" }],
     ["conjuncts not joined", "mr", { text: (s) => s.replace(/्(?=\p{L})/gu, "्\u200c") }],

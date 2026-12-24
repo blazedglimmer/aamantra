@@ -32,5 +32,14 @@ test("checks only: no secrets, no write access, no deployment, every action and 
   assert.doesNotMatch(code, /secrets\.|vercel|neon|resend|deploy|pull_request_target|goldens:update|: write/i);
   const uses = [...code.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
   assert.ok(uses.length > 0); for (const u of uses) assert.match(u, /^actions\/[\w-]+@[0-9a-f]{40}$/);
+  // Written out in full (no YAML aliases); each job that needs the database has all of it.
+  assert.doesNotMatch(code, /: [&*]\w|- [&*]\w/);
+  const jobs = code.slice(code.indexOf("\njobs:")).split(/\n(?=  [\w-]+:\n)/).slice(1);
+  assert.equal(jobs.length, 7);
+  for (const j of jobs) {
+    assert.match(j, /\n    runs-on: (ubuntu-24\.04|windows-2025)\n    timeout-minutes: \d+\n|\n    timeout-minutes: \d+\n/);
+    if (/db:setup|test:integration/.test(j)) assert.match(j, /\n    services:\n      postgres:\n        image: \S+\n        env: \{ POSTGRES_PASSWORD: throwaway-ci-only \}\n        ports: \["54329:5432"\]\n        options: --health-cmd .*\n    env:\n      CI_PG_SUPER_PASSWORD: throwaway-ci-only\n    steps:\n/);
+    if (/test:(integration|pdf|visual|e2e)/.test(j)) assert.match(j, /CHROMIUM_PATH=/);
+  }
   for (const m of code.matchAll(/image: (\S+)/g)) assert.match(m[1], /@sha256:[0-9a-f]{64}$/);
 });
