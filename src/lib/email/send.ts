@@ -14,7 +14,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { env } from "../env.ts";
+import { env, isLocal } from "../env.ts";
 import { localDataDir } from "../local-data.ts";
 import { db } from "../db.ts";
 import { logInfo } from "../logger.ts";
@@ -148,7 +148,9 @@ export async function emailHealth() {
   return { pending, failed24h, sent24h, oldestPendingAt: oldestPending?.createdAt ?? null, recentFailures };
 }
 
+/** Local development only: the messages contain sign-in codes. Throws anywhere else, whoever calls it. */
 export function readOutbox(limit = 50) {
+  if (!isLocal() || env().EMAIL_TRANSPORT !== "outbox") throw new Error("The outbox exists only in local development");
   if (!fs.existsSync(outboxDir())) return [];
   return fs.readdirSync(outboxDir()).filter((f) => f.endsWith(".json")).sort().reverse().slice(0, limit)
     .map((f) => JSON.parse(fs.readFileSync(path.join(outboxDir(), f), "utf8")) as Email & { id: string; at: string; from: string });

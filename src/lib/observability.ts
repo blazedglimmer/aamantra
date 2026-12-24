@@ -59,7 +59,7 @@ async function sentryTransport(ev: ErrorEvent) {
   if (!d) return;
   const event = {
     event_id: ev.eventId, timestamp: Date.now() / 1000, platform: "node", level: ev.level,
-    environment: process.env.SENTRY_ENVIRONMENT || process.env.APP_ENV || "local",
+    environment: process.env.SENTRY_ENVIRONMENT || process.env.APP_ENV || "unknown",
     release: process.env.SENTRY_RELEASE || undefined, server_name: undefined,
     tags: { area: ev.area }, extra: ev.fields,
     exception: { values: [{ type: ev.type, value: ev.message, stacktrace: { frames: ev.stack.reverse().map((f) => ({ function: f })) } }] },

@@ -1,6 +1,7 @@
 // Environment configuration, validated once on first use (not at import, so `next build` can
 // prerender static routes without secrets). Every environment has its own values (D54).
 import { z } from "zod";
+import { hostingPlatform, isLoopbackUrl } from "./loopback.ts";
 
 const bool = (d: boolean) => z.enum(["true", "false"]).default(d ? "true" : "false").transform((v) => v === "true");
 const list = z.string().default("").transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean));
@@ -9,7 +10,8 @@ const secret = z.string().min(32, "must be at least 32 characters");
 const Schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   APP_URL: z.url(),
-  APP_ENV: z.enum(["local", "staging", "production"]).default("local"),
+  // No default: a deployment that forgets it must not start in local mode, which shows sign-in codes.
+  APP_ENV: z.enum(["local", "staging", "production"], { error: "must be set to local, staging or production" }),
   DATABASE_URL: z.string().min(1),
   BETTER_AUTH_SECRET: secret,
   ADMIN_EMAILS: list,
@@ -75,6 +77,15 @@ function deploymentProblems(e: Env): string[] {
   }
   return p;
 }
+
+// APP_ENV=local switches the deployment checks off and shows emails at /dev/outbox, so it is accepted only
+// on a developer's own computer.
+function localProblems(e: Env): string[] {
+  const p: string[] = [], platform = hostingPlatform(process.env);
+  if (platform) p.push(`APP_ENV=local is refused on a hosting platform (${platform} is set)`);
+  if (!isLoopbackUrl(e.APP_URL)) p.push("APP_ENV=local needs an APP_URL on this computer (localhost)");
+  return p;
+}
 let cached: Env | undefined;
 
 export function env(): Env {
@@ -85,12 +96,10 @@ export function env(): Env {
     throw new Error(`Invalid environment configuration: ${issues}`);
   }
   const e = parsed.data;
-  // Safety rails that must hold outside local development. All problems are listed at once, by name:
-  // values are never printed.
-  if (e.APP_ENV !== "local") {
-    const problems = deploymentProblems(e);
-    if (problems.length) throw new Error(`Invalid ${e.APP_ENV} configuration: ${problems.join("; ")}`);
-  }
+  // Safety rails for deployments, and for calling something local. All problems are listed at once, by
+  // name: values are never printed.
+  const problems = e.APP_ENV === "local" ? localProblems(e) : deploymentProblems(e);
+  if (problems.length) throw new Error(`Invalid ${e.APP_ENV} configuration: ${problems.join("; ")}`);
   if (e.EMAIL_TRANSPORT === "resend" && !e.RESEND_API_KEY) throw new Error("RESEND_API_KEY is required for EMAIL_TRANSPORT=resend");
   cached = e;
   return e;

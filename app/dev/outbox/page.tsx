@@ -1,13 +1,22 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { isLocal } from "@/src/lib/env.ts";
+import { connection } from "next/server";
+import { env, isLocal } from "@/src/lib/env.ts";
+import { isLoopbackRequest } from "@/src/lib/loopback.ts";
 import { readOutbox } from "@/src/lib/email/send.ts";
 
 export const metadata: Metadata = { title: "Dev outbox" };
 
+// Missing or invalid configuration counts as "not local".
+const visible = async () => { try { return isLocal() && env().EMAIL_TRANSPORT === "outbox" && isLoopbackRequest(await headers()); } catch { return false; } };
+
 // Local development only: emails are written to .data/outbox instead of being sent.
-export default function Outbox() {
-  if (!isLocal()) notFound();
+export default async function Outbox() {
+  // Before anything is read: without this the page is prerendered, and `next build` packs the builder's
+  // local emails, sign-in codes included, into the output, where no run-time check can hide them.
+  await connection();
+  if (!(await visible())) notFound();
   const mails = readOutbox(50);
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">

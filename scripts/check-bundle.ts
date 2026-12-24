@@ -1,7 +1,8 @@
 // After `npm run build`: checks what each server function would ship (Next's file traces).
 //   - no local data, env files, tests, documents or repository internals;
 //   - under the host's 250 MB uncompressed limit (Vercel Functions; verify when the plan is chosen);
-//   - every route that renders has the print fonts and Chromium.
+//   - every route that renders has the print fonts and Chromium;
+//   - no prerendered page contains the local outbox (emails and sign-in codes).
 //   npm run check:bundle
 import fs from "node:fs";
 import path from "node:path";
@@ -29,6 +30,13 @@ for (const f of fs.readdirSync(base, { recursive: true }) as string[]) {
     if (!rel.some((x) => x.endsWith("@sparticuz/chromium/bin/chromium.br"))) problems.push(`${route}: Chromium is missing`);
     if (rel.filter((x) => /^public\/fonts\/[^/]+\.ttf$/.test(x)).length < 11) problems.push(`${route}: print fonts are missing`);
   }
+}
+// Prerendered output is served as it is, whatever the run-time configuration says. The local outbox must
+// not be in it: neither its page text (also checked where the outbox is empty) nor any synthetic address.
+for (const f of fs.readdirSync(base, { recursive: true }) as string[]) {
+  if (!/\.(rsc|html|body|meta)$/.test(f)) continue;
+  const text = fs.readFileSync(path.join(base, f), "utf8");
+  if (/Nothing here was sent|@example\.test/.test(text)) problems.push(`${f.replace(/\\/g, "/")}: prerendered local emails`);
 }
 for (const r of RENDERS) if (!seen.has(r)) problems.push(`${r}: no trace found`);
 for (const [r, mb] of sizes.sort((a, b) => b[1] - a[1]).slice(0, 6)) console.log(`${mb.toFixed(1).padStart(7)} MB  ${r}`);
