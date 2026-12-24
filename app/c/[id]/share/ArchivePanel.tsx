@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { archivePlanAction, prepareArchiveFileAction } from "../../../_actions/publishing";
 import { Spinner } from "../../../_components/ui";
+import { share as ui } from "@/src/ui/text.ts";
 
 type Item = { kind: string; locale: string; label: string; state: "waiting" | "working" | "ready" | "failed" };
 
@@ -28,26 +29,26 @@ export function ArchivePanel({ id }: { id: string }) {
         show(i, r.ok ? "ready" : "failed");
         if (!r.ok) { setError(r.message); if (r.code === "RATE_LIMITED") return; }
       }
-    } catch { setError("We couldn't reach Aamantra. Check your connection and try again."); }
+    } catch { setError(ui.weCouldntReachAamantraCheck); }
     finally { setBusy(false); }
   }
 
   const ready = items?.filter((i) => i.state === "ready").length ?? 0;
   const done = items !== null && !busy && ready === items.length;
-  const TEXT = { waiting: "Waiting", working: "Making…", ready: "Ready", failed: "Failed" } as const;
+  const TEXT = { waiting: ui.waiting, working: ui.making, ready: ui.ready, failed: ui.failed } as const;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-ink-2">Keep everything in one ZIP file: the finished invitation in every language, your photos and all the text you typed.</p>
+      <p className="text-sm text-ink-2">{ui.keepEverythingInOneZip}</p>
       {items && items.length > 0 && (
-        <ul className="divide-y divide-line rounded-xl border border-line text-sm" aria-label="Files in the archive">
+        <ul className="divide-y divide-line rounded-xl border border-line text-sm" aria-label={ui.filesInTheArchive}>
           {items.map((i) => <li key={i.kind + i.locale} className="flex justify-between gap-3 px-4 py-2"><span>{i.label}</span><span className={i.state === "failed" ? "font-semibold text-danger" : "text-ink-3"}>{TEXT[i.state]}</span></li>)}
         </ul>
       )}
-      <p role="status" className="text-sm text-ink-2">{busy ? (items ? `Making your files: ${ready} of ${items.length} ready.` : "Checking your files…") : done ? `Your archive is ready${photos ? `, with ${photos} photo${photos === 1 ? "" : "s"}` : ""}.` : ""}</p>
+      <p role="status" className="text-sm text-ink-2">{busy ? (items ? ui.makingYourFilesOfReady(ready, items.length) : ui.checkingYourFiles) : done ? ui.archiveReady(photos) : ""}</p>
       {error && <p role="alert" className="notice notice-error">{error}</p>}
       {done
-        ? <a className="btn btn-primary" href={`/c/${id}/download?what=archive`}>Download the archive (ZIP)</a>
-        : <button type="button" className="btn btn-secondary" disabled={busy} onClick={prepare}>{busy && <Spinner />}{items && !busy ? "Try the missing files again" : "Prepare the archive"}</button>}
+        ? <a className="btn btn-primary" href={`/c/${id}/download?what=archive`}>{ui.downloadTheArchiveZip}</a>
+        : <button type="button" className="btn btn-secondary" disabled={busy} onClick={prepare}>{busy && <Spinner />}{items && !busy ? ui.tryTheMissingFilesAgain : ui.prepareTheArchive}</button>}
     </div>
   );
 }

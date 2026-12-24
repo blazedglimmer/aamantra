@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ActionResult } from "@/src/lib/errors.ts";
 import { useAction } from "../../../../_components/ui";
+import { builder as ui } from "@/src/ui/text.ts";
 
 export const AUTOSAVE_MS = 2500;
 
@@ -108,10 +109,10 @@ export function useSave<I>(
   const discardBackup = () => { setBackup(null); if (key) try { localStorage.removeItem(key); } catch { /* storage unavailable */ } };
 
   const conflict = a.conflict || autoConflict;
-  const error = a.error ?? (autoConflict ? "This invitation was changed somewhere else, so your latest edits were not saved. Reload to see the latest version." : null);
-  const status = a.pending || auto === "saving" ? "Saving…"
-    : dirty ? (auto === "invalid" ? "Not saved yet: finish the fields above" : auto === "failed" ? "Not saved: kept on this device" : "Unsaved changes")
-    : saved ? "All changes saved" : "";
+  const error = a.error ?? (autoConflict ? ui.thisInvitationWasChangedSomewhere : null);
+  const status = a.pending || auto === "saving" ? ui.saving
+    : dirty ? (auto === "invalid" ? ui.notSavedYetFinishThe : auto === "failed" ? ui.notSavedKeptOnThis : ui.unsavedChanges)
+    : saved ? ui.allChangesSaved : "";
   return {
     save, pending: a.pending, error, conflict, dirty, saved, rev, status,
     backup: backup && opts?.restore ? { at: backup.at, restore: restoreBackup, discard: discardBackup } : null,

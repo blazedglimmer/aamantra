@@ -1,0 +1,17 @@
+export const report = {
+  pretendsToBeSomeoneElse: "Pretends to be someone else",
+  sharesPrivateInformation: "Shares private information",
+  harassmentOrHate: "Harassment or hate",
+  spamOrAScam: "Spam or a scam",
+  usesMyPhotoOrWork: "Uses my photo or work without permission",
+  somethingElse: "Something else",
+  thankYouOurTeamWill: "Thank you. Our team will look at this invitation. If you left an email address, we may contact you.",
+  whatsWrong: "What's wrong?",
+  detailsOptional: "Details (optional)",
+  yourEmailOptional: "Your email (optional)",
+  onlyUsedToFollowUp: "Only used to follow up on this report.",
+  sendReport: "Send report",
+  reportAnInvitation: "Report an invitation",
+  reportThisInvitation: "Report this invitation",
+  tellUsIfThisInvitation: "Tell us if this invitation is harmful, misleading, or uses your information without permission. Reports are reviewed by a person.",
+};

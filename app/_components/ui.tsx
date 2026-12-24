@@ -2,6 +2,7 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { unstable_rethrow } from "next/navigation";
 import type { ActionResult } from "@/src/lib/errors.ts";
+import { common as ui } from "@/src/ui/text.ts";
 
 export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<ActionResult<T>>) {
   const [pending, start] = useTransition();
@@ -13,7 +14,7 @@ export function useAction<A extends unknown[], T>(fn: (...a: A) => Promise<Actio
       let r: ActionResult<T>;
       try { r = await fn(...a); } catch (e) {
         unstable_rethrow(e); // a redirect from the server
-        r = { ok: false, code: "INVALID", message: "We couldn't reach Aamantra. Check your connection and try again." };
+        r = { ok: false, code: "INVALID", message: ui.weCouldntReachAamantraCheck };
       }
       if (!r.ok) { setError(r.message); setConflict(r.code === "CONFLICT"); }
       resolve(r);
@@ -27,7 +28,7 @@ export function ErrorNote({ error, conflict }: { error: string | null; conflict?
   return (
     <div role="alert" className="notice notice-error flex items-center justify-between gap-3">
       <span>{error}</span>
-      {conflict && <button type="button" className="btn btn-secondary btn-sm" onClick={() => location.reload()}>Reload latest</button>}
+      {conflict && <button type="button" className="btn btn-secondary btn-sm" onClick={() => location.reload()}>{ui.reloadLatest}</button>}
     </div>
   );
 }
@@ -47,10 +48,10 @@ export function Spinner() {
 }
 
 // With autosave the primary button stays enabled: when everything is saved it just moves on.
-export function SaveBar({ pending, dirty, saved, onSave, label = "Save", status }: { pending: boolean; dirty: boolean; saved: boolean; onSave: () => void; label?: string; status?: string }) {
+export function SaveBar({ pending, dirty, saved, onSave, label = ui.save, status }: { pending: boolean; dirty: boolean; saved: boolean; onSave: () => void; label?: string; status?: string }) {
   return (
     <div className="sticky bottom-0 z-10 -mx-4 mt-8 flex items-center justify-end gap-3 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <span className="text-sm text-ink-3" role="status" aria-live="polite">{status ?? (pending ? "Saving…" : dirty ? "Unsaved changes" : saved ? "All changes saved" : "")}</span>
+      <span className="text-sm text-ink-3" role="status" aria-live="polite">{status ?? (pending ? ui.saving : dirty ? ui.unsavedChanges : saved ? ui.allChangesSaved : "")}</span>
       <button type="button" className="btn btn-primary" disabled={pending || (status === undefined && !dirty)} onClick={onSave}>{pending && <Spinner />}{label}</button>
     </div>
   );
@@ -61,10 +62,10 @@ export function RestoreNote({ backup }: { backup: { at: number; restore: () => v
   if (!backup) return null;
   return (
     <div role="status" className="notice notice-warn flex flex-wrap items-center justify-between gap-3">
-      <span>You have unsaved edits from {new Date(backup.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} kept on this device.</span>
+      <span>{ui.youHaveUnsavedEditsFrom} {new Date(backup.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} {ui.keptOnThisDevice}</span>
       <span className="flex gap-2">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={backup.restore}>Restore them</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={backup.discard}>Discard</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={backup.restore}>{ui.restoreThem}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={backup.discard}>{ui.discard}</button>
       </span>
     </div>
   );

@@ -24,8 +24,9 @@ import { FamilyStep } from "../_steps/FamilyStep";
 import { WordsStep } from "../_steps/WordsStep";
 import { DesignStep } from "../_steps/DesignStep";
 import { PhotosStep } from "../_steps/PhotosStep";
+import { builder as ui } from "@/src/ui/text.ts";
 
-export const metadata: Metadata = { title: "Edit invitation" };
+export const metadata: Metadata = { title: ui.editInvitation };
 
 export default async function EditPage({ params, searchParams }: PageProps<"/c/[id]/edit/[step]">) {
   const { id, step } = await params;
@@ -76,35 +77,35 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
     case "review":
       body = (
         <div className="space-y-6">
-          {blocking.length === 0 ? <p className="notice notice-ok">Everything needed is filled in{c.designKey ? "" : " — choose a design to continue"}.</p> : <p className="notice notice-warn">A few things are missing before you can publish.</p>}
+          {blocking.length === 0 ? <p className="notice notice-ok">{ui.everythingNeededIsFilledIn}{c.designKey ? "" : ui.chooseADesignToContinue}.</p> : <p className="notice notice-warn">{ui.aFewThingsAreMissing}</p>}
           {issues.length > 0 && (
             <ul className="card divide-y divide-line">
               {issues.map((i, n) => (
                 <li key={n} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
-                  <span><span className={`chip mr-2 ${blocking.includes(i) ? "chip-alert" : "chip-pending"}`}>{blocking.includes(i) ? "Needed" : "Check"}</span>{i.message}</span>
-                  <Link href={`/c/${id}/edit/${i.step}`} className="btn btn-ghost btn-sm" aria-label={`Fix: ${i.message}`}>Fix</Link>
+                  <span><span className={`chip mr-2 ${blocking.includes(i) ? "chip-alert" : "chip-pending"}`}>{blocking.includes(i) ? ui.needed : ui.check}</span>{i.message}</span>
+                  <Link href={`/c/${id}/edit/${i.step}`} className="btn btn-ghost btn-sm" aria-label={ui.fixIssue(i.message)}>{ui.fix}</Link>
                 </li>
               ))}
             </ul>
           )}
           {locales.length > 1 && <BilingualCheck id={id} rows={bilingualRows(src)} locales={locales} />}
           <div className="card p-5">
-            <h3 className="font-bold">Download a draft</h3>
-            <p className="mt-1 text-sm text-ink-2">Draft files have no QR code and are marked as drafts in the file name. Share them with family for a check.</p>
+            <h3 className="font-bold">{ui.downloadADraft}</h3>
+            <p className="mt-1 text-sm text-ink-2">{ui.draftFilesHaveNoQr}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {locales.map((l) => (
                 <span key={l} className="flex flex-wrap gap-2">
-                  <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=draft&kind=PDF_A5&locale=${l}`}>A5 PDF · {l.toUpperCase()}</a>
-                  <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=draft&kind=PNG_STORY&locale=${l}`}>Story image · {l.toUpperCase()}</a>
+                  <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=draft&kind=PDF_A5&locale=${l}`}>{ui.a5Pdf} · {l.toUpperCase()}</a>
+                  <a className="btn btn-secondary btn-sm" href={`/c/${id}/download?what=draft&kind=PNG_STORY&locale=${l}`}>{ui.storyImage} · {l.toUpperCase()}</a>
                 </span>
               ))}
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
             {blocking.length === 0 && c.designKey
-              ? <Link href={`/c/${id}/share`} className="btn btn-primary">Continue to publish</Link>
-              : <button type="button" className="btn btn-primary" disabled>Continue to publish</button>}
-            <Link href={`/c/${id}/preview`} className="btn btn-secondary">Full preview</Link>
+              ? <Link href={`/c/${id}/share`} className="btn btn-primary">{ui.continueToPublish}</Link>
+              : <button type="button" className="btn btn-primary" disabled>{ui.continueToPublish}</button>}
+            <Link href={`/c/${id}/preview`} className="btn btn-secondary">{ui.fullPreview}</Link>
           </div>
         </div>
       );
@@ -118,12 +119,12 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <Link href="/dashboard" className="text-sm text-ink-3 hover:text-ink">← My invitations</Link>
+            <Link href="/dashboard" className="text-sm text-ink-3 hover:text-ink">← {ui.myInvitations}</Link>
             <h1 className="mt-1 truncate text-2xl font-bold" lang={src.primaryLocale}>{nameLine(src.principals.map((p) => p.name), src.primaryLocale as Locale)}</h1>
           </div>
-          <div className="flex items-center gap-2"><span className={chip.cls}>{chip.text}</span><Link href={`/c/${id}/share`} className="btn btn-secondary btn-sm">Share</Link></div>
+          <div className="flex items-center gap-2"><span className={chip.cls}>{chip.text}</span><Link href={`/c/${id}/share`} className="btn btn-secondary btn-sm">{ui.share}</Link></div>
         </div>
-        <nav aria-label="Builder steps" className="mt-5 overflow-x-auto">
+        <nav aria-label={ui.builderSteps} className="mt-5 overflow-x-auto">
           <ol className="flex min-w-max gap-1 rounded-full border border-line bg-card p-1">
             {STEPS.map((s, i) => (
               <li key={s.key}>
@@ -135,7 +136,7 @@ export default async function EditPage({ params, searchParams }: PageProps<"/c/[
           </ol>
         </nav>
         <details className="mt-4 rounded-xl border border-line bg-card lg:hidden">
-          <summary className="cursor-pointer px-4 py-3 font-semibold">Show the preview</summary>
+          <summary className="cursor-pointer px-4 py-3 font-semibold">{ui.showThePreview}</summary>
           <div className="px-2 pb-4"><PreviewPane id={id} revision={c.revision} locales={locales} primary={src.primaryLocale} /></div>
         </details>
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">

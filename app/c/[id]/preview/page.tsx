@@ -7,8 +7,9 @@ import { AppError } from "@/src/lib/errors.ts";
 import type { Locale } from "@/src/modules/content/locales.ts";
 import { SiteHeader } from "../../../_components/SiteHeader";
 import { PreviewPane } from "../edit/PreviewPane";
+import { builder as ui } from "@/src/ui/text.ts";
 
-export const metadata: Metadata = { title: "Preview" };
+export const metadata: Metadata = { title: ui.preview };
 
 export default async function PreviewPage({ params }: PageProps<"/c/[id]/preview">) {
   const { id } = await params;
@@ -20,12 +21,12 @@ export default async function PreviewPage({ params }: PageProps<"/c/[id]/preview
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={`/c/${id}/edit/review`} className="text-sm text-ink-3 hover:text-ink">← Back to editing</Link>
-          <Link href={`/c/${id}/share`} className="btn btn-primary btn-sm">Share & publish</Link>
+          <Link href={`/c/${id}/edit/review`} className="text-sm text-ink-3 hover:text-ink">← {ui.backToEditing}</Link>
+          <Link href={`/c/${id}/share`} className="btn btn-primary btn-sm">{ui.sharePublish}</Link>
         </div>
-        <h1 className="sr-only">Preview</h1>
+        <h1 className="sr-only">{ui.preview}</h1>
         <div className="mt-6 flex justify-center"><PreviewPane id={id} revision={c.revision} locales={c.contentLocales as Locale[]} primary={c.primaryLocale as Locale} /></div>
-        <p className="mt-4 text-center text-sm text-ink-3">This is how guests will see your invitation on a phone.</p>
+        <p className="mt-4 text-center text-sm text-ink-3">{ui.thisIsHowGuestsWill}</p>
       </main>
     </>
   );

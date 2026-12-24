@@ -4,8 +4,9 @@ import { safeNext } from "@/src/lib/safe-next.ts";
 import { getSession } from "@/src/modules/auth/session.ts";
 import { Logo } from "../_components/Logo";
 import { SignInForm } from "./SignInForm";
+import { signIn as ui } from "@/src/ui/text.ts";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: ui.signIn };
 
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
@@ -16,8 +17,8 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="card p-8">
-          <h1 className="text-2xl font-bold">Sign in</h1>
-          <p className="mt-2 text-sm text-ink-2">Aamantra is in a closed beta. Use the email address your invitation was sent to.</p>
+          <h1 className="text-2xl font-bold">{ui.signIn}</h1>
+          <p className="mt-2 text-sm text-ink-2">{ui.aamantraIsInAClosed}</p>
           <div className="mt-6"><SignInForm next={next} /></div>
         </div>
       </div>

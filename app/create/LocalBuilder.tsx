@@ -9,6 +9,7 @@ import { BasicsFields } from "../c/[id]/edit/_steps/BasicsStep";
 import { PrincipalEditor, type Principal } from "../c/[id]/edit/_steps/NamesStep";
 import { newId } from "../c/[id]/edit/_steps/common";
 import { DRAFT_KEY } from "./draft";
+import { tryBuilder as ui } from "@/src/ui/text.ts";
 
 type Basics = { type: "WEDDING" | "ENGAGEMENT" | "CUSTOM"; typeLabel: Record<string, string> | null; traditionPack: string; contentLocales: Locale[]; primaryLocale: Locale; numerals: "native" | "latin" };
 type Draft = { clientDraftId: string; basics: Basics; principals: Principal[]; designKey: string | null; palette: string | null; voice: "classical" | "contemporary" | null };
@@ -39,29 +40,29 @@ export function LocalBuilder({ cssHref, available, opts, designs }: { cssHref: s
     try { return webShell({ idoc: assembleIdoc(src), active: d.basics.primaryLocale, mode: "preview", cssHref, asset: () => "/" }); } catch { return ""; }
   }, [d, cssHref]);
 
-  if (!d) return <p className="text-ink-3">Loading…</p>;
+  if (!d) return <p className="text-ink-3">{ui.loading}</p>;
   const o = opts[d.basics.traditionPack] ?? opts["custom@1"];
   const set = (p: Partial<Draft>) => { setD({ ...d, ...p }); setEdited(true); };
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-8">
-        <p className="notice notice-info">This draft is saved only in this browser. Sign in with your beta invitation to keep it and finish your invitation.</p>
+        <p className="notice notice-info">{ui.thisDraftIsSavedOnly}</p>
         <div className="card p-6"><BasicsFields v={d.basics} set={(b) => set({ basics: b })} available={available} /></div>
         {d.principals.map((p, i) => (
           <div key={p.id} className="card p-6"><PrincipalEditor p={p} n={i + 1} locales={d.basics.contentLocales} opts={o} set={(np) => set({ principals: d.principals.map((x, j) => (j === i ? np : x)) })} /></div>
         ))}
         <div className="card p-6">
-          <span className="label">Design</span>
+          <span className="label">{ui.design}</span>
           <div className="flex flex-wrap gap-2">{designs.map((x) => <button key={x.key} type="button" aria-pressed={d.designKey === x.key} className={`rounded-full border px-4 py-2 text-sm font-semibold ${d.designKey === x.key ? "border-accent bg-accent-soft text-accent" : "border-line-2 bg-card"}`} onClick={() => set({ designKey: x.key })}>{x.name}</button>)}</div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/sign-in?next=/welcome" className="btn btn-primary px-6 py-3">Sign in to save</Link>
-          <button type="button" className="btn btn-ghost" onClick={() => { localStorage.removeItem(DRAFT_KEY); setD(null); location.reload(); }}>Start over</button>
+          <Link href="/sign-in?next=/welcome" className="btn btn-primary px-6 py-3">{ui.signInToSave}</Link>
+          <button type="button" className="btn btn-ghost" onClick={() => { localStorage.removeItem(DRAFT_KEY); setD(null); location.reload(); }}>{ui.startOver}</button>
         </div>
       </div>
       <aside>
         <div className="sticky top-24 mx-auto h-[640px] w-[340px] max-w-full overflow-hidden rounded-[2.2rem] border-[10px] border-ink bg-white shadow-lift">
-          <iframe title="Live preview" srcDoc={preview} sandbox="allow-same-origin" className="h-full w-full border-0" />
+          <iframe title={ui.livePreview} srcDoc={preview} sandbox="allow-same-origin" className="h-full w-full border-0" />
         </div>
       </aside>
     </div>

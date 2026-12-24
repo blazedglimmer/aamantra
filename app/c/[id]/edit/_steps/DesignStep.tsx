@@ -3,6 +3,7 @@ import { useState } from "react";
 import { saveDesignAction } from "../../../../_actions/celebrations";
 import { ErrorNote, SaveBar, RestoreNote } from "../../../../_components/ui";
 import { useSave } from "./useSave";
+import { builder as ui } from "@/src/ui/text.ts";
 
 export type DesignMeta = { key: string; name: string; lead: string; description: string };
 export type PaletteMeta = { key: string; name: string; inspiration: string; paper: string; accent: string; accent2: string; ink: string };
@@ -11,7 +12,7 @@ type Movable = "family" | "gallery" | "letter" | "blessing";
 type Design = { designKey: string; palette: string; voice: "classical" | "contemporary"; sections: { key: SectionKey; visible: boolean }[]; order: Movable[] | null };
 
 // Sections a creator may hide (the names, date and events always show), and the ones they may reorder.
-const OPTIONAL: [SectionKey, string][] = [["intro", "Opening words"], ["family", "Family"], ["gallery", "Photos"], ["letter", "Letter"], ["blessing", "Blessing"], ["rsvp", "Contact and RSVP note"], ["qr", "QR code on the printed card"]];
+const OPTIONAL: [SectionKey, string][] = [["intro", ui.openingWords], ["family", ui.family], ["gallery", ui.photos], ["letter", ui.letter], ["blessing", ui.blessing], ["rsvp", ui.contactAndRsvpNote], ["qr", ui.qrCodeOnThePrinted]];
 const MOVABLE_DEFAULT: Movable[] = ["family", "gallery", "letter", "blessing"];
 const LABEL = Object.fromEntries(OPTIONAL) as Record<SectionKey, string>;
 
@@ -23,8 +24,8 @@ function Sections({ d, set }: { d: Design; set: (p: Partial<Design>) => void }) 
   return (
     <div className="grid gap-6 sm:grid-cols-2">
       <fieldset>
-        <legend className="label">Sections to show</legend>
-        <p className="mb-2 text-xs text-ink-3">Names, the date and the events always show.</p>
+        <legend className="label">{ui.sectionsToShow}</legend>
+        <p className="mb-2 text-xs text-ink-3">{ui.namesTheDateAndThe}</p>
         <div className="space-y-2">
           {OPTIONAL.map(([k, label]) => (
             <label key={k} className="flex items-center gap-2 text-sm text-ink-2"><input type="checkbox" className="accent-accent" checked={visible(k)} onChange={(e) => toggle(k, e.target.checked)} />{label}</label>
@@ -32,19 +33,19 @@ function Sections({ d, set }: { d: Design; set: (p: Partial<Design>) => void }) 
         </div>
       </fieldset>
       <fieldset>
-        <legend className="label">Order after the events</legend>
-        <ol className="space-y-2" aria-label="Section order">
+        <legend className="label">{ui.orderAfterTheEvents}</legend>
+        <ol className="space-y-2" aria-label={ui.sectionOrder}>
           {order.map((k, i) => (
             <li key={k} className={`flex items-center justify-between gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm ${visible(k) ? "" : "text-ink-3"}`}>
-              <span>{i + 1}. {LABEL[k]}{visible(k) ? "" : " (hidden)"}</span>
+              <span>{i + 1}. {LABEL[k]}{visible(k) ? "" : ui.hiddenSuffix}</span>
               <span className="flex gap-1">
-                <button type="button" className="btn btn-ghost btn-sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move ${LABEL[k]} up`}>↑</button>
-                <button type="button" className="btn btn-ghost btn-sm" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={`Move ${LABEL[k]} down`}>↓</button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={ui.moveUp(LABEL[k])}>↑</button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={ui.moveDown(LABEL[k])}>↓</button>
               </span>
             </li>
           ))}
         </ol>
-        {d.order && <button type="button" className="mt-2 text-sm font-semibold text-accent underline" onClick={() => set({ order: null })}>Use the design&apos;s order</button>}
+        {d.order && <button type="button" className="mt-2 text-sm font-semibold text-accent underline" onClick={() => set({ order: null })}>{ui.useTheDesignsOrder}</button>}
       </fieldset>
     </div>
   );
@@ -65,9 +66,9 @@ export function DesignStep({ chosen, id, revision, initial, designs, palettes, n
   const set = (p: Partial<Design>) => { setD({ ...d, ...p }); s.touch(); };
   return (
     <div className="space-y-8">
-      <p className="notice notice-warn">These designs are beta candidates. The final design set is being chosen with families and designers; your invitation will keep working if designs change.</p>
+      <p className="notice notice-warn">{ui.theseDesignsAreBetaCandidates}</p>
       <fieldset>
-        <legend className="label">Layout</legend>
+        <legend className="label">{ui.layout}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {designs.map((x) => (
             <label key={x.key} className={`card cursor-pointer p-5 transition ${d.designKey === x.key ? "border-accent ring-4 ring-accent/10" : "hover:border-line-2"}`}>
@@ -80,7 +81,7 @@ export function DesignStep({ chosen, id, revision, initial, designs, palettes, n
         </div>
       </fieldset>
       <fieldset>
-        <legend className="label">Colours</legend>
+        <legend className="label">{ui.colours}</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {palettes.map((p) => (
             <label key={p.key} className={`flex cursor-pointer items-center gap-4 rounded-xl border bg-card p-3 ${d.palette === p.key ? "border-accent ring-4 ring-accent/10" : "border-line"}`}>
@@ -92,12 +93,12 @@ export function DesignStep({ chosen, id, revision, initial, designs, palettes, n
         </div>
       </fieldset>
       <fieldset>
-        <legend className="label">Lettering</legend>
+        <legend className="label">{ui.lettering}</legend>
         <div className="flex flex-wrap gap-3">
           {(["classical", "contemporary"] as const).map((v) => (
             <label key={v} className={`cursor-pointer rounded-xl border px-4 py-3 ${d.voice === v ? "border-accent bg-accent-soft/40" : "border-line bg-card"}`}>
               <input type="radio" name="voice" className="sr-only" checked={d.voice === v} onChange={() => set({ voice: v })} />
-              <span className={`text-lg ${v === "classical" ? "font-serif" : "font-sans font-bold"}`}><span lang="mr">शुभविवाह</span> · Wedding</span>
+              <span className={`text-lg ${v === "classical" ? "font-serif" : "font-sans font-bold"}`}><span lang="mr">{ui.letteringSampleMr}</span> · {ui.wedding}</span>
               <span className="block text-xs capitalize text-ink-3">{v}</span>
             </label>
           ))}
@@ -106,7 +107,7 @@ export function DesignStep({ chosen, id, revision, initial, designs, palettes, n
       <Sections d={d} set={set} />
       <ErrorNote error={s.error} conflict={s.conflict} />
       <RestoreNote backup={s.backup} />
-      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(d, next)} status={s.status} label="Save and continue" />
+      <SaveBar pending={s.pending} dirty={s.dirty} saved={s.saved} onSave={() => s.save(d, next)} status={s.status} label={ui.saveAndContinue} />
     </div>
   );
 }

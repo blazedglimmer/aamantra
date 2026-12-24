@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { adminState, getSession } from "@/src/modules/auth/session.ts";
 import { SiteHeader } from "../../_components/SiteHeader";
 import { Enrol, StepUp } from "./VerifyForms";
+import { admin as ui } from "@/src/ui/text.ts";
 
-export const metadata: Metadata = { title: "Admin verification" };
+export const metadata: Metadata = { title: ui.adminVerification };
 
 export default async function VerifyPage() {
   const s = await getSession();
@@ -17,9 +18,9 @@ export default async function VerifyPage() {
       <SiteHeader />
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-12">
         <div className="card p-8">
-          <h1 className="text-2xl font-bold">Admin verification</h1>
+          <h1 className="text-2xl font-bold">{ui.adminVerification}</h1>
           <div className="mt-6">
-            {st === "session-too-old" ? <p className="notice notice-warn">For security, admin sessions last 12 hours. Please sign out and sign in again.</p> : st === "needs-enrolment" ? <Enrol /> : <StepUp />}
+            {st === "session-too-old" ? <p className="notice notice-warn">{ui.forSecurityAdminSessionsLast}</p> : st === "needs-enrolment" ? <Enrol /> : <StepUp />}
           </div>
         </div>
       </main>

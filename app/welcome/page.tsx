@@ -4,8 +4,9 @@ import { hasCurrentConsents } from "@/src/modules/auth/consent.ts";
 import { safeNext } from "@/src/lib/safe-next.ts";
 import { Logo } from "../_components/Logo";
 import { WelcomeFlow } from "./WelcomeFlow";
+import { welcome as ui } from "@/src/ui/text.ts";
 
-export const metadata: Metadata = { title: "Welcome" };
+export const metadata: Metadata = { title: ui.welcome };
 
 export default async function WelcomePage({ searchParams }: PageProps<"/welcome">) {
   const s = await requireUserPage("/welcome", { consent: false });
@@ -17,7 +18,7 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <div className="card p-8">
-          <h1 className="text-2xl font-bold">{needsConsent ? "Welcome to Aamantra" : "Welcome back"}</h1>
+          <h1 className="text-2xl font-bold">{needsConsent ? ui.welcomeToAamantra : ui.welcomeBack}</h1>
           <div className="mt-6"><WelcomeFlow needsConsent={needsConsent} next={next} name={s.user.name} /></div>
         </div>
       </div>

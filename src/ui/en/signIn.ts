@@ -1,0 +1,15 @@
+export const signIn = {
+  tooManyAttemptsPleaseWait: "Too many attempts. Please wait a few minutes.",
+  weCouldntSendACode: "We couldn't send a code. Check the address and try again.",
+  aamantraIsInviteOnlyDuring: "Aamantra is invite-only during the closed beta.",
+  thatCodeDidntWorkCheck: "That code didn't work. Check it, or ask for a new one.",
+  emailAddress: "Email address",
+  wellEmailYouA6: "We'll email you a 6-digit code. No password needed.",
+  emailMeACode: "Email me a code",
+  if: "If",
+  isOnTheBetaList: "is on the beta list, a code is on its way. It expires in 10 minutes.",
+  sixDigitCode: "6-digit code",
+  signIn: "Sign in",
+  useADifferentEmail: "Use a different email",
+  aamantraIsInAClosed: "Aamantra is in a closed beta. Use the email address your invitation was sent to.",
+};
