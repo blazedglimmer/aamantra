@@ -227,6 +227,21 @@ test("admin: a takedown needs a fresh code; the page goes offline and the creato
   assert.deepEqual(problems, []);
 }));
 
+test("trying the builder keeps a draft only after something was typed", async () => {
+  const ctx = await browser.createBrowserContext();
+  try {
+    const p = await ctx.newPage(); watch(p, "visitor");
+    await goto(p, "/create");
+    await p.waitForSelector('[aria-label="Name 1 (English)"]');
+    const stored = () => p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("aamantra:draft")).map((k) => localStorage.getItem(k)));
+    assert.deepEqual(await stored(), [], "only looking leaves nothing behind");
+    await fill(p, "Name 1 (English)", "Ira");
+    assert.match((await stored())[0] ?? "", /"Ira"/);
+    await p.reload({ waitUntil: "networkidle0" });
+    assert.equal(await p.$eval('[aria-label="Name 1 (English)"]', (e) => (e as HTMLInputElement).value), "Ira");
+  } finally { await ctx.close(); }
+});
+
 test("health and readiness answer without authentication and reveal nothing else", async () => {
   const h = await fetch(`${BASE}/api/health`), r = await fetch(`${BASE}/api/ready`);
   assert.deepEqual([h.status, await h.json()], [200, { ok: true }]);

@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
+import sharp from "sharp";
 import crypto from "node:crypto";
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import "../../scripts/load-env.ts";
@@ -177,6 +178,29 @@ async function clearAndType(p: Page, selector: string, text: string) {
   await p.keyboard.press("Backspace");
   await p.type(selector, text);
 }
+
+test("guest page: the entrance animation does not leave the names cropped", async () => {
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true });
+  const names = async (motion: "reduce" | "no-preference", css = "") => {
+    await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: motion }]);
+    await page.goto(`${BASE}/i/${slug}`, { waitUntil: "networkidle0" });
+    if (css) await page.evaluate((c) => { const s = new CSSStyleSheet(); s.replaceSync(c); document.adoptedStyleSheets = [s]; }, css);
+    await page.evaluate(async () => { await document.fonts.ready; await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))); });
+    const animated = await page.evaluate(() => document.getAnimations().length);
+    const r = await page.$eval("article[data-locale=mr] .names", (e) => { const b = e.getBoundingClientRect(); return { x: 0, y: b.top + scrollY - 30, width: innerWidth, height: b.height + 60 }; });
+    return { animated, px: await sharp(Buffer.from(await page.screenshot({ clip: r }))).greyscale().raw().toBuffer() };
+  };
+  try {
+    const still = await names("reduce"), moved = await names("no-preference");
+    // Ink that is there without the animation and missing after it. Smoothing differs by shades, not by ink.
+    const lost = (px: Buffer) => { let n = 0; for (let i = 0; i < px.length; i++) if (still.px[i] < 90 && px[i] > 200) n++; return n; };
+    assert.ok(moved.animated > 0, "the animation ran");
+    assert.equal(moved.px.length, still.px.length);
+    const cropped = lost((await names("no-preference", ".s-web .names .pname{clip-path:inset(0)!important}")).px);
+    assert.ok(cropped > 100, `the measurement notices cropping (${cropped} px)`);
+    assert.equal(lost(moved.px), 0, "vowel signs above the line must not be cropped");
+  } finally { await page.emulateMediaFeatures([]); }
+});
 
 test("admin: TOTP enrolment, then a step-up unlocks the console and is audited", async () => {
   // Start from an un-enrolled synthetic admin so the journey can be rerun (local test data only).

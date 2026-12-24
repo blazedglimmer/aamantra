@@ -66,6 +66,51 @@ test("guest page, Marathi and English", async () => {
   assert.deepEqual(v, []);
 });
 
+// WCAG 1.4.10: at 320 CSS px (a 1280 px window at 400 % zoom) nothing needs sideways scrolling.
+test("reflow: public and guest pages fit 320 px", async () => {
+  await page.setViewport({ width: 320, height: 640, deviceScaleFactor: 1, isMobile: false });
+  const wide: string[] = [];
+  for (const u of ["/", "/create", "/sign-in", "/terms", "/privacy", `/i/${slug}`, `/i/${slug}?lang=en`, `/report/${slug}`]) {
+    await page.goto(BASE + u, { waitUntil: "networkidle0" });
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (w > 320) wide.push(`${u.replace(slug, "<slug>")}: ${w}px`);
+  }
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true });
+  assert.deepEqual(wide, []);
+});
+
+// Tabs through a page as a keyboard user would: every stop has a name and a visible focus mark, sits
+// inside the window, and the walk comes to an end (no trap).
+async function keyboardWalk(url: string) {
+  await page.goto(BASE + url, { waitUntil: "networkidle0" });
+  const problems: string[] = [];
+  let stops = 0;
+  for (; stops < 150; stops++) {
+    await page.keyboard.press("Tab");
+    const r = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement | null;
+      if (!e || e === document.body) return null;
+      if (e.tagName === "IFRAME") return { seen: false, bad: "" };
+      const seen = e.dataset.kb === "1"; e.dataset.kb = "1";
+      const input = e as HTMLInputElement, label = (e.getAttribute("aria-label") || e.getAttribute("title") || input.labels?.[0]?.innerText || e.innerText || "").trim();
+      const s = getComputedStyle(e), box = e.getBoundingClientRect(), host = e.classList.contains("sr-only") || box.width <= 1 ? e.closest("label") : null, hs = host && getComputedStyle(host);
+      const mark = (x: CSSStyleDeclaration | null) => !!x && ((x.outlineStyle !== "none" && parseFloat(x.outlineWidth) > 0) || x.boxShadow !== "none");
+      const b = host?.getBoundingClientRect() ?? box, visible = b.bottom > 0 && b.top < innerHeight;
+      const id = `${e.tagName.toLowerCase()} "${label.slice(0, 30)}"`;
+      return { seen, bad: [!label && "no name", !(mark(s) || mark(hs)) && "no focus mark", !visible && "outside the window"].filter(Boolean).map((x) => `${id}: ${x}`).join("; ") };
+    });
+    if (!r || r.seen) break;
+    if (r.bad) problems.push(`${url.replace(slug, "<slug>").replace(draftId, "<id>")} ${r.bad}`);
+  }
+  assert.ok(stops >= 2 && stops < 150, `${url}: ${stops} stops`);
+  return problems;
+}
+test("keyboard: public and guest pages", async () => {
+  const v: string[] = [];
+  for (const u of ["/", "/create", "/sign-in", `/i/${slug}`, `/report/${slug}`]) v.push(...await keyboardWalk(u));
+  assert.deepEqual(v, []);
+});
+
 test("signed-in: dashboard, settings and every builder step", async () => {
   await page.goto(BASE + "/sign-in", { waitUntil: "networkidle0" });
   await page.type("#email", "creator@example.test");
@@ -79,5 +124,11 @@ test("signed-in: dashboard, settings and every builder step", async () => {
   v.push(...await audit("dashboard", "/dashboard"), ...await audit("settings", "/settings"));
   for (const step of ["basics", "names", "events", "family", "words", "design", "photos", "review"]) v.push(...await audit(`builder-${step}`, `/c/${draftId}/edit/${step}`));
   v.push(...await audit("share", `/c/${draftId}/share`));
+  assert.deepEqual(v, []);
+});
+
+test("keyboard: dashboard, settings, every builder step and the share page", async () => {
+  const v: string[] = [];
+  for (const u of ["/dashboard", "/settings", ...["basics", "names", "design", "events", "family", "words", "photos", "review"].map((s) => `/c/${draftId}/edit/${s}`), `/c/${draftId}/share`]) v.push(...await keyboardWalk(u));
   assert.deepEqual(v, []);
 });

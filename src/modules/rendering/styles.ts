@@ -36,8 +36,8 @@ const BASE = `
 .ev-date{font-weight:700}
 .ev-venue{font-weight:700;color:var(--ink)}
 .ev-addr,.ev-note,.ev-trad{color:var(--muted)}
-.ev-links{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.5em}
-.btn-link{display:inline-block;padding:.45em .9em;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.86em;font-weight:700;min-height:44px;line-height:1.9}
+.ev-links{margin:.5em -.25em 0}
+.btn-link{margin:0 .25em .5em;display:inline-block;padding:.45em .9em;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:.86em;font-weight:700;min-height:44px;line-height:1.9}
 .fgroup+.fgroup{margin-top:1em}
 .fg-label{font-family:var(--disp);color:var(--accent2);font-size:1.02em}
 .fg-list li{break-inside:avoid}
@@ -158,7 +158,8 @@ const WEB = `
   .s-web.d-utsav .line .event{animation:aam-rise .6s ease-out both}
   .s-web.d-utsav .line .event:nth-child(2){animation-delay:.08s}.s-web.d-utsav .line .event:nth-child(3){animation-delay:.16s}.s-web.d-utsav .line .event:nth-child(n+4){animation-delay:.24s}
 }
-@keyframes aam-reveal{from{clip-path:inset(0 0 100% 0);opacity:.001;transform:translateY(8px)}to{clip-path:inset(0 0 0 0);opacity:1;transform:none}}
+/* Negative insets: vowel signs and reph rise above the line box, and the last frame stays applied. */
+@keyframes aam-reveal{from{clip-path:inset(-1em -1em 100% -1em);opacity:.001;transform:translateY(8px)}to{clip-path:inset(-1em);opacity:1;transform:none}}
 @keyframes aam-thread{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes aam-rise{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
 `;
