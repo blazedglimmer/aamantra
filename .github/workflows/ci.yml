@@ -1,0 +1,144 @@
+# D54 / ADR-025: automatic checks on every push to main. Checks only: this file deploys nothing, holds no
+# secret and can write nothing. The staging deployment that ADR-025 puts after a green run is NOT set up
+# (nothing is provisioned). GitHub tests the newest commit of each push, not every commit inside it.
+#
+# P3 (PDF page size, Gate 1) is open. The job "print" therefore fails, on purpose and visibly, until P3 is
+# resolved: it is not skipped, softened or marked as expected. "all-but-print" shows whether anything else broke.
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.sha }}
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  CHROME_VERSION: "160.0.8195.19"
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  static:
+    name: Types, lint, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26.15.0, cache: npm }
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npx --no-install next typegen
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+
+  dependencies:
+    name: Known vulnerabilities in dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26.15.0 }
+      - run: npm audit --audit-level=low
+
+  integration:
+    name: Migrations, constraints, services, restore drill
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services: &postgres
+      postgres:
+        image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+        env: { POSTGRES_PASSWORD: throwaway-ci-only }
+        ports: ["54329:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+    env: &pg
+      CI_PG_SUPER_PASSWORD: throwaway-ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26.15.0, cache: npm }
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run ci:env
+      - &chrome-linux
+        name: Install the pinned Chrome
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          npx --no-install browsers install "chrome@$CHROME_VERSION" --path "$RUNNER_TEMP/chrome" --install-deps
+          echo "CHROMIUM_PATH=$RUNNER_TEMP/chrome/chrome/linux-$CHROME_VERSION/chrome-linux64/chrome" >> "$GITHUB_ENV"
+      - run: npm run test:integration
+
+  e2e:
+    name: Build, bundle, configuration, journeys, accessibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services: *postgres
+    env: *pg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26.15.0, cache: npm }
+      - run: npm ci
+      - run: npm run ci:env
+      - *chrome-linux
+      - run: npm run build
+      - run: npm run check:bundle
+      - run: npm run db:setup
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - name: Start the app and run the end-to-end tests
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 60); do curl -sf http://localhost:3000/api/ready > /dev/null && break; sleep 1; done
+          BASE_URL=http://localhost:3000 npm run test:e2e
+
+  goldens:
+    name: Reference images (D34)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26.15.0, cache: npm }
+      - run: npm ci
+      - run: npm run ci:env
+      - name: Install the pinned Chrome
+        run: |
+          npx --no-install browsers install "chrome@$CHROME_VERSION" --path "$RUNNER_TEMP/chrome"
+          echo "CHROMIUM_PATH=$RUNNER_TEMP/chrome/chrome/win64-$CHROME_VERSION/chrome-win64/chrome.exe" >> "$GITHUB_ENV"
+      - run: npm run test:visual
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: visual-diff, path: .data/visual-diff, include-hidden-files: true, if-no-files-found: ignore, retention-days: 14 }
+
+  print:
+    name: PDF output (fails while P3 is open)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26.15.0, cache: npm }
+      - run: npm ci
+      - run: npm run ci:env
+      - *chrome-linux
+      - run: npm run test:pdf
+
+  all-but-print:
+    name: Everything except print
+    needs: [static, dependencies, integration, e2e, goldens]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "Everything except the print checks passed. See the print job for P3."
