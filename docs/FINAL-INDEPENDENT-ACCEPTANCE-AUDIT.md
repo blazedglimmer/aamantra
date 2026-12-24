@@ -596,3 +596,81 @@ figure depends on the machine.
   3. Replay `slug.change` and `publish.withdraw`, or document them (M7).
   4. Note the log-source caveat in both directions in the runbook (M7).
   5. Run `check:bundle` where `.data` exists, as part of the release steps (M5).
+
+## N. Remediation, 24 Dec 2026
+
+Added after sections A to M, which are unchanged and describe the code as it was at `e1af0e0`. The product
+owner authorised this work. It was done and tested by the same AI system that wrote the code, so it is **not**
+an independent confirmation.
+
+**This section does not change the verdict in section A, does not declare engineering complete, and does not
+accept Gate 1. P3 still fails. Production is not approved.**
+
+### N1. Finding by finding
+
+| Finding | Before | After | Regression test | Fails without the fix? | Status |
+|---|---|---|---|---|---|
+| **F-1** `APP_ENV` | Missing setting meant local mode; `/dev/outbox` public | No default. Missing, misspelt, or `local` on a host or public address: `/api/ready` 503, no sign-in, no code written or shown | `env.test.ts` (4 new), `test/e2e/config.test.ts` (6) | Yes: 0 of 6 pass on the old build | **Fixed** |
+| **F-1b** new, found during the fix | `next build` stored the developer's outbox in the build. A correct production configuration served 33 sign-in codes and 50 synthetic addresses through page prefetching | The page is never prerendered; `check:bundle` refuses a build that holds outbox content | `config.test.ts`, `check:bundle` | Yes: both fail on the old build | **Fixed** |
+| **F-2** consent | Previews, downloads, photos and uploads worked without consent | Refused with 412 in the routes, and again in the services | `route-guards.test.ts` (3), `consent.test.ts` (5), `journey.test.ts` | Yes: 4 of 5 fail with the service check removed | **Fixed** |
+| **F-3** second factor | No test | 10 variants of the enrolment request are refused for an enrolled admin; no secret returned; the record is unchanged | `journey.test.ts` | Yes: with the library's check removed in a disposable copy, the request answers 200 and the test fails | **Test added; no gap found** |
+| **F-4** restore | Link changes, withdrawals and rejections not replayed; a rolled-back restore in the log could be applied | All replayed from both sources. Unconfirmed "brings back" events are not applied, and the command exits 1 | `replay.test.ts` (6, was 5) | Yes: 3 of 6 fail with the old code | **Fixed**, with the limits in N3 |
+| **D34** goldens | None | 28 reference images: 4 languages of typography, 4 designs × 6 surfaces | `npm run test:visual` (38, of which 9 are deliberate mistakes that must be noticed) | Yes: names set 2% looser changed all 24 design images, and all 24 tests failed | **Built**; the images are not approved by a native reader or the designer |
+| **D54** CI | None | `.github/workflows/ci.yml`: 7 jobs on every push to `main` | `ci.test.ts` (3) | Not applicable | **Built, partially verified:** never run on GitHub; see N3 |
+| **A6** interface text | 628 fixed texts in 55 screen files | 590 entries in `src/ui/en`; none left in the screens | `ui-text.test.ts` (3) | Yes: the check lists any text put back | **Done.** 0 of 1,543 texts on 32 pages changed |
+| **F-5** first enrolment | Open | The deployment runbook says to enrol admins before inviting anyone | None | Not applicable | **Not fixed:** a procedure, outside the authorised scope |
+| **P3** page size | Fails | Fails, same measurements | `npm run test:pdf` | It fails now | **Not fixed**; needs the print evidence |
+
+### N2. Test results after the last code change
+
+All rows are for the committed code. "Clean clone" means a fresh `git clone` with `npm ci`, new random secrets,
+its own database server and the CI file's own commands, on the same Windows computer.
+
+| Command | Where | Exit | Tests | Pass | Fail |
+|---|---|---|---|---|---|
+| `npm run typecheck` | HEAD and clean clone | 0 | | | |
+| `npm run lint` | HEAD and clean clone | 0 | | | |
+| `npm run test:unit` | HEAD and clean clone | 0 | 88 | 88 | 0 |
+| `npm run test:integration` | clean clone, 130 s | 0 | 100 | 100 | 0 |
+| `npm run test:pdf` | clean clone | **1** | 19 | 17 | **2 (P3)** |
+| `npm run test:visual` | clean clone, 48 s | 0 | 38 | 38 | 0 |
+| `npm run build` | clean clone, 57 s | 0 | | | |
+| `npm run check:bundle` | clean clone | 0 | 44 functions | 44 | 0 |
+| `npm run test:e2e` | clean clone, 226 s | 0 | 47 | 47 | 0 |
+| `npm audit` | HEAD | 0 | 0 vulnerabilities | | |
+
+No test was skipped. P3 measured as before: A5 420 × 594.96 pt, A4 594.96 × 841.92 pt.
+
+**Runs that failed on the way, and why:**
+- `test:visual` failed once (37 of 38): Chrome stalled while three pages were captured at once under load. No
+  image differed. Pages are now captured one at a time;
+- one integration run was cut off by a 110-second limit set by the tester, so it gave no result. It was run
+  again without a limit: 100 of 100;
+- two test databases were set up at the same moment and one setup failed. Setups now take turns.
+
+### N3. What is still limited
+
+- **CI has never run on GitHub.** That needs a push. Its commands were run from a clean clone on this Windows
+  computer. The Linux jobs (package installation, the database container, Chrome on Linux) are untested.
+- **The CI run will be red while P3 is open**, on purpose. The job "Everything except print" shows the rest.
+- **CI checks the newest commit of each push**, not each commit inside it. The staging deployment that D54
+  puts after CI is not built, because nothing may be provisioned.
+- **Goldens are bound to Windows and Chrome 160.0.8195.19.** GitHub's Windows Server may smooth letters
+  slightly differently from this computer; the comparison allows for that, but it is unproven. A golden shows
+  that nothing changed, not that it was right.
+- **Goldens are pictures of the page layout.** They do not check the PDF file itself.
+- **Restore from the log only:** the exact new link name is lost (a fresh link is made and all shared links
+  redirect to it), an admin's rejection reason is replaced by a neutral sentence, and a rolled-back *deletion*
+  can still be replayed. The old database has none of these limits.
+- **Consent does not apply** to admin pages, family review links or guest pages, by design ⚖️.
+- **Interface text:** English only, as approved for the beta. Error messages from the server and email texts
+  are not in the catalogue; they were never in screen components. Some sentences with a link or date inside
+  are stored in parts, which a translator would have to rework.
+
+### N4. Git and the push safeguard
+
+- The safeguard is active again and was tested (`GIT-PUSH-SAFEGUARD.md`).
+- Section K is out of date in one point: sections A to L were committed as `fdabf88` and pushed at 12:37:56,
+  not by a Claude session. The descriptions of F-1 and F-2 are therefore public. Nothing is deployed, so no
+  running system is exposed.
+- The remediation is in local commits on `main` only.

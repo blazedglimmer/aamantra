@@ -8,7 +8,7 @@ Environment:
 All data is synthetic. Exit codes are those of the npm scripts. **Every suite below ran on the final
 application code, after the last code change.** Only documents changed afterwards.
 
-## Summary
+## Summary (code at `e1af0e0`; the newer results are in the next section)
 
 | Suite | Command | Tests | Pass | Fail | Skipped | Exit |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,36 @@ application code, after the last code change.** Only documents changed afterward
   Do not run the server and the integration suite together on a machine this short of memory;
 - another failed because a staging configuration in a test lacked the new `EMAIL_REPLY_TO`. The test was
   corrected.
+
+## After the remediation, 24 Dec 2026
+
+All rows are for the committed code. "Clean clone" means a fresh `git clone` with `npm ci`, new random secrets,
+its own database server and the CI file's own commands, on the same Windows computer.
+
+| Command | Where | Exit | Tests | Pass | Fail |
+|---|---|---|---|---|---|
+| `npm run typecheck` | HEAD and clean clone | 0 | | | |
+| `npm run lint` | HEAD and clean clone | 0 | | | |
+| `npm run test:unit` | HEAD and clean clone | 0 | 88 | 88 | 0 |
+| `npm run test:integration` | clean clone, 130 s | 0 | 100 | 100 | 0 |
+| `npm run test:pdf` | clean clone | **1** | 19 | 17 | **2 (P3)** |
+| `npm run test:visual` | clean clone, 48 s | 0 | 38 | 38 | 0 |
+| `npm run build` | clean clone, 57 s | 0 | | | |
+| `npm run check:bundle` | clean clone | 0 | 44 functions | 44 | 0 |
+| `npm run test:e2e` | clean clone, 226 s | 0 | 47 | 47 | 0 |
+| `npm audit` | HEAD | 0 | 0 vulnerabilities | | |
+
+No test was skipped. P3 measured as before: A5 420 × 594.96 pt, A4 594.96 × 841.92 pt.
+
+**Runs that failed on the way, and why:**
+- `test:visual` failed once (37 of 38): Chrome stalled while three pages were captured at once under load. No
+  image differed. Pages are now captured one at a time;
+- one integration run was cut off by a 110-second limit set by the tester, so it gave no result. It was run
+  again without a limit: 100 of 100;
+- two test databases were set up at the same moment and one setup failed. Setups now take turns.
+
+What was fixed and what is still limited: section N of
+[FINAL-INDEPENDENT-ACCEPTANCE-AUDIT.md](FINAL-INDEPENDENT-ACCEPTANCE-AUDIT.md).
 
 ## Failing tests (known, not hidden)
 
