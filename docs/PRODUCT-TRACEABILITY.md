@@ -28,6 +28,10 @@ Test files:
 - `t:smoke` = `test/e2e/smoke.test.ts`
 - `t:browser` = `test/e2e/browser.test.ts`
 - `t:fonts` = `test/unit/fonts.test.ts` and `test/e2e/fonts.test.ts`
+- `t:life` = `test/integration/lifecycle.test.ts`
+- `t:exports` = `test/integration/exports.test.ts`
+- `t:replay` = `test/integration/replay.test.ts`
+- `t:journey` = `test/e2e/journey.test.ts` (new invitation to takedown, in the browser)
 - `t:a11y` = `test/e2e/a11y.test.ts` (axe-core, WCAG 2.0/2.1 A and AA rules, 16 pages)
 
 ## 1. Functional requirements (PRODUCT-REQUIREMENTS §5, UX §6–7)
@@ -39,21 +43,21 @@ Test files:
 | ACC-3 | Google sign-in once verified | — | — | — | BD | BD | PO #14 | P2 |
 | ACC-4 | Terms, privacy notice, age attestation recorded | `app/welcome/*`, `auth/account.ts` | `ConsentRecord` | t:browser | INV | INV | Texts ⚖️ drafts; counsel HV | P1 |
 | ACC-5 | Account deletion with 30-day grace and restore | `auth/account.ts`, `settings/*`, `maintenance/jobs.ts` (purge) | `user.deletionRequestedAt` | t:acct (request, restore, refusal after 30 days, purge) | INV | IV | — | P1 |
-| ACC-6 | Admin TOTP 2FA and per-session step-up | `session.ts`, `admin/verify/*`, `_actions/admin.ts` | `twoFactor` | t:browser | IV | IV | — | P1 |
+| ACC-6 | Admin TOTP 2FA and per-session step-up | `session.ts`, `admin/verify/*`, `_actions/admin.ts` | `twoFactor` | t:browser, t:journey | IV | IV (24 Dec: open 2FA endpoints closed) | — | P1 |
 | ACC-7 | Onboarding question recording demand for other languages (PRD §3) | `welcome/WelcomeFlow.tsx`, `auth/account.ts` | `user.languageInterest` (database CHECK) | t:acct | NI | IV | — | P2 |
-| BLD-1 | Names-first guided flow; checklist navigation; steps in any order | `app/c/[id]/edit/*`, `steps.ts` | `Celebration` | t:browser | IV | IV | Order differs from UX §6 (design before events): kept, documented | P1 |
+| BLD-1 | Names-first guided flow; checklist navigation; steps in any order | `app/c/[id]/edit/*`, `steps.ts` | `Celebration` | t:browser, t:journey | IV | IV | — (now in the UX §6 order) | P1 |
 | BLD-2 | Section saves with revision check; conflict "reload latest" | `celebrations/service.ts` (`bumpRevision`), `_steps/useSave.ts` | `Celebration.revision` | t:app | IV | IV | — | P1 |
-| BLD-3 | **Autosave**; unsaved edits kept locally (UX §6, D8) | `_steps/useSave.ts`; `ui.tsx` (`SaveBar` status, `RestoreNote`) | `localStorage` backup | t:browser | **NI** (explicit Save only) | IV (autosave after 2.5 s, survives reload); local-backup restore offer INV | A test of the restore offer after a failed save | P1 |
+| BLD-3 | **Autosave**; unsaved edits kept locally (UX §6, D8) | `_steps/useSave.ts`; `ui.tsx` (`SaveBar` status, `RestoreNote`) | `localStorage` backup | t:browser, t:journey | **NI** (explicit Save only) | IV | — | P1 |
 | BLD-4 | Switch design without losing data | `DesignStep.tsx`, `saveDesign` | `designKey`, `designOptions` | t:app | IV | IV | — | P1 |
 | BLD-5 | Show/hide and reorder sections within the design's rules | `DesignStep.tsx` (`Sections`), `schemas.ts` (`DesignInput.order`), `idoc.ts` (`MOVABLE_SECTIONS`), `designs/common.ts` (`movable`) | `designOptions.sections`, `designOptions.order` | t:unit (designs), t:browser | **PI** (data and rendering only; no UI) | IV | — | P1 |
 | BLD-6 | Bilingual fields per language; required fields in each language; no fallback mixing (D45) | `_steps/common.tsx`, `idoc.ts` (`completenessIssues`) | `LocalizedText` JSON | t:unit, t:app | IV | IV | — | P1 |
 | BLD-7 | Local no-account draft; one-time idempotent import (D44) | `app/create/*`, `importLocalDraft` | `clientDraftId` | t:app | IV | IV | — | P1 |
-| BLD-8 | Review step flags missing essentials, incomplete languages, text that doesn't fit | `share/page.tsx`, `idoc.ts`, `registry.ts` (`fit`) | — | t:unit | PI (fit flags shown; no side-by-side bilingual view) | PI | Side-by-side check view | P2 |
+| BLD-8 | Review step flags missing essentials, incomplete languages, text that doesn't fit | `share/page.tsx`, `idoc.ts`, `registry.ts` (`fit`) | — | t:unit, t:journey | PI (fit flags shown; no side-by-side bilingual view) | IV | — | P2 |
 | CNT-1 | Types: wedding, engagement, custom | `schemas.ts`, `NewForm.tsx` | `CelebrationType` | t:app | IV | IV | — | P1 |
 | CNT-2 | Principals with free roles, parent lines | `NamesStep.tsx`, `savePrincipals` | `Person` | t:app | IV | IV | — | P1 |
 | CNT-3 | Family groups, kin labels, honorifics, memorial flag, "with family" | `FamilyStep.tsx`, `saveFamilies` | `FamilyGroup`, `Person` | t:app (partial) | INV | INV | — | P1 |
 | CNT-4 | Multi-day events, date TBA, Indian time-of-day phrasing, traditional-date line | `EventsStep.tsx`, `format.ts` | `Event` | t:unit (format) | INV | INV | Native review HV | P1 |
-| CNT-5 | Venues: address, Maps link allow-list, address precision | `schemas.ts` (`MAP_HOSTS`), `idoc.ts` | `Venue` | t:app, t:unit | IV | IV | — | P1 |
+| CNT-5 | Venues: address, Maps link allow-list, address precision | `schemas.ts` (`MAP_HOSTS`), `idoc.ts` | `Venue` | t:app, t:unit | IV | IV (24 Dec: hidden and city-only places leak nothing) | — | P1 |
 | CNT-6 | Event times are Indian Standard Time | `ics.ts`, `common.ts` (`data-start`), `guest-assets.ts` | `Event.start` (wall clock) | t:unit (ist, format) | **PI** (calendar files IST; guest countdown/companion used the device zone) | IV | Venue time zones: product decision (§3) | P1 |
 | MED-1 | Direct browser-to-Blob upload into a private store, server-authorised token (D4, D51) | `media/upload-flow.ts`, `app/api/media/*` | `MediaAsset` | t:media | **NI** (raw body to a function; local only) | INV (local adapter verified; Blob provider not exercised: BX) | Exercise against a real private store (S3 spike) | P1 |
 | MED-2 | Magic-byte signature, size, ≤ 12,000 px, ≤ 40 MP, no animation | `media/service.ts` | — | t:app, t:media | PI (signature by decoder only) | IV | — | P1 |
@@ -61,26 +65,26 @@ Test files:
 | MED-4 | Browser resize ≤ 3600 px and HEIC conversion (convenience only) | `PhotosStep.tsx` (`prepareImage`) | — | — (not automated) | **NI** | PI (canvas resize/re-encode built; HEIC needs the browser's own decoder; no library added) | HEIC decoding on Android/Chrome HV | P2 |
 | MED-5 | Blurhash, SHA-256 dedupe within a celebration | `media/service.ts` | `blurhash`, `sha256` | t:media | **PI** (hash stored; no dedupe; no blurhash) | PI (dedupe done; blurhash not built: no consumer renders it yet) | Blurhash when a design uses placeholders | P3 |
 | MED-6 | Cover, focal point, alt text, gallery order | `PhotosStep.tsx`, `media/service.ts` | `MediaAsset` | t:app (cover) | INV | INV | — | P1 |
-| MED-7 | Public copies only on approval; withdrawn on takedown/unpublish/delete (D52) | `publishMediaCopies`, `withdrawMediaCopies` | `publicVariants` | t:app | IV | IV | — | P1 |
+| MED-7 | Public copies only on approval; withdrawn on takedown/unpublish/delete (D52) | `preparePublicPhotos`, `settlePublicState` (`publishing/lifecycle.ts`) | `publicVariants` | t:life | IV | IV | — | P1 |
 | MED-8 | Sweeper: stale raw uploads; raw objects with no row; REJECTED/FAILED purge after 7 days; HELD never purged | `maintenance/jobs.ts` | — | t:jobs | **PI** (no orphan-object sweep) | IV | — | P1 |
 | MED-9 | Photo uploads enabled for the beta | `PHOTO_UPLOADS_ENABLED` | — | t:app | BD | BD | PO #19 | P1 |
 | DSG-1 | Two designs × six surfaces; curated palettes and voices | `rendering/designs/*`, `styles.ts` | — | t:pdf, t:unit | IV (Akshar, Utsav) | IV | — | P1 |
 | DSG-2 | Prototype set A, C, D (Mudra) and G (control) for Gate 2 (UX §4–5) | `designs/registry.ts`, `designs/mudra.ts`, `designs/patrika.ts`, `rendering/seal.ts`; flag `DESIGN_STUDY_ENABLED` (off) | — | t:unit (designs), t:pdf (per-design A5, fonts, extraction) | **NI** (D and G never coded, in the app or the PoC) | INV (built as candidates; designer and cultural review HV) | Designer review; Gate 2 study | P1 |
 | DSG-3 | Final two beta designs | `registry.ts` (`status`) | — | — | BD | BD | PO #20 | P1 |
 | PRV-1 | Live web preview; print preview; image preview | `PreviewPane.tsx`, `c/[id]/preview`, draft downloads | — | t:browser | IV | IV | — | P1 |
-| PUB-1 | Versioned publish; admin approval before public (D52) | `publishing/service.ts` | `InvitationVersion` | t:app | IV | IV | — | P1 |
+| PUB-1 | Versioned publish; admin approval before public (D52) | `publishing/service.ts` | `InvitationVersion` | t:app, t:life, t:journey | IV | IV (decisions bound to the reviewed version) | — | P1 |
 | PUB-2 | Slug with random suffix; unlisted + noindex; link change redirects | `createActiveSlug`, `changeSlug` | `Slug` | t:app, t:smoke | IV | IV | — | P1 |
-| PUB-3 | Republish, unpublish, rollback to last 10 versions | `republish`, `unpublish`, `resubmitVersion`, `prune` | `InvitationVersion` | t:app (republish, unpublish, rollback) | INV (rollback not tested) | IV | — | P1 |
+| PUB-3 | Republish, unpublish, rollback to last 10 versions | `republish`, `unpublish`, `resubmitVersion`, `prune` | `InvitationVersion` | t:app, t:life, t:journey | INV (rollback not tested) | IV | — | P1 |
 | PUB-4 | Family review link: signed, read-only, 30 days, renewable | `createReviewLink`, `resolveReviewToken` | `ReviewLink` | t:app | IV | IV | — | P1 |
 | OUT-1 | PDF A5/A4 per language, embedded fonts, selectable text | `exports/service.ts`, `renderer.ts` | `ExportArtifact` | t:pdf | INV | INV | **P3 page size FAILS** | P1 |
-| OUT-2 | PNG story/portrait; OG ≤ 250 KB | `renderer.ts` | — | t:pdf (story determinism; OG 1200 × 630 ≤ 250 KB for all four designs × mr/en: 20–51 KB) | INV | INV | Portrait not asserted; the preview as WhatsApp shows it HV | P1 |
+| OUT-2 | PNG story/portrait; OG ≤ 250 KB | `renderer.ts` | — | t:pdf, t:exports, t:journey | INV | IV (automated part) | The preview as WhatsApp shows it HV | P1 |
 | OUT-3 | QR PNG/SVG, ECC Q, ≥ 20 mm, quiet zone; only for approved versions | `rendering/qr.ts`, `qrDownload` | — | t:unit, t:pdf, t:smoke | IV | IV | Final URL needs PO #1 | P1 |
 | OUT-4 | Draft exports without QR, streamed, audited, rate-limited (D39) | `draftExport` | `AuditLog` | t:smoke, t:pdf | IV | IV | Watermark PO #17 | P1 |
-| OUT-5 | Published export cache, retries, OG retry by Cron on failure | `publishedExport`, `renderOg`, jobs | `ExportArtifact`, `ogStatus` | t:app (OG retry and attempt limit) | **PI** (OG failure never retried) | IV | — | P1 |
+| OUT-5 | Published export cache, retries, OG retry by Cron on failure | `publishedExport`, `renderOg`, jobs | `ExportArtifact`, `ogStatus` | t:app, t:exports | **PI** (OG failure never retried) | IV | — | P1 |
 | SHR-1 | WhatsApp per-language message, native share, copy link | `share/page.tsx`, `ShareControls.tsx` | — | t:browser | IV | IV | — | P1 |
 | DSH-1 | Dashboard list, status, views and sessions, downloads | `dashboard/*` | `DailyInvitationStats` | t:smoke, t:browser | IV | IV | — | P1 |
-| DAT-1 | Archive ZIP; delete celebration; delete account | `archiveZip`, `softDeleteCelebration`, `requestDeletion` | — | t:app, t:unit (zip) | INV | INV | Two-phase archive (D46) not built; streaming of 150 MB unverified | P2 |
-| ADM-1 | Approval queue, lookup, takedown, report queue, audited | `admin/*`, `admin/service.ts` | `AuditLog`, `Report` | t:app, t:browser | IV | IV | Reviewer procedure ⚖️ HV | P1 |
+| DAT-1 | Archive ZIP; delete celebration; delete account | `exports/archive.ts`, `lib/zip.ts`, `softDeleteCelebration`, `requestDeletion` | — | t:exports, t:journey, t:life | INV | IV (two-phase archive, D46) | 150 MB archive on the real host | P2 |
+| ADM-1 | Approval queue, lookup, takedown, report queue, audited | `admin/*`, `admin/service.ts` | `AuditLog`, `Report` | t:app, t:browser, t:life, t:journey | IV | IV | Reviewer procedure ⚖️ HV | P1 |
 | GST-1 | Guest page static, works without JS, language toggle, report link | `app/i/*`, `guest-page.ts` | — | t:smoke, t:browser | IV | IV | — | P1 |
 | GST-2 | Guest states: not yet, removed (410), gone | `guest-page.ts` | — | t:app | IV | IV | — | P1 |
 | GST-3 | Motion ≤ 1.5 s, skippable, reduced motion | `styles.ts` | — | — | INV (minimal motion) | INV | Designer review | P2 |
@@ -104,12 +108,15 @@ Test files:
 | OPS-3 | India-region log retention 180 days ⚖️ | — | — | BX | BX | Log drain + counsel | P1 |
 | OPS-4 | Spend alerts | — | — | BX | BX | Hosting account | P1 |
 | OPS-5 | Audit-log retention job | — | — | BD | BD | Period ⚖️ pending counsel | P2 |
+| OPS-6 | Restore replay (D50) | `maintenance/replay.ts`, `scripts/db-replay.ts` | t:replay | **NI** | IV (local copy of a real database) | Drill at the provider: BX | P1 |
+| OPS-7 | Health, readiness, request IDs, metrics | `api/health`, `api/ready`, `lib/request-context.ts`, `lib/metrics.ts` | t:unit, t:journey | **NI** | IV | Connect a monitor: BX | P1 |
+| OPS-8 | Only what is needed ships in each function | `lib/local-data.ts`, `scripts/check-bundle.ts` | `npm run check:bundle` | **NI** (local data included) | IV | First real build on the host: BX | P1 |
 | EML-1 | Transactional emails: code, review needed, approved, rejected, taken down, deletion | `src/lib/email/*` | t:app, t:jobs | INV | IV | — | P1 |
 | EML-2 | Idempotency, retries, failure visibility, outbox observability | `src/lib/email/send.ts`, `EmailMessage` | t:jobs | **NI** | IV | — | P1 |
 | EML-3 | Real delivery through Resend | `send.ts` | — | BX | BX | Account, domain, authorisation | P1 |
 | PERF-1 | Fonts ≤ 200 KB per page (UX §9; D29 trigger) | `rendering/fonts.ts`, `public/fonts` | t:fonts | **NI** (TTF, all faces declared; > 2.9 MB on some pages) | PI: WOFF2 subsets. Guest en 72.5 KB, sign-in 63.8 KB (within 200 KB); guest mr 336 KB, landing 390 KB (over 200 KB, within the revised budgets in FONT-BUDGET.md) | **PO: accept the revised Marathi budget, or choose an option in FONT-BUDGET.md**; native review of subset output HV | P1 |
 | PERF-2 | Guest LCP p75 ≤ 2.0 s on entry-level Android | — | — | HV | HV | Device testing (S6) | P1 |
-| A11Y-1 | WCAG AA contrast, 200 % text, keyboard, screen readers (Devanagari) | app components; `--color-ink-3` raised to AA contrast | t:a11y (16 pages, 0 violations) | **INV** (not audited) | PI (automated rules only; not a WCAG conformance claim) | 200 % zoom, keyboard-only walk-through, TalkBack/VoiceOver with Devanagari HV | P1 |
+| A11Y-1 | WCAG AA contrast, 200 % text, keyboard, screen readers (Devanagari) | app components; `--color-ink-3` raised to AA contrast | t:a11y (axe on 16 pages, keyboard walk, reflow at 320 px) | **INV** (not audited) | PI (automated only; not a WCAG conformance claim) | TalkBack/VoiceOver with Devanagari, largest text size HV | P1 |
 | L10N-1 | UI strings externalised; locales from config | `app/_components/labels.ts`, `env.ts` | t:unit | PI (UI strings inline in components) | PI | Externalise before any UI translation (L3 is English-only at beta) | P3 |
 | L10N-2 | Marathi/English content; Hindi/Gujarati engine-level only | `content/*`, `fonts.ts` | t:pdf | INV | INV | Native review HV | P1 |
 | PRT-1 | A4/A5 within ±0.1 pt (P3) | `renderer.ts` | t:pdf | **FAIL** | **FAIL** | See TEST-REPORT §P3 | P1 |
@@ -129,8 +136,8 @@ Test files:
     celebrations outside India).
   - Consequence of keeping IST: correct for venues in India, wherever the guest is. An event abroad
     would show IST-labelled times.
-- **Builder step order** differs from UX §6 (events come before design). The design step still
-  shows the family's own names, and every step can be visited in any order. Kept as is.
+- **Builder step order** now follows PRODUCT-REQUIREMENTS §4 and UX §6: design comes straight after the
+  names. Every step can be visited in any order.
 - **Mudra and the control** were never coded before this campaign, in the PoC or in the app. The
   previous report's "not carried over" meant "not built".
 
@@ -151,6 +158,10 @@ Test files:
 | PDF | P3 re-measured on Chromium 160 and the headless shell: still FAIL | `docs/P3-INVESTIGATION.md` |
 
 ## 5. The 19-step workflow (brief §10)
+
+**24 Dec 2026:** `t:journey` now clicks through steps 3, 4, 10, 11, 12, 15, 16 and 17 in a real browser, and
+taking offline and back online in step 19, so these are **IV**. The table below records the state on 19 Dec.
+Step 18 (edit and republish) and deletion in step 19 are still tested through the services only.
 
 Status:
 - **IV**: a test drives the step end to end.

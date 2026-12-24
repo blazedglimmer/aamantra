@@ -1,6 +1,6 @@
 # Completion roadmap
 
-Written 19 Dec 2026, from [PRODUCT-TRACEABILITY.md](PRODUCT-TRACEABILITY.md). Every item names its
+Written 19 Dec 2026, updated 24 Dec 2026, from [PRODUCT-TRACEABILITY.md](PRODUCT-TRACEABILITY.md). Every item names its
 traceability ID.
 
 **Status: Gate 1 is OPEN and P3 is FAIL.** Nothing here has been deployed or provisioned, and
@@ -10,18 +10,17 @@ Markers: ⚖️ = counsel needed; **PO** = product owner decision.
 
 ## A. Engineering work (can be done locally, no outside dependency)
 
-| # | Item | IDs | Priority | Size |
+**Done since 19 Dec:** A1 browser journey, A2 restore of unsaved edits, A3 bilingual check, A4 two-phase
+archive, A5 portrait image, A10 dependency advisories, plus the defects in SECURITY-AUDIT.md (6 to 16).
+
+**Left, none of it needed for the closed beta:**
+
+| # | Item | IDs | Priority | Why it waits |
 |---|---|---|---|---|
-| A1 | Browser tests that click through the UI for: the new-celebration form, submit, admin Approve, PNG download, edit and republish, unpublish and delete | workflow steps 3, 10, 11, 16, 18, 19 | P1 | M |
-| A2 | Test the local-backup restore offer (a save that fails, then a reload) | BLD-3 | P1 | S |
-| A3 | Side-by-side bilingual check view on the review step | BLD-8 | P2 | M |
-| A4 | Two-phase archive export (D46); measure streaming at 150 MB | DAT-1 | P2 | M |
-| A5 | Assert the portrait PNG preset (size, determinism) | OUT-2 | P2 | S |
-| A6 | Move UI strings out of components before any UI translation | L10N-1 | P3 | L |
-| A7 | Blurhash placeholders, once a design uses them | MED-5 | P3 | S |
-| A8 | Optional: preload the shared Devanagari face on the landing page, to avoid Chrome's occasional duplicate download | PERF-1 | P3 | S |
-| A9 | Patrika: corner marks repeat only on the last printed page (design note for Gate 2) | DSG-2 | P3 | S |
-| A10 | Update Prisma when it drops the vulnerable `effect` version (CLI only, not shipped) | SECURITY-AUDIT #5 | P2 | S |
+| A6 | Move interface texts out of components | L10N-1 | P3 | The interface is English only by decision |
+| A7 | Blurred photo placeholders | MED-5 | P3 | No design uses them, and uploads are off |
+| A8 | Preload the shared Marathi face on the landing page | PERF-1 | P3 | Depends on the font decision (D-4) |
+| A9 | Patrika: corner marks appear only on the last printed page | DSG-2 | P3 | Design question for Gate 2 |
 
 ## B. External integration (needs accounts, money or deployment, so not started)
 
@@ -43,6 +42,8 @@ authorisation.
 
 ## C. Human validation (automated tests cannot replace these)
 
+Instructions and result sheets: [review/HUMAN-REVIEW-PACK.md](review/HUMAN-REVIEW-PACK.md).
+
 | # | Activity | IDs | State |
 |---|---|---|---|
 | C1 | Physical print validation: 2 shops and 1 home printer, frozen files | PRT-2, P3 | **Approved 14 Dec 2026, not started.** Needs the city and a sending channel; quotes come first, within ₹60,000 |
@@ -53,7 +54,7 @@ authorisation.
 | C6 | PDF viewer compatibility | PRT-2 | Not started |
 | C7 | Hosting validation (after B1) | OPS-* | Not started |
 | C8 | Independent security review or penetration test | SEC-8 | Not started; the internal audit is not a substitute |
-| C9 | Assistive technology: TalkBack and VoiceOver with Devanagari, 200 % zoom, keyboard-only walk-through | A11Y-1 | Not started; automated axe checks pass |
+| C9 | Assistive technology: TalkBack and VoiceOver with Devanagari, largest text size | A11Y-1 | Not started; axe, keyboard and 320 px reflow tests pass |
 | C10 | Counsel ⚖️: terms and privacy texts, reviewer procedure (gates photo uploads), log retention, audit-log retention, inactive drafts (#21) | ACC-4, ADM-1, OPS-3, OPS-5 | Depends on #11 (counsel engagement) |
 
 ## D. Product decisions (see [PRODUCT-DECISION-BRIEF.md](PRODUCT-DECISION-BRIEF.md))

@@ -1,4 +1,4 @@
-# Security audit: code review, 19 Dec 2026
+# Security audit: code review, 19 to 24 Dec 2026
 
 **This is an internal code review with targeted tests. It is not a penetration test and must not be
 described as one.**
@@ -22,7 +22,23 @@ contracts or regulators require one).
 | 2 | CSP reporting | Violation reports were not collected (SEC-3) | Low (visibility) | **Fixed**: `/api/csp-report` handles both formats. Capability paths are reduced to route shapes and only the origin of a blocked URL is logged (`test/unit/csp-report.test.ts`, smoke test) |
 | 3 | Media responses | Local `/m/…` and `/media/…` responses had no CSP. Not exploitable today, because only re-encoded rasters are stored, but an SVG placed there in future would run script | Informational (defence in depth) | **Hardened**: `Content-Security-Policy: default-src 'none'; sandbox` |
 | 4 | Rate limiting | The per-IP sign-in code limit (10 per 15 min) would lock out unrelated families behind one mobile carrier NAT address | Low (availability) | **Fixed** in `328372e`: per-IP 60/120; the per-email limits remain the real control |
-| 5 | Dependencies | `npm audit`: 3 "high" entries, all one advisory (`effect` ReDoS, GHSA-7589-6fvf-x4pw), reached only through the Prisma **CLI** config loader. No user input reaches it at runtime. The offered fix downgrades Prisma to 6.x | Low in this context | **Accepted, tracked**: upgrade when Prisma ships a fixed `@prisma/config` |
+| 5 | Dependencies | `npm audit`: 3 "high" entries, all one advisory (`effect` ReDoS, GHSA-7589-6fvf-x4pw), reached only through the Prisma **CLI** config loader. No user input reaches it at runtime. The offered fix downgrades Prisma to 6.x | Low in this context | **Fixed** 23 Dec: patched `effect` and `mysql2` pinned through `overrides`; `npm audit` finds nothing |
+
+### Second round, up to 24 Dec 2026
+
+| # | Area | Finding | Severity | Status |
+|---|---|---|---|---|
+| 6 | Admin second factor | Better Auth's own endpoints were open: a session obtained with an email code alone could read the admin's authenticator secret, create backup codes or switch 2FA off. Confirmed against the old build | **High** (whoever reads an admin's email becomes admin) | **Fixed**: the auth route is an allow-list; codes are verified in one rate-limited place (`journey.test.ts`) |
+| 7 | Review | An approval applied to whatever was pending, so a creator could swap the content after the admin looked | **High** (unreviewed content goes public) | **Fixed**: decisions name the version on screen (`lifecycle.test.ts`) |
+| 8 | Public files | Photo copies and preview images stayed public after unpublish, deletion, or a failure half-way | **High** (privacy) | **Fixed**: one function makes public files match the state; the sweeper repeats it |
+| 9 | Races | Submit, approve, takedown and delete could overtake each other | Medium | **Fixed**: one lock per celebration |
+| 10 | Packaging | Every server function would have shipped the local `.data` folder: the development database and emailed sign-in codes | **High** if deployed (nothing was) | **Fixed**; `npm run check:bundle` fails if it returns |
+| 11 | Address privacy | "City only" places still showed the place's name, and hidden places left a trace | Medium (the builder promised otherwise) | **Fixed** (`idoc.test.ts`) |
+| 12 | Takedown | Needed only the 12-hour step-up; the plan asks for a fresh code | Low | **Fixed** |
+| 13 | Consent | Signed-in people without current consents could use pages directly | Medium ⚖️ | **Fixed**: checked on every page and action |
+| 14 | Restore | A restored backup would have brought deleted and taken-down content back (D50 not built), and the log could not replace the lost audit table because IDs were scrubbed | Medium | **Fixed**: `npm run db:replay` (`replay.test.ts`) |
+| 15 | Transport | No HSTS header | Low | **Fixed**: one year, without subdomains until the domain is decided |
+| 16 | Rate limits | Renders were not limited per celebration | Low (cost) | **Fixed**: 30 an hour |
 
 ## Checked and found sound (with the evidence)
 
@@ -80,5 +96,6 @@ contracts or regulators require one).
 - TLS, HSTS and DNS on the real domains, which depend on product decision #1.
 - Vercel and Blob account configuration, including the Blob token scope.
 - WAF and edge rate limits.
-- Secret rotation, backup restore and incident drills.
+- A restore drill at the real database provider, and rehearsals of secret rotation and incidents. The
+  procedures are written (`docs/runbooks/`); the replay itself is tested locally.
 - ⚖️ The DPDP Act notice, consent and retention wording (counsel).

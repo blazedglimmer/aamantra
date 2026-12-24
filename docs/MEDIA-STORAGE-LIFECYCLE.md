@@ -78,10 +78,11 @@ is deleted at once.
 
 ## Public copies, takedown, deletion
 
-- **Approval** (`publishMediaCopies`) copies the variants to `p/{random}/`. Nothing is public
+- **Approval** (`preparePublicPhotos` in `publishing/lifecycle.ts`) copies the variants to `p/{random}/`. Nothing is public
   before an admin approves a version that uses the photo (D52).
-- **Takedown, unpublish, account deletion, or a later version that drops the photo**
-  (`withdrawMediaCopies`) deletes the public copies.
+- **Takedown, unpublish, deletion of the invitation or account, a photo hold, or a later version without
+  the photo:** `settlePublicState` deletes the public copies and the link-preview image. If storage fails,
+  the sweeper repeats it within 10 minutes.
 - **Removing a photo** hides it from the draft at once.
   - Its files are purged 7 days later, provided no retained version references it.
   - `HELD` assets (moderation) are never purged automatically.

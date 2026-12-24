@@ -1,40 +1,34 @@
-# Test report — 19 Dec 2026
+# Test report: 24 Dec 2026
 
 Environment:
 - Windows 11, Node 26.15, Next.js 16.5.1 (production build, `next start` on port 3100);
-- PostgreSQL 17 via embedded-postgres on 127.0.0.1;
-- Chrome for Testing 160 (Playwright cache) for rendering and browser tests.
+- PostgreSQL 17 through embedded-postgres on 127.0.0.1;
+- Chrome for Testing 160 for rendering and browser tests.
 
-All data is synthetic (`*@example.test`, invented names). Exit codes are the real process exit
-codes of the npm scripts.
+All data is synthetic. Exit codes are those of the npm scripts. **Every suite below ran on the final
+application code, after the last code change.** Only documents changed afterwards.
 
 ## Summary
 
-**The final consolidated run did not finish.** It was stopped part-way, by Claude Code itself,
-because the computer ran critically low on memory.
-- Typecheck, lint and unit finished in that run.
-- The integration suite then failed while the test database was being migrated, as memory ran out.
-- Nothing was rerun afterwards. The table shows each suite's latest **complete** run, with the
-  commit it ran on.
-- Only test files and documents have changed since those runs. No application code changed after
-  `5784ccb`.
-
-| Suite | Command | Tests | Pass | Fail | Exit | Latest complete run |
+| Suite | Command | Tests | Pass | Fail | Skipped | Exit |
 |---|---|---|---|---|---|---|
-| Type check | `npm run typecheck` | — | — | — | 0 | final run (working tree) |
-| Lint | `npm run lint` | — | — | 0 errors | 0 | final run (working tree) |
-| Unit | `npm run test:unit` | 65 | 65 | 0 | 0 | final run (working tree) |
-| Integration (real database) | `npm run test:integration` | 63 | 63 | 0 | 0 | working tree, after the last test change. **Final run: setup failed under memory pressure (not a test result)** |
-| Rendering / PDF / Indic / QR | `npm run test:pdf` | 18 | 16 | **2** (P3) | **1** | `5de24b2`. The new OG-size test was run on its own afterwards: 1/1 |
-| End-to-end (HTTP, browser, fonts, a11y) | `BASE_URL=http://localhost:3100 npm run test:e2e` | 25 | 25 | 0 | 0 | current application build (`5784ccb`); browser suite 4 times in a row |
-| Production build | `npm run build` | — | — | — | 0 | `5784ccb` (application code unchanged since) |
-| Dependency audit | `npm audit` | — | — | 3 high | 1 | one advisory (`effect` via the Prisma CLI, dev-time only); see SECURITY-AUDIT.md #5 |
+| Build | `npm run build` | - | - | - | - | 0 |
+| Function contents and size | `npm run check:bundle` | 44 functions | 44 | 0 | - | 0 |
+| Types | `npm run typecheck` | - | - | - | - | 0 |
+| Lint | `npm run lint` | - | - | 0 | - | 0 |
+| Unit | `npm run test:unit` | 75 | 75 | 0 | 0 | 0 |
+| Integration on PostgreSQL | `npm run test:integration` | 94 | 94 | 0 | 0 | 0 |
+| Rendering, PDF, Indic, QR | `npm run test:pdf` | 19 | 17 | **2 (P3)** | 0 | **1** |
+| Browser and HTTP | `BASE_URL=http://localhost:3100 npm run test:e2e` | 41 | 41 | 0 | 0 | 0 |
+| Dependencies | `npm audit` | - | - | 0 found | - | 0 |
+| Canary: one test that must fail | `npm run test:unit` with it added | 76 | 75 | 1 | 0 | **1**, as it must |
 
-**To reproduce once memory allows:** run each command above. `test:e2e` needs a seeded server
-started with `npm start`.
-
-The canary check from stage 1 still holds: a deliberately failing test made `npm run test:unit`
-exit 1. Failures are not swallowed.
+**Runs that failed on the way, and why:**
+- one full integration run failed a render test with "render timeout" after 618 seconds, with 0.7 GB of
+  memory free and the app server running beside it. With the server stopped, two later full runs passed.
+  Do not run the server and the integration suite together on a machine this short of memory;
+- another failed because a staging configuration in a test lacked the new `EMAIL_REPLY_TO`. The test was
+  corrected.
 
 ## Failing tests (known, not hidden)
 
@@ -43,7 +37,7 @@ exit 1. Failures are not swallowed.
 | P3: A5 page box within ±0.1 pt of ISO 216 | 420 × 594.96 pt vs 419.528 × 595.276 | **P3 FAIL.** Gate 1 stays open. Tolerance not relaxed; no PDF post-processing. See P3-INVESTIGATION.md |
 | P3: A4 page box within ±0.1 pt of ISO 216 | 594.96 × 841.92 pt vs 595.276 × 841.89 | Same cause: Chromium rounds to whole points, then floors to 1/300 inch |
 
-## Added in this campaign
+## Added in the earlier round (19 Dec 2026)
 
 - **Unit:**
   - fonts (subsets, coverage);
@@ -77,6 +71,19 @@ exit 1. Failures are not swallowed.
   - the landing font duplicate (a Chrome cold-cache race, now reported but not counted; see
     FONT-BUDGET.md).
 
+## Added in this round (up to 24 Dec 2026)
+
+- **Browser journey** (`test/e2e/journey.test.ts`): empty form, bilingual invitation on a phone, submit,
+  admin second factor, approval, guest page, every download, keepsake archive, offline and back, takedown.
+- **Lifecycle under load** (`lifecycle.test.ts`, 19): two people acting at once, decisions bound to the
+  reviewed version, public files removed on every way offline. 18 of the 19 failed on the old code.
+- **Restore drill** (`replay.test.ts`, 5): a copied database gets back every deletion, takedown and hold.
+- **Exports** (`exports.test.ts`): render once under concurrent requests, retry limits, archive, held photos.
+- **Accessibility:** keyboard walk over 16 pages, reflow at 320 px, no sideways scrolling on phones.
+- **Names not cropped:** compares ink with and without the entrance animation.
+- **Uploads:** three runs finishing one upload at once. **Unit:** production configuration, request IDs,
+  metrics, calendar files, ZIP.
+
 ## What each suite covers
 
 **Unit:**
@@ -86,7 +93,7 @@ exit 1. Failures are not swallowed.
 - IDoc assembly: precision rules, locales, main event, completeness (10);
 - crypto helpers (3).
 
-**Integration** (`aamantra_test` database, created fresh, migrated, used as the runtime role):
+**Integration** (one fresh, migrated database per file, `aamantra_test_<file>`, used as the runtime role):
 
 *Database guarantees:*
 - privileges: no TRUNCATE; no UPDATE or DELETE of the audit log; versions immutable; no slug deletion; no DDL;
@@ -163,6 +170,5 @@ exit 1. Failures are not swallowed.
 
 ## Not run in this session
 
-- The previously authorised paid print validation and any cloud test.
-- The final consolidated rerun, stopped for low memory (see Summary).
+- Paid print validation and any cloud test.
 - The PoC suites under `poc/rendering/` (unchanged; their evidence is recorded there).

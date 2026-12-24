@@ -1,6 +1,6 @@
 # Aamantra — implementation record
 
-Status on 19 Dec 2026: **local implementation, not production-ready.** Gate 1 is **OPEN**. P3 (PDF
+Status on 24 Dec 2026: **local implementation, not production-ready.** Gate 1 is **OPEN**. P3 (PDF
 page size ±0.1 pt) **FAILS** and is reported by `npm run test:pdf`. Nothing has been deployed,
 pushed or provisioned. All test data is synthetic.
 
@@ -101,7 +101,9 @@ Measures in place:
 - `frame-ancestors`, `nosniff`, Referrer-Policy, Permissions-Policy and COOP headers;
 - `noindex` everywhere;
 - origin checks on auth POSTs;
-- auth rate limits, plus an in-memory limiter for anonymous reports;
+- shared rate limits in PostgreSQL (sign-in, renders, uploads, reports, admin);
+- the auth route is an allow-list; second-factor codes are checked in one place;
+- HSTS on every response;
 - HMAC allow-list;
 - signed review links and step-up cookies;
 - timing-safe comparisons;
@@ -118,9 +120,8 @@ Findings fixed during this work:
 
 Open findings and limits:
 - **No independent security review or penetration test has been done.**
-- Rate limits (Better Auth and the report limiter) are **per instance, in memory**; they need shared storage before running on more than one instance.
 - Request-time not-found and forbidden responses on pages carry HTTP 200 with `noindex`. Content is not leaked; tests assert identical output for not-yours and not-there.
-- Fonts are about 4.2 MB, against a 200 KB budget (D29 trigger). Guest web fonts now use `font-display: swap`.
+- Marathi guest pages load 336 KB of fonts against a 200 KB target (it was 4.2 MB of files): a product decision, see [FONT-BUDGET.md](FONT-BUDGET.md).
 
 ## 6. Launch blockers (in addition to Gate 1)
 
@@ -146,6 +147,8 @@ npm run db:seed                   # synthetic users and invitations (local only)
 npm run dev                       # or: npm run build && npm start
 # sign in as creator@example.test or admin@example.test; codes appear at /dev/outbox
 npm run typecheck && npm run lint
+npm run check:bundle              # after a build: what each server function would ship
+npm run db:replay                 # restore replay, see docs/runbooks/BACKUP-AND-RESTORE.md
 npm run test:unit                 # no services needed
 npm run test:integration          # needs db:start; each file uses its own aamantra_test_<file> database, three files at a time
 npm run test:pdf                  # needs a local Chrome; FAILS on P3 by design until P3 is resolved
@@ -153,6 +156,9 @@ npm run test:e2e                  # needs a seeded, running server (npm start); 
 ```
 
 ## 8. Deployment prerequisites (not done)
+
+Step by step: [runbooks/DEPLOYMENT.md](runbooks/DEPLOYMENT.md), [runbooks/OPERATIONS.md](runbooks/OPERATIONS.md),
+[runbooks/BACKUP-AND-RESTORE.md](runbooks/BACKUP-AND-RESTORE.md).
 
 - Approval for infrastructure and spending.
 - A hosting project and a production database with migrate and app roles (`prisma/sql/grants.sql`).
