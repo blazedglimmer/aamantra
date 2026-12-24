@@ -154,7 +154,8 @@ npm run test:integration          # needs db:start; each file uses its own aaman
 npm run test:pdf                  # needs a local Chrome; FAILS on P3 by design until P3 is resolved
 npm run test:visual               # reference images (D34); needs Chrome for Testing 160.0.8195.19 on Windows
 npm run goldens:update            # accept the current drawing as the new reference: look at every image first
-npm run test:e2e                  # needs a seeded, running server (npm start); BASE_URL picks the port (default :3000)
+npm run test:e2e                  # needs a seeded, running server (npm start); BASE_URL picks the port (default :3000);
+                                  # ADMIN_EMAILS=admin@example.test,setup-admin@example.test for the seed, the server and the tests
 ```
 
 ## 8. Deployment prerequisites (not done)

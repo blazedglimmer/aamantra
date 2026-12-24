@@ -11,8 +11,9 @@ open. This is the order to follow once the product owner authorises it.
    email, error tracking, log drain.
 3. **Environment variables:** every key in `.env.example`, with fresh values for each environment.
    **`APP_ENV` must be set to `staging` or `production`.** There is no default: without it, with another
-   value, or with `local` on a hosting platform or a public address, `/api/ready` answers
-   503, nobody can sign in, and no sign-in code is written or shown (`test/e2e/config.test.ts`). The app refuses to start serving with an unsafe production configuration and names every problem at once
+   value, or with `local` on a hosting platform or a public address, `/api/ready` answers 503, nobody can sign in, and no
+   sign-in code is written or shown (`test/e2e/config.test.ts`). The app refuses to serve with an unsafe production
+   configuration and names every problem at once
    (`src/lib/env.ts`, tested in `test/unit/env.test.ts`).
 4. **Function limits:** renders and jobs ask for up to 300 seconds and Chromium needs memory. Check them
    against the chosen plan. `npm run check:bundle` measures the function sizes (about 95 MB for those that
@@ -20,11 +21,10 @@ open. This is the order to follow once the product owner authorises it.
 
 ## Automatic checks (CI)
 
-`.github/workflows/ci.yml` runs on every push to `main` (D54). It only checks: it holds no secrets and deploys
-nothing. **It has not run on GitHub yet**, because nothing has been pushed since it was written.
+`.github/workflows/ci.yml` runs on every push to `main` and calls `checks.yml` once **for each commit of the push** (D54). It only
+checks: it holds no secrets and deploys nothing. **What has run where:** section O4 of the audit report.
 - The job **"PDF output" fails while P3 is open**, so the run as a whole is red. The job **"Everything except
   print"** shows whether anything else broke. Do not deploy a commit whose second job is not green.
-- GitHub checks the newest commit of each push, not each commit inside it.
 - The staging deployment that ADR-025 puts after CI is not built: nothing is provisioned.
 
 ## Each deployment
@@ -38,8 +38,8 @@ nothing. **It has not run on GitHub yet**, because nothing has been pushed since
    must keep the running version working: add first, remove in a later release.
 4. Deploy the application with the runtime role's `DATABASE_URL` only.
 5. Check `/api/ready` (configuration, database and schema), and that `/dev/outbox` answers 404. **Enrol every
-   admin's authenticator before inviting anyone:** until an admin has enrolled, whoever can read that admin's
-   email could enrol a device of their own. Then sign in, open a live invitation, and download
+   admin's authenticator before inviting anyone.** The app enforces this for the first one: until then only admins can sign in
+   (F-5). It does **not** wait for further admins: enrol each one the moment you add the address. Then sign in, open a live invitation, and download
    one PDF. Rendering on the host (`RENDERER=sparticuz`) has **never been run**: compare its first output
    with the local files.
 6. Call each cron job once by hand and check `/api/cron/health`.

@@ -3,6 +3,17 @@
 For whoever operates the database. Rule D50: **a restored database never receives traffic until the
 replay below has finished without errors.** Otherwise deleted, taken-down or held invitations come back.
 
+## Which record decides
+
+1. **The old database, if it can still be read.** Every row in it was committed. Its audit events are replayed, and
+   afterwards the restored database is compared with it, item by item.
+2. **The log drain, only if the old database is lost.** A line can be missing, and is written just before its change is
+   committed. So the replay checks the numbering, and treats every doubtful event in the closed direction.
+3. **The backup decides nothing** about what is deleted, withdrawn, rejected, held or offline. It only supplies content.
+
+**Doubt always counts as closed:** hide it, erase nothing, and let a person decide. **Exit code 0 is the only permission
+to go live.**
+
 ## What is backed up
 
 | Data | Backup | Notes |
@@ -21,20 +32,27 @@ replay below has finished without errors.** Otherwise deleted, taken-down or hel
 4. Look at what will be replayed. Nothing changes yet:
    - old database still readable (preferred):
      `DATABASE_URL=<restored> OLD_DATABASE_URL=<old> npm run db:replay -- --from-database`
-   - old database lost: export the log lines since the restore point to a file, then
+   - old database lost: export the log lines to a file, **from one hour before the restore point** to the end, then
      `DATABASE_URL=<restored> npm run db:replay -- --from-log drain.jsonl`
 5. Run the same command with `--apply`. Use the live site's `STORAGE_DRIVER`, Blob tokens and
    `SLUG_PEPPER`, because purges also delete files.
-6. The exit code must be 0. If the run stops, fix the reported cause and run it again: events already
-   replayed are skipped. A purge reported under `kept` met a legal hold and needs a person to decide.
-   - **"events that bring something back were not applied"** (log source, exit 1): the log has a restore,
-     lift or republish without the line that confirms its commit, so it may have been rolled back. The item
-     stays offline, which is the safe side. Ask its owner, or decide as an admin on the site.
-   - **"have a new link"** (log source): the family changed its link after the backup, and the log holds only
-     a hash of it. The invitation gets a fresh link. Every link shared before still arrives there, but the
-     printed or shared name in it is no longer the current one: tell the family.
+6. The exit code must be 0. If the run stops, fix the reported cause and run it again: events already replayed are skipped.
+   Otherwise the message says what a person must decide:
+
+   | Message | Source | Meaning and next step |
+   |---|---|---|
+   | "Audit events are missing from the export" | Log | A line was lost, and it may be a deletion. **Nothing was changed.** Export again. Only if the lines are lost for good: `--despite-gaps`. The exit code stays 1, and the product owner decides about going live |
+   | "holds no audit events" | Log | Wrong period or filter. Nothing was changed |
+   | "last audit event is from …" | Log | Not an error. Compare it with the time of the loss: the replay **cannot** see events lost after the last line |
+   | "events were not applied" | Both | They would bring something back, or erase it for good, and it is not certain that they took effect. The item stays closed. Ask its owner |
+   | "applied although the log does not confirm them" | Log | Something was closed in doubt. Its 30 days start now, so it can still be restored. Ask its owner |
+   | "more open than they were in the old database" | Old database | The old database had closed or lost these items without an audit entry. **Do not go live.** Removed on purpose (for example by hand): remove them again. Lost in the accident you are repairing: record the decision |
+   | "purges were not repeated" (`kept`) | Both | The content is on hold in the restored database |
+   | "have a new link" | Log | The new link is only known by its hash. Shared links redirect to a fresh one: tell the family |
+   | "online with an older approved text" | Both | The newer text was written after the backup and is lost. Tell the owners |
 7. Point the live site at the restored database. Check `/api/ready`, then sign in as an admin and open
    the audit log, one live invitation and one that was deleted after the backup (it must be gone).
+   **If the admins had not enrolled before the backup, the site stays closed** until one enrols again (F-5).
 8. Run the sweeper once (`GET /api/cron/sweeper` with the cron secret): it removes public files that no
    longer belong to a live invitation.
 9. Keep the old database, unreachable from the internet, until the incident is closed ⚖️.
@@ -51,18 +69,18 @@ replay below has finished without errors.** Otherwise deleted, taken-down or hel
   works or is sent twice.
 - **Cannot bring back** text, photos, submissions or approvals made after the backup. Tell the people
   affected.
-- **Log source only:** a line is written just before its change is committed, so a change that failed at
-  the last moment may be in the log. For everything that brings content back, a second line confirms the
-  commit, and without it nothing is brought back. For everything that takes content away there is no such
-  check: a wrongly replayed deletion can be undone for 30 days; a purge cannot. This is why the old database
-  is the preferred source.
-- **Log lines from before 24 Dec 2026** have no confirmations and no link hashes. Nothing is deployed, so no
-  such log exists.
+- **Order:** by the audit entry's number, which is given under the invitation's lock. The clocks of the servers do not matter.
+- **Late lines:** a restore, lift or republish that turns up in a second run is not applied if something newer has
+  already been replayed for the same item.
+
+**What remains impossible to detect:** with the log source, events after the last exported line; and a text that
+someone removed from a draft without deleting it, because drafts are not audited.
 
 ## Evidence
 
 `test/integration/replay.test.ts` copies a real PostgreSQL database, makes audited changes after the
 copy (deletions, holds, takedowns, link changes, withdrawals, rejections), and replays them through this
-command from both sources. The result must equal the lost database, except for what is listed above as lost.
+command from both sources. The result must equal the lost database, except for what is listed above as lost. It also tests rolled-back deletions and purges
+(followed by the nightly purge), lost lines, late and empty exports, disagreeing clocks, and changes made without an audit entry.
 **Not done:** a drill against the hosting provider's own point-in-time restore. It is required once
 before the beta (SECURITY-AND-PRIVACY §4) and needs a provisioned database.

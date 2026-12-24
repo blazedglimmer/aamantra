@@ -674,3 +674,88 @@ No test was skipped. P3 measured as before: A5 420 × 594.96 pt, A4 594.96 × 84
   not by a Claude session. The descriptions of F-1 and F-2 are therefore public. Nothing is deployed, so no
   running system is exposed.
 - The remediation is in local commits on `main` only.
+
+## O. Second round, 24 Dec 2026 (evening)
+
+Added after sections A to N, which are unchanged. Written and tested by the same AI system that wrote the code, so it is
+**not** an independent confirmation. **It does not declare engineering complete, does not accept Gate 1 and does not
+approve the beta or production. P3 still fails.**
+
+**Corrections to section N:** the commits it calls local were pushed at 19:59 the same day, so CI *has* run once on GitHub, and
+the safeguard had been removed again ([INCIDENT-2026-12-24-PUSHES.md](INCIDENT-2026-12-24-PUSHES.md)).
+
+### O1. Result by item
+
+| Item | Before | After | Tests | Status |
+|---|---|---|---|---|
+| **F-4** recovery | A lost log line or an empty export still gave exit code 0. A rolled-back deletion or purge in the log was applied for real. Order depended on server clocks. Nothing compared the result with the old database | One rule: the old database decides, the log is second best, doubt counts as closed. Audit events are numbered (migration `0003`) and confirmed after commit. Gaps and unexplained differences stop the restore | `replay.test.ts` 9 (was 6) | **Fixed locally.** Limits in O3 |
+| **F-5** first admin | A runbook instruction | Until a listed admin has finished two-step verification: no sign-in for others, no creating, submitting or downloading, no admin decision. Checked in sign-in, pages, routes and services | `first-admin.test.ts`: 2 service, 1 browser | **Fixed for the first admin.** Further admins: decision O-2 |
+| **F-6** new: review links | Kept working after a takedown and after the owner asked to delete the account | End in both cases | `consent.test.ts` (+1; failed before the fix) | **Fixed** |
+| **Consent matrix** | None | [CONSENT-MATRIX.md](CONSENT-MATRIX.md): every page, route, action and service. Scope unchanged | `consent-matrix.test.ts` 3 | **Done.** 6 questions open |
+| **D54** every commit | Only the newest commit of a push | Every commit of a push | `ci.test.ts` 4 (was 3) | **Checks: built, not proven on GitHub. Staging part: not built** (O4) |
+| **Push incident** | Actor unknown | VS Code Sync on this computer, account `blazedglimmer`. The person is not established | | **Documented** |
+| **P3** | Fails | Fails, same measurements | `test:pdf` | **Open** |
+
+**Each safeguard was switched off once in a disposable copy, and its tests failed:** unconfirmed purges, gap check and comparison
+(3 of 9 fail); ordering and late lines (2 of 9); opening check (2 of 2); admin check in the services (2 of 2).
+
+### O2. Test results
+
+On commit `87c8750`, on this Windows computer, production build. No test was skipped. The suites were run in parts, with the same files
+as the npm scripts.
+
+| Suite | Exit | Tests | Pass | Fail |
+|---|---|---|---|---|
+| `npm run typecheck`, `npm run lint`, `npm audit` (0 vulnerabilities) | 0 | | | |
+| `test:unit` | 0 | 92 | 92 | 0 |
+| `test:integration` | 0 | 106 | 106 | 0 |
+| `test:e2e` | 0 | 48 | 48 | 0 |
+| `test:visual` | 0 | 38 | 38 | 0 |
+| `test:pdf` | **1** | 19 | 17 | **2 (P3:** A5 420 × 594.96 pt, A4 594.96 × 841.92 pt**)** |
+| `build`, `check:bundle` | 0 | 44 functions | 44 | 0 |
+
+One failure on the way: the first version of the browser test for F-5 asked for a new sign-in code before trying the old
+one, which cancels the old one. The test was wrong, not the product.
+
+### O3. Recovery: what is still limited
+
+- **Log only:** events after the last exported line cannot be noticed. The replay prints the time of that line, and a person compares it.
+- **Both sources:** text approved after the backup is lost, so an invitation can be online with its previous approved text. The replay
+  lists them (decision O-1).
+- **`--despite-gaps`** exists for lines that are lost for good. The exit code stays 1.
+- **Not done:** a drill with a hosting provider's own restore. It needs an account.
+
+### O4. D54: requirement and evidence
+
+**The register says "every commit on `main` passes CI and deploys to an isolated staging environment". Checking only the newest commit
+of a push did not satisfy it.** ADR-025 describes the mechanism as "CI runs on every push", which is where the shortcut came from.
+Now each commit of a push gets all seven jobs. A push of 10 commits starts 71 jobs.
+
+| | Verified on this computer | Verified on GitHub (run 51604895498, commit `1bd978b`, 14:29 UTC) |
+|---|---|---|
+| Types, lint, unit tests; `npm audit` | Yes | **Yes, Linux** |
+| Reference images | Yes | **Yes, Windows Server:** 38 tests, so the images also hold on another machine |
+| Integration, build, journeys, accessibility | Yes | **No.** The job stopped at "Install the pinned Chrome" |
+| PDF output | Yes, fails on P3 | **No.** Stopped at the same step, so its red was **not** P3 |
+| Chrome on Linux | No | **Failed:** the installer's `--install-deps` needs root. Corrected here, not proven |
+| One run per commit | The list of commits: yes | **No** |
+
+Nothing was pushed to try the correction. Expect the next run to be red in "PDF output" (P3), and treat any other red as new.
+The **staging deployment** in D54 is not built: provisioning is not authorised.
+
+### O5. Decisions for the product owner
+
+| # | Question | Recommendation |
+|---|---|---|
+| **O-1** | After a restore, should invitations that show an older approved text stay online until the owner has looked? | Stay online, and tell the owners the same day |
+| **O-2** | An admin added **later** can still be enrolled by whoever reads that person's email. Should an enrolled admin have to approve them? | Yes, before a second admin is added. Not built: it goes beyond the first admin |
+| **O-3** | Two instructions contradict each other: "do not block pushes" (19:56) and "keep the safeguard enabled" (22:28). The later one was followed | Say which one stands |
+| **O-4** | Accept D54 without the staging deployment for now? | Yes, until hosting is authorised; record it as open |
+| **C-1 to C-6** | Consent questions, five of them ⚖️ | In [CONSENT-MATRIX.md](CONSENT-MATRIX.md) |
+
+### O6. Blockers
+
+- **P3**, and with it Gate 1: print-shop evidence.
+- **People:** native readers, designer, real phones, counsel ⚖️, an independent security test.
+- **Accounts:** hosting, database restore drill, file store, email, log drain, serverless Chromium.
+- **A push**, which only the product owner can authorise: the proof that CI works on Linux.

@@ -60,6 +60,11 @@ No test was skipped. P3 measured as before: A5 420 × 594.96 pt, A4 594.96 × 84
 What was fixed and what is still limited: section N of
 [FINAL-INDEPENDENT-ACCEPTANCE-AUDIT.md](FINAL-INDEPENDENT-ACCEPTANCE-AUDIT.md).
 
+## Second round, 24 Dec 2026 (newest)
+
+Unit 92/92, integration 106/106, browser 48/48, reference images 38/38, PDF 17/19 (P3). Details, and what has run on GitHub: section O
+of [FINAL-INDEPENDENT-ACCEPTANCE-AUDIT.md](FINAL-INDEPENDENT-ACCEPTANCE-AUDIT.md).
+
 ## Failing tests (known, not hidden)
 
 | Test | Result | Meaning |

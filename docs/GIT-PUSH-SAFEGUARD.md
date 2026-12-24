@@ -6,10 +6,9 @@ Claude Code did not run that push. VS Code has `git.autofetch` on but no post-co
 manual **Sync Changes** is the likely cause. The two earlier incidents are recorded in
 `poc/rendering/report/INCIDENT-2026-12-14-PUSHES.md`.
 
-**Status: ACTIVE.** Removed on 24 Dec 2026 at 11:03 at the product owner's request, and restored the same
-day by the remediation phase, also at the product owner's request. While it was wholly or partly off,
-`origin/main` moved three times: 24 Dec at 10:39:45, 11:03:35 and 12:37:56 (reflog: "update by push"). No
-Claude session ran those pushes.
+**Status: ACTIVE** since 24 Dec 2026, 22:31. History that day: removed at 11:03, restored at 12:38, removed at 19:58, restored
+at 22:31, each time after an instruction from the user. `origin/main` moved four times:
+[INCIDENT-2026-12-24-PUSHES.md](INCIDENT-2026-12-24-PUSHES.md).
 
 ## What is in place (local only; nothing on GitHub changed)
 
@@ -21,7 +20,8 @@ Claude session ran those pushes.
    environment variable `AAMANTRA_ALLOW_PUSH=1` is set for that single command. This also covers
    pushes to an explicit URL. Hooks are not version-controlled, so this file lives only in this clone.
 
-Verified again on 24 Dec 2026, after the restoration:
+Verified after the restoration at 22:31: `git push` → exit 128, the hook on its own → exit 1. At 19:56 it had stopped a
+real VS Code Sync. Verified at 12:38 that day:
 - `git push` and `git push origin main:main` → exit 128 ("does not appear to be a git repository"), no
   network used;
 - a push to a throwaway local bare repository → exit 1 from the hook, and nothing received. The control,

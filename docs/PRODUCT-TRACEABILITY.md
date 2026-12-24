@@ -108,7 +108,7 @@ Test files:
 | OPS-3 | India-region log retention 180 days ⚖️ | — | — | BX | BX | Log drain + counsel | P1 |
 | OPS-4 | Spend alerts | — | — | BX | BX | Hosting account | P1 |
 | OPS-5 | Audit-log retention job | — | — | BD | BD | Period ⚖️ pending counsel | P2 |
-| OPS-6 | Restore replay (D50) | `maintenance/replay.ts`, `scripts/db-replay.ts` | t:replay | **NI** | IV (local copy of a real database) | Drill at the provider: BX | P1 |
+| OPS-6 | Restore replay (D50) | `maintenance/replay.ts`, `scripts/db-replay.ts` | t:replay (9) | **NI** | IV (local copy of a real database; both sources) | Drill at the provider: BX | P1 |
 | OPS-7 | Health, readiness, request IDs, metrics | `api/health`, `api/ready`, `lib/request-context.ts`, `lib/metrics.ts` | t:unit, t:journey | **NI** | IV | Connect a monitor: BX | P1 |
 | OPS-8 | Only what is needed ships in each function | `lib/local-data.ts`, `scripts/check-bundle.ts` | `npm run check:bundle` | **NI** (local data included) | IV | First real build on the host: BX | P1 |
 | EML-1 | Transactional emails: code, review needed, approved, rejected, taken down, deletion | `src/lib/email/*` | t:app, t:jobs | INV | IV | — | P1 |

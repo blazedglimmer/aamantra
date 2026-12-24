@@ -48,8 +48,11 @@ contracts or regulators require one).
 | F-1b | Found while fixing F-1: `next build` stored the developer's own outbox in the build output. A **correctly configured** production server handed it to anyone through page prefetching. Confirmed on the old build: 33 sign-in codes and 50 (synthetic) addresses | **High** if deployed (nothing was) | **Fixed**: the page is never prerendered; `check:bundle` fails if any built page holds outbox content; `config.test.ts` asks in all four request forms |
 | F-2 | Previews, downloads, photos and uploads ignored missing consent | Low to medium ⚖️ | **Fixed** in the routes and again in the services (`route-guards.test.ts`, `consent.test.ts`, `journey.test.ts`). The same change closes previews and photos for accounts waiting for deletion |
 | F-3 | No test that an enrolled second factor cannot be replaced | Low | **Test added** (`journey.test.ts`, 10 variants). No gap was found: Better Auth refuses. The test is there for its next upgrade |
-| F-4 | A restore did not replay link changes, withdrawals and rejections, and the log could bring back something that had been rolled back | Low to medium | **Fixed** (`replay.test.ts`). Limits: [BACKUP-AND-RESTORE](runbooks/BACKUP-AND-RESTORE.md) |
-| F-5 | Until an admin enrols, whoever reads that admin's email can enrol a device | Medium until enrolled | **Open: procedure only.** The deployment runbook now says to enrol admins before inviting anyone |
+| F-4 | A restore did not replay link changes, withdrawals and rejections, and the log could bring back something that had been rolled back | Low to medium | **Fixed** (`replay.test.ts`). The second round closed what was left: a lost log line, an empty export, a rolled-back deletion or purge, disagreeing clocks, and changes without an audit entry. Limits: [BACKUP-AND-RESTORE](runbooks/BACKUP-AND-RESTORE.md) |
+| F-5 | Until an admin enrols, whoever reads that admin's email can enrol a device | Medium until enrolled | **Fixed for the first admin:** until one listed admin has finished two-step verification, nobody else can sign in and no service or admin decision works (`first-admin.test.ts`, integration and browser). **Still open for further admins** (decision O-2 in the audit report) |
+| F-6 | Found while writing the consent matrix: a family review link kept working after a takedown and after the owner asked to delete the account | Low to medium | **Fixed** (`consent.test.ts`) |
+
+Which surface needs consent, and why some do not: [CONSENT-MATRIX.md](CONSENT-MATRIX.md).
 
 **By design, not covered by F-2:** admin pages do not ask an admin for consent, and family review links and
 guest pages are for people without an account ⚖️.
