@@ -30,7 +30,9 @@ export function proxy(request: NextRequest) {
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    `style-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-inline'" : ""}`,
+    // Dev only: browsers ignore 'unsafe-inline' when a nonce is present, which blocks the Next.js
+    // devtools' un-nonced inline styles. Production keeps the nonce and never gets 'unsafe-inline'.
+    dev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' blob: data:",
     "font-src 'self'",
     // Direct-to-Blob photo uploads go to the Blob API from the browser (provider origin unverified).
